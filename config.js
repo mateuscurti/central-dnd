@@ -1,10 +1,9 @@
-// Apague as 8 linhas do exemplo abaixo e cole no lugar o bloco "const firebaseConfig = {...};" que o Firebase mostra.
-// Essas chaves podem ficar públicas: quem protege os dados são as regras do arquivo regras-firestore.txt.
+// Endereço do projeto no Firebase. Estes valores são públicos: quem protege os dados são as regras do Firestore.
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDm4-Adrg3JEfdGCq8LS70UCQtqUwuoapk",
+  authDomain: "central-dnd.firebaseapp.com",
+  projectId: "central-dnd",
+  storageBucket: "central-dnd.firebasestorage.app",
+  messagingSenderId: "317317180648",
+  appId: "1:317317180648:web:f7bc53f469e511cfa8ad5d"
 };
