@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function eu() { return request.auth.uid; }
+    function dentro() { return request.auth != null; }
+    function campanha(c) { return get(/databases/$(database)/documents/campanhas/$(c)).data; }
+    function manda(c) { return campanha(c).mestre == eu() || campanha(c).dono == eu(); }
+
+    // Fichas soltas, itens e monstros do mestre: só a própria pessoa
+    match /data/users/{pessoa}/{resto=**} {
+      allow read, write: if dentro() && eu() == pessoa;
+    }
+    // Nome de cada jogador
+    match /jogadores/{pessoa} {
+      allow read: if dentro();
+      allow write: if dentro() && eu() == pessoa;
+    }
+    // Campanhas: quem criou ou é o mestre muda; sem mestre, alguém pode assumir
+    match /campanhas/{c} {
+      allow read: if dentro();
+      allow create: if dentro() && request.resource.data.dono == eu();
+      allow update: if dentro() && request.resource.data.dono == resource.data.dono
+        && (resource.data.mestre == eu() || resource.data.dono == eu()
+            || (resource.data.mestre == '' && request.resource.data.mestre == eu()));
+      allow delete: if dentro() && (resource.data.mestre == eu() || resource.data.dono == eu());
+    }
+    // Combate que os jogadores veem: só o mestre escreve
+    match /combates/{c} {
+      allow read: if dentro();
+      allow write: if dentro() && manda(c);
+    }
+    // Fichas dentro de campanha: o dono e o mestre mudam
+    match /mesa/{f} {
+      allow read: if dentro();
+      allow create: if dentro() && request.resource.data.dono == eu();
+      allow update: if dentro() && request.resource.data.dono == resource.data.dono
+        && (resource.data.dono == eu() || manda(resource.data.camp));
+      allow delete: if dentro() && (resource == null || resource.data.dono == eu() || manda(resource.data.camp));
+    }
+  }
+}
