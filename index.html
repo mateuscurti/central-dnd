@@ -113,7 +113,8 @@ textarea.fi{font-family:inherit;height:auto;min-height:120px;padding:10px;resize
 .lin{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin:8px 0 14px}.lin label{font-size:14px;color:var(--mut)}.lin .g2{grid-column:1/-1}.lin .ck{font-size:16px;color:var(--ink)}
 .abas{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:14px 0 12px}.abas button{border:0;background:none;min-height:48px;padding:0;font-weight:700;font-size:19px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}.abas button[aria-selected=true]{color:var(--ink);border-color:var(--hot)}.abas i{font:700 14px/1 "Alegreya Sans",sans-serif;color:var(--hot)}
 .it.cp{border-top:1px solid var(--line)}.it.cp>summary,.cbr .it>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 4px}.cpn b{display:block;font-size:20px;line-height:1.2}.cpn small{color:var(--mut);font-size:15px;line-height:1.3;display:block}.cpv{text-align:right;font-size:15px;color:var(--mut);white-space:nowrap}.cpv b{display:inline;font-size:22px;color:var(--ink)}.cpv small{color:var(--hot);font-weight:700}.bv{display:block;width:112px;height:6px;border-radius:3px;background:var(--line);margin:4px 0 0 auto;overflow:hidden}.bv i{display:block;height:100%;background:var(--hot)}
-.itb h4{margin:14px 0 6px;font-size:16px}.zer{color:var(--hot);font-weight:700}.gol{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:4px 0 12px}.gol label{width:104px;font-size:14px;color:var(--mut)}.gol .fi{margin:0}
+.itb h4{margin:14px 0 6px;font-size:16px}.zer{color:var(--hot);font-weight:700}
+.pal{color:var(--hot);white-space:nowrap}.pok{color:var(--bom);white-space:nowrap}.pav{display:block;color:var(--mut);font-weight:400}.gv{border:1px solid var(--line);border-radius:8px;padding:4px 12px 0;margin:12px 0}.gv h3{margin:8px 0 4px;font-size:17px}.gol{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:4px 0 12px}.gol label{width:104px;font-size:14px;color:var(--mut)}.gol .fi{margin:0}
 .cbt{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--ink);padding:8px 0;margin-bottom:4px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 18px}.cbt p{margin:0;display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline}.cbt p b{font:600 30px/1.1 "Grenze Gotisch","Alegreya Sans",serif}.cbt p span{font-size:18px}.cbt .bar{margin:0}
 .cbr{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:start;border-bottom:1px solid var(--line);padding-left:8px;border-left:4px solid transparent}.cbr.j{grid-template-columns:44px minmax(0,1fr) auto;align-items:center;padding-block:10px}.cbr.vez{border-left-color:var(--hot);background:var(--fill)}.cbi{padding-top:13px}.cbi .fi{margin:0;text-align:center;font-weight:700;padding:0 4px}.mor0 .cpn b{text-decoration:line-through;color:var(--mut)}
 .cds{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.cds button{min-height:40px;border:1px solid var(--line);background:none;border-radius:20px;padding:0 13px;font-size:15px}.cds button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.his{margin:0 0 12px;padding-left:20px;font-size:16px}.pre{white-space:pre-wrap}.fimc{margin-top:26px}
@@ -2500,7 +2501,7 @@ function cofre(){const q=norm(CV.cq||'').trim().split(' ').filter(Boolean),a=CF.
  return`<div class="cf"><h2 class="ola">Itens mágicos</h2>${rg.length?`<details class="it" data-it="cr"${CV.ce?' open':''}><summary><b>${CV.ce?'Regras de evolução':'Regras, preços e evolução'}</b></summary><div class="itb">${rg.map((x,k)=>`<details class="it" data-it="cr-${k}"><summary><b>${esc(x.n)}</b><span>${esc(x.f)}</span></summary><div class="itb">${cTx(x.x)}</div></details>`).join('')}</div></details>`:''}<p class="cnt">${n(a.length,'item','itens')} de ${CF.it.length}. Toque no olho de novo para sair.</p>${a.map(cItem).join('')||'<p>Nenhum item com esses filtros.</p>'}</div>`}
 function filtros(){
  if(S.tab=='cofre'&&!S.q)return CF.it.length?fCofre():'';
- if(S.q||['inicio','ficha','campanhas','salvos'].includes(S.tab))return'';
+ if(S.q||['inicio','ficha','campanhas','salvos','painel'].includes(S.tab))return'';
  const ob=(x,y)=>x[1].localeCompare(y[1],'pt'),livros=Object.entries(FONTES),tog=(k,t)=>`<button id="b-${k}" data-tog="${k}" aria-pressed="${S[k]}">${t}</button>`;
  if(S.tab=='especies')return opt('esrc','Todos os livros',livros.filter(l=>ESPECIES.some(e=>e.src==l[0])))+tog('evis','Vê no escuro');
  if(S.tab=='antecedentes')return opt('aat','Qualquer atributo',Object.entries(AT))+opt('aper','Qualquer perícia',PER.map(p=>[p[0],p[0]]))+opt('asrc','Todos os livros',livros);
@@ -2518,7 +2519,7 @@ function lista(){
   const kc=CLASSES.filter(x=>[x.n,x.en].some(t=>norm(t).split(' ').some(w=>w.startsWith(qn)))&&qn.length>2).map(x=>`<a class="btn" href="#classe-${x.id}">Página da classe ${x.n}</a>`).join('');
   return k?`<p class="cnt">${n(k,'resultado','resultados')} para a busca</p>`+(kc?`<div class="bar">${kc}</div>`:'')+sc.sort((a,b)=>(a[1][0]?rk(a[1][0]):9)-(b[1][0]?rk(b[1][0]):9)).map(x=>grupo(...x)).join('')+grupo('Características de classe',c,x=>ft([x.f[0],x.f[1],x.c+' · '+x.f[2],x.f[3]])):`<p class="cnt">Nada encontrado. Tente o nome em inglês ou uma palavra mais curta.</p>`}
  if(S.tab=='cofre')return CF.it.length?cofre():trancado();if(S.tab=='classe')return classe();
- if(['inicio','ficha','campanhas'].includes(S.tab)&&!logado())return telaEntrar();if(S.tab=='ficha')return telaFicha();if(S.tab=='inicio')return telaInicio();if(S.tab=='campanhas')return telaCamp();
+ if(['inicio','ficha','campanhas','painel'].includes(S.tab)&&!logado())return telaEntrar();if(S.tab=='painel')return telaPainel();if(S.tab=='ficha')return telaFicha();if(S.tab=='inicio')return telaInicio();if(S.tab=='campanhas')return telaCamp();
  if(S.tab=='subclasses'){const a=SUBS.filter(x=>(!S.scl||x.cl==S.scl)&&(!S.ssrc||x.src==S.ssrc)).sort((x,y)=>x.cl.localeCompare(y.cl,'pt')||x.n.localeCompare(y.n,'pt'));return`<p class="cnt">${n(a.length,'subclasse','subclasses')}</p>`+(a.map(sub).join('')||'<p>Nenhuma subclasse com esses filtros.</p>')}
  if(S.tab=='salvos'){const f=a=>a.filter(x=>fav.includes(x.id));return fav.length?SEC.map(([t,a,g])=>grupo(t,f(a),g)).join(''):'<p class="cnt">Nada salvo ainda. Abra qualquer item e toque em Salvar. A lista fica só neste aparelho.</p>'}
  const pt=a=>[...a].sort((x,y)=>x.n.localeCompare(y.n,'pt'));
@@ -2531,7 +2532,7 @@ function lista(){
  const a=MAGIAS.filter(x=>(S.c===''||x.c==+S.c)&&(!S.cl||x.cl.includes(S.cl))&&(!S.esc||x.esc==S.esc)&&(!S.src||x.src==S.src)&&(!S.tipo||x.tipo.includes(S.tipo))&&(!S.teste||x.teste.startsWith(S.teste))&&(!S.conc||!x.conc)&&(!S.rit||x.rit));
  return`<p class="cnt">${n(a.length,'magia','magias')} de ${MAGIAS.length}. O número é o círculo; T é truque.</p>`+(!S.src||S.src=='fae'?`<details class="it" data-it="circ"><summary><b>Magia de Círculo</b><span>conjurar em grupo, regra de Heróis de Faerûn, p. 139 a 141</span></summary><div class="itb"><p>Vale para magias com espaço e conjuração de uma ação ou de 1 minuto ou mais. O conjurador principal usa a ação Usar Magia, gasta o espaço, dá os componentes e decide tudo. Até ela sair, ele precisa manter Concentração.</p><p>Cada conjurador secundário precisa ter Conjuração ou Magia de Pacto, estar a até 9 metros e usar a ação Usar Magia antes do próximo turno do principal. Em magias de 1 minuto ou mais, todos repetem a ação a cada turno e mantêm Concentração. Se falhar, ninguém gasta espaço nem material.</p><p>Escolha uma opção por magia. Com †, cada secundário também gasta um espaço.</p><ul><li><b>Ampliar:</b> +300 metros de alcance por secundário, até 1,5 km a mais. A magia precisa ter alcance de pelo menos 1,5 metro.</li><li><b>Distribuir:</b> todos mantêm Concentração na magia, e ela segue enquanto um deles mantiver.</li><li><b>Expandir †:</b> +3 metros em uma dimensão da área por secundário.</li><li><b>Prolongar †:</b> em magias de 1 minuto ou mais, a duração aumenta 1 hora (1 a 3 secundários), 8 horas (4 a 6) ou 24 horas (7 ou mais).</li><li><b>Resguardar:</b> Cubos de 1,5 metro ligados entre si ficam livres da área: seu modificador de conjuração + o número de secundários, no mínimo um.</li><li><b>Substituir †:</b> o material consumido custa 50 PO a menos por secundário. O espaço gasto precisa ser do círculo da magia ou maior.</li></ul><p>Algumas magias têm um efeito próprio de Círculo, descrito nelas, que entra no lugar dessas opções.</p></div></details>`:'')+(a.length?a.map(magia).join(''):'<p>Nenhuma magia combina com esses filtros.</p>')}
 function draw(){
- const ec=ehComp();if(ec)S.comp=S.tab;document.body.classList.toggle('jogo',!ec&&!S.q);$('#nav').innerHTML=MENU.map(([k,t])=>`<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${!S.q&&(S.tab==k||k=='compendio'&&ec)}">${t}</button>`).join('');
+ const ec=ehComp();if(ec)S.comp=S.tab;document.body.classList.toggle('jogo',!ec&&!S.q);$('#nav').innerHTML=menu().map(([k,t])=>`<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${!S.q&&(S.tab==k||k=='compendio'&&ec)}">${t}</button>`).join('');
  $('#sub').hidden=!ec||!!S.q;$('#sub').innerHTML=ec?TABS.map(([k,t])=>`<button id="t-${k}" data-tab="${k}" aria-pressed="${S.tab==k||k=='classe'&&S.tab=='invocacoes'}">${t}${k=='salvos'&&fav.length?' '+fav.length:''}</button>`).join(''):'';guarda();
  $('#flt').innerHTML=filtros();$('#out').setAttribute('aria-live',!ec&&!S.q?'off':'polite');$('#out').innerHTML=lista();estado();pinta();$('#out .fab2 [aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
 // ---------- Ficha: guarda as escolhas da pessoa; quem calcula é o motor em regras.js ----------
@@ -2576,16 +2577,16 @@ async function escoaM(){if(rodM||!DB||NV!='ok')return;rodM=true;
   try{if(!b||!MS[i]){if(FS[i])await DB.doc('mesa/'+i).set({...l,id:i,dono:EU.id,camp:f.camp,at:f.at})}else{const d=difere(b,l);if(d)await DB.doc('mesa/'+i).update({...d,at:f.at})}nuvemM='ok'}
   catch(e){nuvemM='erro';if(e&&e.code=='unavailable'){filaM[i]=1;setTimeout(escoaM,4000)}else if(e&&e.code=='invalid_argument'&&b)delete BASE[i];break}}
  rodM=false;estado()}
-let tm,tmM;function salva(f){f.at=Math.max(Date.now(),f.at+1);const meu=FS[f.id]===f;if(meu)gravaLocal();estado();
+let tm,tmM;function salva(f){f.at=Math.max(Date.now(),f.at+1);const meu=FS[f.id]===f;if(meu)hNota(f);if(meu)gravaLocal();estado();
  if(f.camp&&!f.del){filaM[f.id]=1;clearTimeout(tmM);tmM=setTimeout(escoaM,350)}else if(meu){fila[f.id]=1;clearTimeout(tm);tm=setTimeout(escoa,900)}}
 addEventListener('pagehide',()=>{escoa();escoaM()});
 addEventListener('storage',e=>{if(e.key==FK)recebe(Object.values(ler()))});
 const boa=f=>f&&typeof f=='object'&&typeof f.id=='string'&&Number.isFinite(f.at)&&(f.del||f.v&&typeof f.v=='object'&&Array.isArray(f.atk)&&Array.isArray(f.mag));
 // redesenha sem atrapalhar quem está digitando ou com uma lista aberta
-function mexeu(){if(S.q&&!dg.open||!['ficha','campanhas','inicio'].includes(S.tab))return;const a=document.activeElement;if(dg.open){velhoC=true;return}
+function mexeu(){if(S.q&&!dg.open||!['ficha','campanhas','inicio','painel'].includes(S.tab))return;const a=document.activeElement;if(dg.open){velhoC=true;return}
  if(a&&$('#out').contains(a)&&(a.tagName=='SELECT'||/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)&&!a.dataset.k&&!a.dataset.u)){velhoC=true;return}velhoC=false;redes()}
 document.addEventListener('focusout',()=>{if(velhoC)setTimeout(()=>velhoC&&mexeu(),60)});
-function recebe(l,nv){let m=false;for(const f of l)if(boa(f)&&(!FS[f.id]||f.at>FS[f.id].at)&&!(nv&&FS[f.id]&&FS[f.id].camp&&!f.del)){FS[f.id]=clone(f);m=true}
+function recebe(l,nv){let m=false;for(const f of l)if(boa(f)&&(!FS[f.id]||f.at>FS[f.id].at)&&!(nv&&FS[f.id]&&FS[f.id].camp&&!f.del)){FS[f.id]=clone(f);hBase(FS[f.id]);m=true}
  if(m){gravaLocal();mexeu()}}
 function recebeMesa(s){let m=false,cache=s.metadata.fromCache;const vi={};
  for(const d of s.docs){const x=d.data();if(!x||typeof x.v!='object')continue;const i=d.id,r=corpoF(x),pend=d.metadata&&d.metadata.hasPendingWrites;vi[i]=1;
@@ -2593,7 +2594,7 @@ function recebeMesa(s){let m=false,cache=s.metadata.fromCache;const vi={};
   let f=FS[i];if(f&&f.del){if(!cache)DB.doc('mesa/'+i).delete().catch(()=>{});continue}
   if(x.dono==EU.id){if(!f){f=FS[i]={id:i,at:MS[i].at,camp:MS[i].camp,...clone(r)};BASE[i]=r;m=true;continue}if(cache)continue}
   else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...clone(r)};BASE[i]=r;m=true;continue}}
-  const l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=junta(b,r,l);BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true}if(difere(r,n)&&!filaM[i]){filaM[i]=1;setTimeout(escoaM,50)}}
+  const l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=junta(b,r,l);BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(difere(r,n)&&!filaM[i]){filaM[i]=1;setTimeout(escoaM,50)}}
  if(!cache)for(const i of new Set([...Object.keys(MS),...Object.keys(BASE)]))if(!vi[i]){if(FS[i]&&FS[i].camp&&!BASE[i])continue;const t=MS[i]||BASE[i];delete MS[i];delete OS[i];delete BASE[i];if(t&&FS[i]&&FS[i].camp&&!filaM[i]){delete FS[i].camp;salva(FS[i])}m=true}
  if(!cache&&!Object.keys(filaM).length&&!rodM)nuvemM='ok';
  lsg(BV+':'+EU.id,Object.fromEntries(Object.entries(BASE).filter(([i])=>FS[i])));gravaLocal();mexeu()}
@@ -2744,6 +2745,105 @@ function acaoR(b){const a=b.dataset.ra,x=b.dataset.x,c=RC,f=S.tab=='ficha'?F():n
  pinta()}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-ra],button[data-r]');if(!b){if(RA&&e.target.closest('button[data-tab]')){RA=false;pinta()}return}e.preventDefault();b.dataset.ra?acaoR(b):rola(b)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&RA&&!dg.open){RA=false;pinta()}});
+// ---------- painel do dono do site, histórico de mudanças e gastos ao vivo no combate ----------
+const ADM='GJR0hI74tIYfbWqNv57JC03F4fD3',ehAdm=()=>EU.id===ADM,menu=()=>ehAdm()?[...MENU.slice(0,3),['painel','Painel'],...MENU.slice(3)]:MENU;
+const dataH=t=>{try{return new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch{return''}};
+const haH=t=>{const s=(Date.now()-(+t||0))/1000;return!t?'':s<60?'agora':s<3600?`há ${Math.floor(s/60)} min`:dataH(t)};
+const bnH=n=>n.replace(/^Sem espaço: (.*)$/,'$1 sem gastar espaço');
+
+// --- gastos ao vivo: o mestre vê na hora o que o jogador marcou na ficha ---
+function gastoVivo(f,a){const c=f.camp,cb=c&&ehM(c)&&MZ[c]&&MZ[c].cb;if(!cb||!Array.isArray(cb.ord))return;const R=cal(f),b=f.v,l=[],nu=(v,k,t)=>Math.max(0,Math.min(t,REG.nu(v[k])||0));
+ const vai=(k,t,um,vs)=>{const d=nu(b,k,t)-nu(a,k,t);if(d)l.push({d,t,r:t-nu(b,k,t),n:Math.abs(d)>1?Math.abs(d)+' '+vs:um})};
+ R.esp.forEach((t,i)=>{if(t)vai('eg'+i,t,`1 espaço de ${i}º círculo`,`espaços de ${i}º círculo`)});
+ R.rec.forEach(r=>vai(r.id,r.q,'1 uso de '+bnH(r.n),'usos de '+bnH(r.n)));
+ if(R.L)vai('dvg',R.L,'1 Dado de Vida','Dados de Vida');
+ if(a.insp&&!b.insp)l.push({d:1,n:'a Inspiração Heroica',r:-1});
+ if(!l.length)return;
+ const nm=nomeF(f),e=cb.ord.find(x=>x.fid==f.id),vz=cb.ord.find(x=>x.k==cb.vez),log=cb.log||=[],ag=Date.now(),gs=l.filter(x=>x.d>0),rs=l.filter(x=>x.d<0);
+ const tx=[...gs.map(x=>`gastou ${x.n}${x.r>=0?`: sobra${x.r==1?'':'m'} ${x.r} de ${x.t}`:''}`),...(rs.length>1?['recuperou vários recursos de uma vez, como num descanso']:rs.map(x=>`desmarcou ${x.n}: agora sobra${x.r==1?'':'m'} ${x.r} de ${x.t}`))];
+ let mudou=false;for(const t of tx){if(log.slice(-8).some(y=>y[5]=='g'&&y[2]==nm&&y[3]==t&&ag-(y[6]||0)<15000))continue;log.push([cb.rod||0,vz&&vz!=e?nomeC(vz):'',nm,t,e?e.k:'','g',ag]);mudou=true;if(log.length>300)log.shift()}
+ if(mudou)gravaCb(c)}
+const gastosCb=cb=>{const l=(cb.log||[]).filter(x=>x[5]=='g').slice(-8).reverse();
+ return`<div class="gv" aria-live="polite"><h3>Gastos dos jogadores</h3>${l.length?`<ul class="his">${l.map(x=>`<li><b>${esc(x[2])}</b> ${esc(x[3])}.<small class="cnt"> Rodada ${+x[0]||0}, ${haH(x[6])}</small></li>`).join('')}</ul>`:'<p class="cnt">Quando um jogador marcar na ficha um espaço de magia, um uso ou um Dado de Vida, aparece aqui na hora.</p>'}</div>`};
+const espCurto=f=>{const R=cal(f);if(!R.c)return'';const l=[];R.esp.forEach((t,i)=>{if(t)l.push(`${i}º ${t-gasto(f,'eg'+i,t)}/${t}`)});return l.length?'espaços '+l.join(' · '):''};
+
+// --- histórico: cada mudança na construção da ficha fica registrada para o dono do site ---
+const XH=/^(pv|pvtemp|inir|insp|exa|dvg|mor|arcana|notas|aparencia|historia|eg\d|ms\d|mf\d|u-.*)$/;
+const eqH=i=>{const x=EQUIP.find(y=>y.id==i.id),b=REG.nu(i.b)||0;return(i.n||x?.n||'Item')+(b?' +'+b:'')+(i.s?' (sintonizado)':'')+(i.dm?' (do mestre)':'')+(i.d?' — '+String(i.d).slice(0,80):'')};
+const snapH=f=>({v:Object.fromEntries(Object.entries(f.v||{}).filter(([k,x])=>!XH.test(k)&&!VZ(x)).map(([k,x])=>[k,String(x)])),mag:(f.mag||[]).map(g=>(acha(g.id)?.n||g.n||g.id)+(g.x?' (fora do limite)':'')).sort(),eq:(f.eq||[]).map(eqH).sort(),atk:(f.atk||[]).filter(r=>r.some(Boolean)).map(r=>r.filter(Boolean).join(' | ')).sort()});
+const perH=s=>PER.find(p=>slug(p[0])==s)?.[0]||s;
+const ROTH={nivel:'Nível',classe:'Classe',subclasse:'Subclasse',especie:'Espécie',antecedente:'Antecedente',alinhamento:'Alinhamento',nome:'Nome',met:'Jeito de gerar os atributos',pvm:'Jeito de calcular a vida',pvr:'Vida: soma dos dados',pvmj:'Ajustes na vida máxima',xp:'XP',itens:'Itens anotados à mão',eqini:'Equipamento inicial','aj-sv':'Ajuste manual em todas as salvaguardas','aj-ca':'Ajuste manual na CA','aj-ini':'Ajuste manual na Iniciativa','aj-des':'Ajuste manual no Deslocamento','aj-pas':'Ajuste manual na Percepção Passiva','aj-pv':'Ajuste manual nos PV máximos','aj-cd':'Ajuste manual na CD de magia','aj-atm':'Ajuste manual no ataque mágico'};
+function rotH(k,R){let m;if(ROTH[k])return ROTH[k];if(m=/^at(\d)$/.exec(k))return ATR[m[1]]+' (valor base)';if(m=/^aj-at(\d)$/.exec(k))return'Ajuste manual em '+ATR[m[1]];
+ if(m=/^b-aj-(.+)$/.exec(k))return'Ajuste manual em '+perH(m[1]);if(m=/^p-(.+)$/.exec(k))return'Treino em '+perH(m[1])+' marcado à mão';if(m=/^pvn-(\d+)$/.exec(k))return'Vida: dado do nível '+m[1];
+ if(m=/^m(p[cpeol])$/.exec(k))return'Moedas: '+m[1].toUpperCase();if(ANTIGO[k])return'Campo antigo: '+ANTIGO[k];const e=R&&R.esc.find(x=>x.k==k);return e?e.t:k}
+function valH(k,x,R){if(VZ(x))return'—';if(x===true||x==='true')return'sim';if(k=='met')return{padrao:'Conjunto padrão',pontos:'Compra de pontos'}[x]||'valores jogados';
+ if(k=='pvmj')try{return JSON.parse(x).map(o=>`${o.n>0?'+':''}${o.n} ${o.t||''}`.trim()).join('; ')||'—'}catch{}
+ const e=/^e-/.test(k)&&R&&R.esc.find(y=>y.k==k);if(e)return String(x).split(',').map(s=>{const o=e.ops.find(o=>(o.v??REG.sl(o))==s);return o?(o.t||o):s}).join(', ');return String(x).slice(0,140)}
+function diffH(a,b,f){const R=cal(f),o=[];for(const k of new Set([...Object.keys(a.v),...Object.keys(b.v)]))if(a.v[k]!==b.v[k])o.push([rotH(k,R),valH(k,a.v[k],R),valH(k,b.v[k],R)]);
+ const dif=(x,y)=>{const r=[...y];return x.filter(s=>{const i=r.indexOf(s);if(i<0)return true;r.splice(i,1);return false})};
+ for(const[c,mais,menos]of[['mag','Magia adicionada','Magia tirada'],['eq','Item adicionado','Item tirado'],['atk','Ataque escrito à mão','Ataque à mão apagado']]){dif(b[c]||[],a[c]||[]).forEach(s=>o.push([mais,s]));dif(a[c]||[],b[c]||[]).forEach(s=>o.push([menos,s]))}
+ return o.slice(0,40)}
+const HQ={},hK=()=>'central-hb:'+EU.id;
+function hNota(f){try{HQ}catch{return}if(!EU.id||!f||f.ro)return;clearTimeout(HQ[f.id]);HQ[f.id]=setTimeout(()=>hEnvia(f.id),f.del?100:15000)}
+async function hEnvia(i){delete HQ[i];const f=FS[i];if(!f||!DB||NV!='ok')return;const hb=lsj(hK(),{}),a=hb[i];let c,b;
+ if(f.del){if(!a||a.fim)return;c=[['Apagou a ficha',a.v&&a.v.nome||'Sem nome']];b={fim:1}}
+ else{b=snapH(f);if(!a||a.fim)c=[['Começou o registro',[desc1(f),[0,1,2,3,4,5].map(k=>ATR[k].slice(0,3)+' '+(f.v['at'+k]||'?')).join(', ')].join('. ')]];else{c=diffH(a,b,f);if(!c.length)return}}
+ try{await DB.doc('hist/'+i+'-'+Date.now().toString(36)).set({dono:EU.id,f:i,nome:String((f.del?a.v&&a.v.nome:f.v.nome)||'Sem nome').slice(0,80),at:Date.now(),c:c.map(x=>x.map(y=>String(y).slice(0,200)))});const h2=lsj(hK(),{});h2[i]=b;lsg(hK(),h2)}catch{}}
+// mudança que chegou de outro aparelho da mesma pessoa: esse aparelho já registrou
+function hBase(f){try{HQ}catch{return}if(!EU.id||!f||HQ[f.id]||f.del)return;const hb=lsj(hK(),{});if(hb[f.id]&&!hb[f.id].fim){hb[f.id]=snapH(f);lsg(hK(),hb)}}
+addEventListener('pagehide',()=>{for(const i in HQ){clearTimeout(HQ[i]);hEnvia(i)}});
+
+// --- conferência automática ---
+const XPNI=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
+function confereF(f){const R=REG.calc(f),v=f.v,g=[],i=[];if(!R.c){i.push('Ficha ainda sem classe.');return{g,i}}
+ R.av.forEach(a=>g.push(a));
+ if(R.falta.length)i.push('Escolhas que ainda faltam: '+R.falta.map(x=>x.t).join(', ')+'.');
+ const mt=metodo(f);if(/Passou|vai de 8 a 15|Use cada um/.test(mt))g.push('Atributos: '+mt);else if(!v.met)i.push('Atributos jogados nos dados: '+[0,1,2,3,4,5].map(k=>ATR[k].slice(0,3)+' '+(v['at'+k]||'?')).join(', ')+'. Confira com o que saiu nos dados.');
+ REG.AB.forEach((x,k)=>{if(R.at[x].v>20)g.push(`${ATR[k]} em ${R.at[x].v}, acima de 20.`)});
+ for(const k of Object.keys(v).sort()){const n=REG.nu(v[k]);if(/^(b-)?aj-/.test(k)&&n)g.push(`${rotH(k,R)}: ${n>0?'+':''}${n}.`);else if(/^p-/.test(k)&&v[k])g.push(`${rotH(k,R)}: ${v[k]}.`)}
+ velhos(f).forEach(k=>g.push(`Valor antigo digitado à mão: ${ANTIGO[k]||k} = ${v[k]}.`));
+ const xs=f.mag.filter(m=>m.x).map(m=>{const x=acha(m.id);return x?x.n+(x.cl&&!x.cl.some(c=>R.listas.includes(c))?' (nem é da lista da classe)':''):m.n||m.id});
+ if(xs.length)g.push('Magias marcadas para não contar no limite: '+xs.join(', ')+'. Só vale se vieram de talento, item ou característica.');
+ const so=f.mag.filter(m=>!acha(m.id)).map(m=>m.n||m.id);if(so.length)g.push('Magias escritas à mão: '+so.join(', ')+'.');
+ if(v.pvm=='rolado'&&R.L>1){const s=REG.nu(v.pvr)||0,mx=(R.L-1)*R.dv;if(s>mx)g.push(`Vida: soma dos dados ${s}, mas o máximo em ${R.L-1} dados de d${R.dv} é ${mx}.`);else if(s<R.L-1)i.push(`Vida: soma dos dados ${s}, abaixo do mínimo possível (${R.L-1}).`)}
+ (R.pvj||[]).forEach(x=>i.push(`Vida máxima ${x.n>0?'+':''}${x.n} agora: ${x.t||'sem motivo escrito'}.`));
+ f.eq.forEach(it=>{const x=EQUIP.find(y=>y.id==it.id),n=it.n||x?.n||'Item',b=REG.nu(it.b)||0;if(b)g.push(`${n} com bônus mágico +${b}${it.dm?' (o item veio do mestre)':''}.`);if(!x&&!it.dm)g.push(`Item escrito à mão: ${n}${it.d?' — '+String(it.d).slice(0,90):''}.`);else if(it.dm&&!b)i.push(`${n} veio do mestre.`)});
+ if(v.itens&&String(v.itens).trim())i.push('Itens anotados em texto: '+String(v.itens).trim().slice(0,200)+'.');
+ const ak=(f.atk||[]).filter(r=>r.some(Boolean));if(ak.length)g.push('Ataques escritos à mão: '+ak.map(r=>[r[0],r[1]&&'('+r[1]+')',r[2]].filter(Boolean).join(' ')).join('; ')+'.');
+ const xp=REG.nu(v.xp);if(xp>0){let n=1;while(n<20&&xp>=XPNI[n])n++;if(R.L>n)g.push(`Nível ${R.L}, mas ${xp} de XP só dá o nível ${n}.`)}
+ return{g,i}}
+
+// --- dados do painel: fichas de todos e histórico ---
+const PA={on:false,us:{},fs:{},h:{},er:''};
+function paLiga(){if(!DB||NV!='ok')return;if(!PA.on){PA.on=true;DB.collection('hist').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());PA.h=o;PA.er='';mexeu()},()=>{PA.er='O banco ainda não deixa esta conta ler o histórico.';mexeu()})}
+ for(const u of Object.keys(JG))if(u!=EU.id&&!PA.us[u]){PA.us[u]=1;DB.collection('data/users/'+u).onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&typeof x.id=='string')o[d.id]=x});PA.fs[u]=o;mexeu()},()=>{PA.er='O banco ainda não deixa esta conta ler as fichas dos outros.';mexeu()})}}
+function paFichas(){const m={},poe=(f,dono)=>{if(!f||typeof f.id!='string')return;const a=m[f.id];if(!a||(+f.at||0)>(+a.at||0))m[f.id]={...clone(f),dono}};
+ for(const u in PA.fs)for(const i in PA.fs[u])poe(PA.fs[u][i],u);for(const i in FS)poe(FS[i],EU.id);for(const i in OS)poe({...OS[i],id:i},OS[i].dono);
+ return Object.values(m).filter(f=>!f.del&&f.v&&typeof f.v=='object').map(f=>({...f,atk:f.atk||[],mag:f.mag||[],eq:f.eq||[]}))}
+const linH=x=>x.length==2?`${esc(x[0])}: ${esc(x[1])}`:`${esc(x[0])}: ${esc(x[1])} → <b>${esc(x[2])}</b>`;
+const histH=(l,nome)=>l.length?`<ul class="his">${l.map(h=>`<li><small class="cnt">${dataH(h.at)}${nome?' · '+esc(h.nome):''}</small><br>${(h.c||[]).map(linH).join('<br>')}</li>`).join('')}</ul>`:'<p class="cnt">Nada registrado ainda. O registro começa na próxima mudança feita na ficha.</p>';
+function fichaRO(f){const R=REG.calc(f);if(!R.c)return'<p class="cnt">Sem classe.</p>';const dl=l=>`<dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`,mg={};
+ R.mg.forEach(g=>(mg[g.m.c]||=[]).push(g.m.n+' ★'));f.mag.forEach(g=>{const m=acha(g.id);if(m&&R.mg.some(y=>y.m==m))return;(mg[m&&m.c!=null?m.c:'?']||=[]).push((m?m.n:g.n||g.id)+(g.x?' (fora do limite)':'')+(R.livro&&m&&m.c&&g.l?' (não preparada)':''))});
+ return dl([['PV máximos',R.pva??R.pv.v],['Classe de Armadura',R.ca.v],['Iniciativa',sg(R.ini.v)],['Deslocamento',vg(R.des.v)+' m'],['Percepção Passiva',R.pas.v],['Proficiência',sg(R.pb)],...(R.cj?[['CD de magia',R.cdm.v],['Ataque mágico',sg(R.atm.v)]]:[])])
+ +`<h4>Atributos</h4>`+dl(REG.AB.map((x,k)=>[ATR[k],`${R.at[x].v} (${sg(R.at[x].m)}), salvaguarda ${sg(R.sv[x].v)}${R.sv[x].p?' ●':''}`]))
+ +`<h4>Perícias</h4><p>${PER.map(([p])=>{const o=R.per[p];return`${p} ${sg(o.v)}${o.e?' ◆':o.p?' ●':''}`}).join(' · ')}</p><p class="cnt">● proficiente · ◆ especialista</p>`
+ +(R.ataques.length?`<h4>Ataques</h4><ul class="his">${R.ataques.map(a=>`<li>${esc(a.n)}: ${a.cd!==undefined?'CD '+a.cd:sg(a.hit)}, ${esc(a.d)}</li>`).join('')}</ul>`:'')
+ +(Object.keys(mg).length?`<h4>Magias</h4>${Object.keys(mg).sort().map(c=>`<p><b>${c=='0'?'Truques':c=='?'?'Outras':c+'º círculo'}:</b> ${mg[c].map(esc).join(', ')}</p>`).join('')}<p class="cnt">★ vem de característica, sempre preparada</p>`:'')
+ +(f.eq.length?`<h4>Itens</h4><p>${f.eq.map(i=>esc(eqH(i))+(+i.q>1?' ×'+esc(i.q):'')).join(' · ')}</p>`:'')
+ +(R.esc.length?`<h4>Escolhas</h4>`+dl(R.esc.filter(x=>x.sel.length).map(x=>[esc(x.t),esc(valE(x))])):'')}
+function telaPainel(){if(!ehAdm())return'<p class="cnt">Esta página é só do dono do site.</p>';if(!DB||NV!='ok')return'<h2>Painel</h2><p class="cnt">Conectando ao banco…</p>';paLiga();
+ const fs=paFichas(),hs=Object.values(PA.h).filter(h=>h&&h.at).sort((a,b)=>b.at-a.at),cf={};fs.forEach(f=>{try{cf[f.id]=confereF(f)}catch{cf[f.id]={g:['Não consegui conferir esta ficha.'],i:[]}}});
+ const donos=[...new Set([...Object.keys(JG),...fs.map(f=>f.dono)])].filter(u=>u&&(JG[u]||fs.some(f=>f.dono==u))).sort((a,b)=>(a==EU.id)-(b==EU.id)||nomeJ(a).localeCompare(nomeJ(b),'pt'));
+ const al=fs.filter(f=>cf[f.id].g.length).length;
+ const card=f=>{const k='pa-'+f.id,c=cf[f.id],q=vidaF(f),cp=f.camp&&CP_[f.camp],h=hs.filter(x=>x.f==f.id).slice(0,30);
+  return`<details class="it cp" data-it="${k}"${FO.has(k)?' open':''}><summary><span class="cpn"><b>${esc(nomeF(f))}</b><small>${esc(desc1(f))}${cp?'. Campanha: '+esc(cp.nome):''}</small></span><span class="cpv">${c.g.length?`<b class="pal">⚠ ${n(c.g.length,'alerta','alertas')}</b>`:'<b class="pok">✓ tudo certo</b>'}<small class="pav">${q.pv} de ${q.mx} PV</small></span></summary><div class="itb">
+  <h4>Conferência</h4>${c.g.length?`<ul class="his pal-l">${c.g.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="cnt">Nada fora das regras.</p>'}${c.i.length?`<p class="cnt"><b>Para saber:</b></p><ul class="his">${c.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  <h4>Histórico de mudanças</h4>${histH(h)}
+  <h4>Recursos que restam</h4>${recs(f)}
+  <details class="it" data-it="${k}-f"${FO.has(k+'-f')?' open':''}><summary><b>Ficha completa</b><span>só para ver</span></summary><div class="itb">${fichaRO(f)}</div></details></div></details>`};
+ return`<h2>Painel</h2><p class="cnt">Só você vê esta página. ${n(fs.length,'ficha','fichas')} de ${n(donos.length,'jogador','jogadores')}${al?`, ${al} com algo para conferir`:''}.</p>${PA.er?`<p class="er" role="alert">${esc(PA.er)}</p>`:''}
+ <details class="it" data-it="pa-ult"${FO.has('pa-ult')?' open':''}><summary><b>Últimas mudanças</b><span>${hs.length?'a última '+haH(hs[0].at):'nenhuma ainda'}</span></summary><div class="itb">${histH(hs.slice(0,25),1)}</div></details>
+ ${donos.map(u=>{const l=fs.filter(f=>f.dono==u).sort((a,b)=>nomeF(a).localeCompare(nomeF(b),'pt'));return`<h3>${esc(u==EU.id?(EU.nome||'Você')+' (você)':nomeJ(u))}</h3>${l.map(card).join('')||'<p class="cnt">Nenhuma ficha.</p>'}`}).join('')}`}
 
 const inp=(f,k,l,o='')=>`<label ${o.includes('g2')?'class="g2"':''}>${l}<input class="fi" id="f-${k}" data-k="${k}" value="${esc(f.v[k])}" autocomplete="off"${o.includes('n')?' inputmode="numeric"':''}></label>`;
 const chk=(f,k,l)=>`<label class="ck"><input type="checkbox" id="f-${k}" data-k="${k}"${f.v[k]?' checked':''}>${l}</label>`;
@@ -3017,7 +3117,7 @@ function avancosF(f){const L=R.L,ja={},h=[];for(let l=1;l<=20;l++){const A=REG.a
   h.push((l==L+1?'<h3>Próximos níveis</h3>':'')+`<details class="it nvl${fut?' fut':''}" data-it="${k}"${FO.has(k)?' open':''}><summary><b>Nível ${l}</b><span>${nm}</span>${fal?'<em>falta escolher</em>':''}</summary><div class="itb">${es.length?`<div class="pel">${es.map(o=>peE(o.x,o.de?o.x.sel.slice(o.de):o.x.sel)).join('')}</div>`:''}${pv?`<label class="gn">Dado de Vida jogado (d${R.dv})<input class="fi" inputmode="numeric" data-k="pvn-${l}" id="f-pvn-${l}" value="${esc(f.v['pvn-'+l])}" placeholder="fixo ${R.dv/2+1}"></label>`:''}${A.feat.map(x=>`<p><b>${x.n}.</b> ${lk(x.t)}</p>`).join('')}${A.mg.length?`<p><b>Magias que entram sozinhas.</b> ${A.mg.map(x=>link(x.m.n)).join(', ')}</p>`:''}${tabMuda(A.muda)}</div></details>`)}
  return(L>1?`<div class="bar"><button class="btn" id="desce">Voltar ao nível ${L-1}</button><span class="cnt">As escolhas ficam guardadas.</span></div>`:'')+h.join('')}
 // ---------- início, campanhas e combate ----------
-const V={},MENU=[['inicio','Início'],['ficha','Fichas'],['campanhas','Campanhas'],['compendio','Compêndio']],ehComp=()=>!['inicio','ficha','campanhas','cofre'].includes(S.tab);
+const V={},MENU=[['inicio','Início'],['ficha','Fichas'],['campanhas','Campanhas'],['compendio','Compêndio']],ehComp=()=>!['inicio','ficha','campanhas','cofre','painel'].includes(S.tab);
 const u=(k,l,o={})=>`<label${o.c?` class="${o.c}"`:''}>${l}<input class="fi" id="u-${k}" data-u="${k}" value="${esc(V[k]??o.v??'')}" autocomplete="off"${o.n?' inputmode="numeric"':''}${o.p?` placeholder="${esc(o.p)}"`:''}${o.l?` list="${o.l}"`:''}></label>`;
 const bt=(m,t,a='',c='')=>`<button class="btn${c?' '+c:''}" data-m="${m}"${a!==''?` data-a="${esc(a)}"`:''}${m=='entra'||m=='cria'?'':''}>${t}</button>`;
 const conf2=(m,t,a,q)=>V.conf==m+a?`<button class="btn hot" data-m="${m}" data-a="${esc(a)}">${q}</button><button class="btn" data-m="desconf">Não</button>`:`<button class="btn" data-m="conf" data-a="${esc(m+a)}">${t}</button>`;
@@ -3065,9 +3165,9 @@ const formCr=()=>`<details class="it" data-it="addc"${FO.has('addc')?' open':''}
 function combM(c){const cb=mz(c).cb,fs=naCamp(c);if(NV!='ok')return'';
  if(!cb)return`<p>Marque quem participa e inicie. Depois você adiciona as criaturas e as iniciativas.</p>${fs.map(f=>`<label class="ck"><input type="checkbox" data-u="part-${f.id}" id="u-part-${f.id}"${V['part-'+f.id]===false?'':' checked'}>${esc(nomeF(f))} <small class="cnt">${esc(desc1(f))}</small></label>`).join('')||'<p class="cnt">Nenhum personagem na campanha ainda. Dá para iniciar só com criaturas.</p>'}<div class="bar">${bt('cbIni','Iniciar combate',c,'hot')}</div>`;
  const l=ordem(cb),vz=cb.ord.find(e=>e.k==cb.vez),sem=l.filter(e=>REG.nu(e.ini)===null).length;
- const lin=e=>{const f=e.t=='j'&&pegaF(e.fid),q=f?vidaF(f):{pv:e.pv,mx:e.pvm,t:e.tmp||0},ca=f?cal(f).ca?.v:e.ca,k='cb-'+e.k,cr=e.t=='m'&&achaCr(e),hi=(cb.log||[]).filter(x=>x[4]==e.k).slice(-12).reverse(),mor=q.pv<=0;
-  return`<div class="cbr${e.k==cb.vez?' vez':''}${mor?' mor0':''}"><label class="cbi"><input class="fi" inputmode="numeric" data-ci="${e.k}" id="ci-${e.k}" aria-label="Iniciativa de ${esc(nomeC(e))}" value="${esc(e.ini??'')}" placeholder="Ini." autocomplete="off"></label><details class="it" data-it="${k}"${FO.has(k)?' open':''}><summary><span class="cpn"><b>${esc(nomeC(e))}</b><small>${[ca!=null&&ca!==''&&'CA '+ca,e.oc&&'escondida',e.pub&&e.pub!=e.n&&'aparece como '+esc(e.pub),...(e.cond||[])].filter(Boolean).join(', ')}</small></span><span class="cpv"><b>${q.pv}</b> de ${q.mx} PV${q.t?` <small>+${q.t}</small>`:''}${barra(q.pv,q.mx)}</span></summary><div class="itb">${golpes(e.k,'golpeC')}<div class="cds" role="group" aria-label="Condições">${COND.map(x=>`<button data-m="cond" data-a="${e.k},${x}" aria-pressed="${(e.cond||[]).includes(x)}">${x}</button>`).join('')}</div>${hi.length?`<h4>O que aconteceu</h4><ul class="his">${hi.map(x=>`<li>Rodada ${x[0]}: ${esc(x[3])}${x[1]?`, na vez de ${esc(x[1])}`:''}</li>`).join('')}</ul>`:''}${e.t=='m'?`<div class="lin">${[['n','Nome'],['pub','Nome para os jogadores'],['pvm','PV máximos'],['ca','CA']].map(([a,t])=>`<label>${t}<input class="fi" data-ce="${e.k},${a}" id="ce-${e.k}-${a}" value="${esc(e[a]??'')}" autocomplete="off"${/pvm|ca/.test(a)?' inputmode="numeric"':''}></label>`).join('')}</div><label class="cnt">Anotações, só você vê<textarea class="fi" data-ce="${e.k},obs" id="ce-${e.k}-obs">${esc(e.obs)}</textarea></label>`:''}<div class="bar">${f?`<button class="btn" data-m="abreF" data-a="${f.id}">Abrir ficha</button>`:bt('oc',e.oc?'Mostrar aos jogadores':'Esconder dos jogadores',e.k)}${conf2('cbTira','Tirar do combate',e.k,'Tirar mesmo')}</div>${cr&&FO.has(k)?cr.h():''}</div></details></div>`};
- return`<div class="cbt"><p><b>${cb.rod?'Rodada '+cb.rod:'Preparando'}</b><span>${vz?'Vez de '+esc(nomeC(vz)):sem?`Digite a iniciativa que cada um rolou. Faltam ${sem}.`:l.length?'Tudo pronto.':'Adicione quem está no combate.'}</span></p><div class="bar">${cb.rod?bt('ant','Voltar turno',c)+bt('prox','Próximo turno',c,'hot'):l.length?bt('prox','Começar rodada 1',c,'hot'):''}${l.some(e=>REG.nu(e.ini)===null&&(e.t=='j'?(pegaF(e.fid)||{v:{}}).v.inir:achaCr(e)))?bt('iniA','Preencher iniciativas',c):''}${volta&&volta.c==c?bt('desfazC','Desfazer',c):''}</div></div>${l.map(lin).join('')}${formCr()}${fs.some(f=>!cb.ord.some(e=>e.fid==f.id))?`<div class="bar">${fs.filter(f=>!cb.ord.some(e=>e.fid==f.id)).map(f=>bt('cbMais','Pôr '+esc(nomeF(f))+' no combate',f.id)).join('')}</div>`:''}<div class="bar fimc">${conf2('cbFim','Encerrar combate',c,'Encerrar mesmo')}</div>`}
+ const lin=e=>{const f=e.t=='j'&&pegaF(e.fid),q=f?vidaF(f):{pv:e.pv,mx:e.pvm,t:e.tmp||0},ca=f?cal(f).ca?.v:e.ca,ec=f?espCurto(f):'',k='cb-'+e.k,cr=e.t=='m'&&achaCr(e),hi=(cb.log||[]).filter(x=>x[4]==e.k).slice(-12).reverse(),mor=q.pv<=0;
+  return`<div class="cbr${e.k==cb.vez?' vez':''}${mor?' mor0':''}"><label class="cbi"><input class="fi" inputmode="numeric" data-ci="${e.k}" id="ci-${e.k}" aria-label="Iniciativa de ${esc(nomeC(e))}" value="${esc(e.ini??'')}" placeholder="Ini." autocomplete="off"></label><details class="it" data-it="${k}"${FO.has(k)?' open':''}><summary><span class="cpn"><b>${esc(nomeC(e))}</b><small>${[ca!=null&&ca!==''&&'CA '+ca,ec,e.oc&&'escondida',e.pub&&e.pub!=e.n&&'aparece como '+esc(e.pub),...(e.cond||[])].filter(Boolean).join(', ')}</small></span><span class="cpv"><b>${q.pv}</b> de ${q.mx} PV${q.t?` <small>+${q.t}</small>`:''}${barra(q.pv,q.mx)}</span></summary><div class="itb">${golpes(e.k,'golpeC')}${f?`<h4>Recursos que restam</h4>${recs(f)}`:''}<div class="cds" role="group" aria-label="Condições">${COND.map(x=>`<button data-m="cond" data-a="${e.k},${x}" aria-pressed="${(e.cond||[]).includes(x)}">${x}</button>`).join('')}</div>${hi.length?`<h4>O que aconteceu</h4><ul class="his">${hi.map(x=>`<li>Rodada ${x[0]}: ${esc(x[3])}${x[1]?`, na vez de ${esc(x[1])}`:''}</li>`).join('')}</ul>`:''}${e.t=='m'?`<div class="lin">${[['n','Nome'],['pub','Nome para os jogadores'],['pvm','PV máximos'],['ca','CA']].map(([a,t])=>`<label>${t}<input class="fi" data-ce="${e.k},${a}" id="ce-${e.k}-${a}" value="${esc(e[a]??'')}" autocomplete="off"${/pvm|ca/.test(a)?' inputmode="numeric"':''}></label>`).join('')}</div><label class="cnt">Anotações, só você vê<textarea class="fi" data-ce="${e.k},obs" id="ce-${e.k}-obs">${esc(e.obs)}</textarea></label>`:''}<div class="bar">${f?`<button class="btn" data-m="abreF" data-a="${f.id}">Abrir ficha</button>`:bt('oc',e.oc?'Mostrar aos jogadores':'Esconder dos jogadores',e.k)}${conf2('cbTira','Tirar do combate',e.k,'Tirar mesmo')}</div>${cr&&FO.has(k)?cr.h():''}</div></details></div>`};
+ return`<div class="cbt"><p><b>${cb.rod?'Rodada '+cb.rod:'Preparando'}</b><span>${vz?'Vez de '+esc(nomeC(vz)):sem?`Digite a iniciativa que cada um rolou. Faltam ${sem}.`:l.length?'Tudo pronto.':'Adicione quem está no combate.'}</span></p><div class="bar">${cb.rod?bt('ant','Voltar turno',c)+bt('prox','Próximo turno',c,'hot'):l.length?bt('prox','Começar rodada 1',c,'hot'):''}${l.some(e=>REG.nu(e.ini)===null&&(e.t=='j'?(pegaF(e.fid)||{v:{}}).v.inir:achaCr(e)))?bt('iniA','Preencher iniciativas',c):''}${volta&&volta.c==c?bt('desfazC','Desfazer',c):''}</div></div>${gastosCb(cb)}${l.map(lin).join('')}${formCr()}${fs.some(f=>!cb.ord.some(e=>e.fid==f.id))?`<div class="bar">${fs.filter(f=>!cb.ord.some(e=>e.fid==f.id)).map(f=>bt('cbMais','Pôr '+esc(nomeF(f))+' no combate',f.id)).join('')}</div>`:''}<div class="bar fimc">${conf2('cbFim','Encerrar combate',c,'Encerrar mesmo')}</div>`}
 const vezT=(c,b)=>{if(!b.rod)return'O mestre está preparando o combate';if(b.vez=='?')return'Vez do mestre';const e=b.ord.find(x=>x.k==b.vez);if(!e)return'';if(e.t=='j'&&FS[e.fid])return'É a sua vez';return'Vez de '+esc(nomeC(e))};
 function combJ(c){const b=CB[c];if(!b||!b.on||!Array.isArray(b.ord))return'<p class="cnt">Nenhum combate agora. Quando o mestre iniciar um, a ordem dos turnos aparece aqui.</p>';
  return`<div class="cbt"><p aria-live="polite"><b>${b.rod?'Rodada '+(+b.rod||0):'Preparando'}</b><span>${vezT(c,b)}</span></p></div>${b.ord.map(e=>{const f=e.t=='j'&&pegaF(e.fid),q=f&&vidaF(f);return`<div class="cbr j${e.k==b.vez?' vez':''}${e.fora?' mor0':''}"><span class="num">${esc(e.ini||'–')}</span><span class="cpn"><b>${esc(nomeC(e))}</b><small>${[e.fora&&'fora de combate',f&&FS[f.id]&&'você',...(Array.isArray(e.cond)?e.cond:[]).map(esc)].filter(Boolean).join(', ')}</small></span>${q?`<span class="cpv"><b>${q.pv}</b> de ${q.mx} PV${barra(q.pv,q.mx)}</span>`:''}</div>`}).join('')}${naCamp(c).filter(f=>FS[f.id]).map(f=>`<div class="bar"><button class="btn hot" data-m="abreF" data-a="${f.id}">Abrir minha ficha</button></div>`).join('')}`}
@@ -3227,7 +3327,7 @@ function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)
  else if(m=='golpeF'){const[i,q]=a.split(',');bate(i,q,i)}
  else if(!z)return;
  else if(/^mo[A-Z]/.test(m))return clicaMon(m,a,c);
- else if(m=='dar'){const[i,fid]=a.split(','),x=z.itens[i],f=pegaF(fid),e=EQUIP.find(y=>norm(y.n)==norm(x.n));f.eq.push({id:e?e.id:'',q:'1',...(e?{}:{n:x.n.slice(0,120)}),...(x.d?{d:x.d.slice(0,2000)}:{})});salva(f);V.avisoI=`${esc(x.n)} está na ficha de ${esc(nomeF(f))}.`}
+ else if(m=='dar'){const[i,fid]=a.split(','),x=z.itens[i],f=pegaF(fid),e=EQUIP.find(y=>norm(y.n)==norm(x.n));f.eq.push({id:e?e.id:'',q:'1',...(e?{}:{n:x.n.slice(0,120)}),...(x.d?{d:x.d.slice(0,2000)}:{}),dm:1});salva(f);V.avisoI=`${esc(x.n)} está na ficha de ${esc(nomeF(f))}.`}
  else if(m=='itX'){z.itens.splice(+a,1);V.avisoI='';poeDoc('data/users/'+EU.id+'/lists/mestre/'+c,z)}
  else if(m=='cbIni'){volta=null;z.cb={rod:0,vez:'',log:[],ord:naCamp(c).filter(f=>V['part-'+f.id]!==false).map(f=>{if(f.v.inir){delete f.v.inir;salva(f)}return f}).map(f=>({k:'j'+f.id,t:'j',fid:f.id,ini:''}))};FO.add('addc');gravaCb(c)}
  else if(!z.cb)return;
@@ -3312,7 +3412,7 @@ $('#out').addEventListener('toggle',e=>{const i=e.target.id;if(!i)return;S.open=
 $('#out').addEventListener('change',e=>{const t=e.target,b=t.closest('.cri');if(!b||!(t.matches('[data-cc],[data-cv]')))return;const id=b.dataset.cri,o=CS[id];if(t.matches('[data-cc]'))o.c=+t.value;else o.v=t.value;b.outerHTML=ficC(id);refoc(t.id)});
 function rota(){const h=location.hash.slice(1);if(!h)return false;
  if(h=='dons-sombrios'){Object.assign(S,S0,{ficha:S.ficha,ult:S.ult,camp:S.camp,cv:S.cv,tab:'talentos',tcat:'S'});return true}
- if(h=='compendio'){S.tab='magias';S.q='';return true}if(h=='invocacoes'||TABS.some(t=>t[0]==h)||MENU.some(t=>t[0]==h)){S.tab=h;S.q='';return true}
+ if(h=='compendio'){S.tab='magias';S.q='';return true}if(h=='invocacoes'||TABS.some(t=>t[0]==h)||MENU.some(t=>t[0]==h)||h=='painel'){S.tab=h;S.q='';return true}
  const kc=h.startsWith('classe-')&&CLASSES.find(c=>'classe-'+c.id==h);if(kc){Object.assign(S,{tab:'classe',kl:kc.id,q:''});return true}
  let x;const t=SEC.find(s=>x=s[1].find(y=>y.id==h))?.[3];
  if(!t)return false;Object.assign(S,S0,{ficha:S.ficha,ult:S.ult,camp:S.camp,cv:S.cv,tab:t,open:[h],eg:x.gr||S0.eg});return h}

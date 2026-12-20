@@ -5,10 +5,18 @@ service cloud.firestore {
     function dentro() { return request.auth != null; }
     function campanha(c) { return get(/databases/$(database)/documents/campanhas/$(c)).data; }
     function manda(c) { return campanha(c).mestre == eu() || campanha(c).dono == eu(); }
+    // Dono do site (conta Curti): lê as fichas de todos e o histórico, no Painel
+    function donoSite() { return eu() == 'GJR0hI74tIYfbWqNv57JC03F4fD3'; }
 
     // Fichas soltas, itens e monstros do mestre: só a própria pessoa
     match /data/users/{pessoa}/{resto=**} {
-      allow read, write: if dentro() && eu() == pessoa;
+      allow read: if dentro() && (eu() == pessoa || donoSite());
+      allow write: if dentro() && eu() == pessoa;
+    }
+    // Histórico de mudanças nas fichas: cada um só acrescenta o seu; só o dono do site lê
+    match /hist/{h} {
+      allow create: if dentro() && request.resource.data.dono == eu();
+      allow read, delete: if dentro() && donoSite();
     }
     // Nome de cada jogador
     match /jogadores/{pessoa} {
