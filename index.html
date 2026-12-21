@@ -150,6 +150,7 @@ textarea.fi{font-family:inherit;height:auto;min-height:120px;padding:10px;resize
 .cores{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .cor{width:40px;height:40px;border-radius:50%;border:2px solid var(--bg);background:var(--pc);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .cor[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.ccod{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--fill);border-radius:8px;padding:10px 14px;margin:10px 0 4px}.ccod span{color:var(--mut)}.ccod b{font-size:26px;letter-spacing:2px;font-variant-numeric:tabular-nums}.mem li{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .cdl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.cdl dt{color:var(--mut);font-size:13px}.cdl dd{margin:0;font-weight:700;font-size:20px}
 .cat{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}.cat span{background:var(--fill);border-radius:6px;padding:4px 0}.cat small{display:block;font-size:11px;color:var(--mut)}.cat b{font-size:18px;display:block}
 @media(max-width:600px){.cartao{grid-template-columns:1fr}.cartao .fog{max-width:220px;margin:0 auto}.cat{grid-template-columns:repeat(3,1fr)}}
@@ -2458,9 +2459,9 @@ const ruim=e=>{const c=String(e&&e.code||'').replace(/^.*\//,'').replace(/-/g,'_
 const carrega=cfg?(async()=>{const[A,U,D]=await Promise.all(['app','auth','firestore'].map(n=>import(V+n+'.js'))),app=A.initializeApp(cfg),au=U.getAuth(app),db=D.getFirestore(app);au.languageCode='pt-BR';return{U,D,au,db}})():Promise.reject(new Error('config'));carrega.catch(()=>{});
 const quem=carrega.then(({U,au})=>new Promise(ok=>{let pri=true;U.onAuthStateChanged(au,u=>{if(pri){pri=false;ok(u)}else if(!u&&le().id)sair2()})}));quem.catch(()=>{});
 const sair2=()=>{poe({});location.reload()};
-const faz=({D,db})=>{const doc=p=>{const r=D.doc(db,p);return{set:d=>D.setDoc(r,enc(d)).catch(ruim),update:d=>D.setDoc(r,enc(d),{merge:true}).catch(ruim),delete:()=>D.deleteDoc(r).catch(ruim)}};
+const faz=({D,db})=>{const doc=p=>{const r=D.doc(db,p);return{set:d=>D.setDoc(r,enc(d)).catch(ruim),update:d=>D.setDoc(r,enc(d),{merge:true}).catch(ruim),delete:()=>D.deleteDoc(r).catch(ruim),get:()=>D.getDoc(r).then(x=>x.exists()?dec(x.data()):null).catch(ruim)}};
  const li=s=>({metadata:s.metadata,docs:s.docs.map(d=>({id:d.id,metadata:d.metadata,data:()=>dec(d.data())}))});
- return{doc,collection:p=>({doc:i=>doc(p+'/'+i),onSnapshot:(f,e)=>D.onSnapshot(D.collection(db,p),s=>f(li(s)),e)})}};
+ return{doc,collection:p=>({doc:i=>doc(p+'/'+i),onSnapshot:(f,e)=>D.onSnapshot(D.collection(db,p),s=>f(li(s)),e)}),query:(p,k,v)=>({onSnapshot:(f,e)=>D.onSnapshot(D.query(D.collection(db,p),D.where(k,'==',v)),s=>f(li(s)),e)})}};
 window.claude={use:async n=>{let u;try{u=await quem}catch{return null}if(!u){if(le().id)sair2();return null}return n=='db'?faz(await carrega):n=='user'?{id:async()=>u.uid,can:async()=>true}:null}};
 // o Firebase só conhece e-mail e senha de 6 letras: o usuário vira um endereço interno, que não recebe mensagem, e a senha curta é completada
 const DOM='@central-dnd.firebaseapp.com',nu=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40),end=x=>/@/.test(x)?String(x).trim().toLowerCase():nu(x)+DOM,senha=p=>p.length<6?p+'~central':p;
@@ -2620,7 +2621,7 @@ function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v)
 let rodM=false;
 async function escoaM(){if(rodM||!DB||NV!='ok')return;rodM=true;
  for(let i;(i=Object.keys(filaM)[0]);){delete filaM[i];const f=pegaF(i);if(!f||!f.camp)continue;const l=corpoF(f),b=BASE[i];nuvemM='indo';estado();
-  try{if(!b||!MS[i]){if(FS[i])await DB.doc('mesa/'+i).set({...l,id:i,dono:EU.id,camp:f.camp,at:f.at})}else{const d=difere(b,l);if(d)await DB.doc('mesa/'+i).update({...d,at:f.at})}nuvemM='ok'}
+  try{if(!b||!MS[i]){if(FS[i])await DB.doc(MP(f.camp,i)).set({...l,id:i,dono:EU.id,camp:f.camp,at:f.at})}else{const d=difere(b,l);if(d)await DB.doc(MP(f.camp,i)).update({...d,at:f.at})}nuvemM='ok'}
   catch(e){nuvemM='erro';if(e&&e.code=='unavailable'){filaM[i]=1;setTimeout(escoaM,4000)}else if(e&&e.code=='invalid_argument'&&b)delete BASE[i];break}}
  rodM=false;estado()}
 let tm,tmM;function salva(f){f.at=Math.max(Date.now(),f.at+1);const meu=FS[f.id]===f;if(meu)hNota(f);if(meu)gravaLocal();estado();
@@ -2637,7 +2638,7 @@ function recebe(l,nv){let m=false;for(const f of l)if(boa(f)&&(!FS[f.id]||f.at>F
 function recebeMesa(s){let m=false,cache=s.metadata.fromCache;const vi={};
  for(const d of s.docs){const x=d.data();if(!x||typeof x.v!='object')continue;const i=d.id,r=corpoF(x),pend=d.metadata&&d.metadata.hasPendingWrites;vi[i]=1;
   MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};if(pend)continue;
-  let f=FS[i];if(f&&f.del){if(!cache)DB.doc('mesa/'+i).delete().catch(()=>{});continue}
+  let f=FS[i];if(f&&f.del){if(!cache)DB.doc(MP(x.camp,i)).delete().catch(()=>{});continue}
   if(x.dono==EU.id){if(!f){f=FS[i]={id:i,at:MS[i].at,camp:MS[i].camp,...clone(r)};BASE[i]=r;m=true;continue}if(cache)continue}
   else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...clone(r)};BASE[i]=r;m=true;continue}}
   const l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=junta(b,r,l);BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(difere(r,n)&&!filaM[i]){filaM[i]=1;setTimeout(escoaM,50)}}
@@ -2653,9 +2654,9 @@ const ouve=(p,o,fim)=>DB.collection(p).onSnapshot(s=>{const v={};s.docs.forEach(
  const id=await u.id();if(!id)return fora();DB=db;if(EU.id!=id){if(EU.id){EU={};Object.assign(S,{tab:ehComp()?S.tab:'inicio',ficha:'',ult:'',camp:''});W=null;if(dg.open)dg.close()}EU.id=id;gaveta(id)}const pode=await u.can('data.write')!==false;NV=pode?'ok':'ler';lsg(EK,EU);mexeu();
  if(!pode)return;let um=false,jg=false;
  ouve('jogadores',JG,s=>{if(jg||s.metadata.fromCache)return;jg=true;const n=JG[id]&&JG[id].nome;if(EU.nome)n!=EU.nome&&pode&&poeDoc('jogadores/'+id,{nome:EU.nome});else if(n&&!EU.saiu){EU.nome=n;lsg(EK,EU)}});
- ouve('campanhas',CP_);ouve('combates',CB);
+ if(DB.query)ouveQ(id);else ouve('campanhas',CP_);ouve('combates',CB);
  ouve('data/users/'+id+'/lists/mestre',MZ);ouve('data/users/'+id+'/lists/monstros',MO);
- DB.collection('mesa').onSnapshot(recebeMesa,()=>{NV='caiu';mexeu()});
+ if(!DB.query)DB.collection('mesa').onSnapshot(recebeMesa,()=>{NV='caiu';mexeu()});
  const k=db.collection('data/users/'+id);
  k.onSnapshot(s=>{recebe(s.docs.map(d=>d.data()),1);if(s.metadata.fromCache)return;
   if(!um){um=true;col=k;const r={};s.docs.forEach(d=>r[d.id]=d.data().at||0);for(const i in FS)if(!(r[i]>=FS[i].at))fila[i]=1;nuvem='ok';estado();escoa();for(const i in FS)if(FS[i].camp&&!FS[i].del)filaM[i]=1;setTimeout(escoaM,1500)}},()=>{col=null;nuvem='';estado()})}catch{sem()}finally{clearTimeout(t)}})();
@@ -2860,11 +2861,12 @@ function confereF(f){const R=REG.calc(f),v=f.v,g=[],i=[];if(!R.c){i.push('Ficha 
  return{g,i}}
 
 // --- dados do painel: fichas de todos e histórico ---
-const PA={on:false,us:{},fs:{},h:{},er:''};
-function paLiga(){if(!DB||NV!='ok')return;if(!PA.on){PA.on=true;DB.collection('hist').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());PA.h=o;PA.er='';mexeu()},()=>{PA.er='O banco ainda não deixa esta conta ler o histórico.';mexeu()})}
+const PA={on:false,us:{},fs:{},h:{},er:'',cp:{},ms:{},cu:{}};
+function paLiga(){if(!DB||NV!='ok')return;if(!PA.on&&fechado())DB.collection('campanhas').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()||{};if(!PA.cu[d.id]){PA.cu[d.id]=1;DB.collection('campanhas/'+d.id+'/fichas').onSnapshot(q=>{const m={};q.docs.forEach(x=>{const y=x.data();if(y&&typeof y.v=='object')m[x.id]={...y,id:x.id}});PA.ms[d.id]=m;mexeu()},()=>{})}});PA.cp=o;mexeu()},()=>{PA.er='O banco ainda não deixa esta conta ver todas as campanhas.';mexeu()});
+ if(!PA.on){PA.on=true;DB.collection('hist').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());PA.h=o;PA.er='';mexeu()},()=>{PA.er='O banco ainda não deixa esta conta ler o histórico.';mexeu()})}
  for(const u of Object.keys(JG))if(u!=EU.id&&!PA.us[u]){PA.us[u]=1;DB.collection('data/users/'+u).onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&typeof x.id=='string')o[d.id]=x});PA.fs[u]=o;mexeu()},()=>{PA.er='O banco ainda não deixa esta conta ler as fichas dos outros.';mexeu()})}}
 function paFichas(){const m={},poe=(f,dono)=>{if(!f||typeof f.id!='string')return;const a=m[f.id];if(!a||(+f.at||0)>(+a.at||0))m[f.id]={...clone(f),dono}};
- for(const u in PA.fs)for(const i in PA.fs[u])poe(PA.fs[u][i],u);for(const i in FS)poe(FS[i],EU.id);for(const i in OS)poe({...OS[i],id:i},OS[i].dono);
+ for(const u in PA.fs)for(const i in PA.fs[u])poe(PA.fs[u][i],u);for(const i in FS)poe(FS[i],EU.id);for(const i in OS)poe({...OS[i],id:i},OS[i].dono);for(const c in PA.ms)for(const i in PA.ms[c]){const x=PA.ms[c][i];poe({...x,camp:c},x.dono)}
  return Object.values(m).filter(f=>!f.del&&f.v&&typeof f.v=='object').map(f=>({...f,atk:f.atk||[],mag:f.mag||[],eq:f.eq||[]}))}
 const linH=x=>x.length==2?`${esc(x[0])}: ${esc(x[1])}`:`${esc(x[0])}: ${esc(x[1])} → <b>${esc(x[2])}</b>`;
 const histH=(l,nome)=>l.length?`<ul class="his">${l.map(h=>`<li><small class="cnt">${dataH(h.at)}${nome?' · '+esc(h.nome):''}</small><br>${(h.c||[]).map(linH).join('<br>')}</li>`).join('')}</ul>`:'<p class="cnt">Nada registrado ainda. O registro começa na próxima mudança feita na ficha.</p>';
@@ -2881,7 +2883,7 @@ function telaPainel(){if(!ehAdm())return'<p class="cnt">Esta página é só do d
  const fs=paFichas(),hs=Object.values(PA.h).filter(h=>h&&h.at).sort((a,b)=>b.at-a.at),cf={};fs.forEach(f=>{try{cf[f.id]=confereF(f)}catch{cf[f.id]={g:['Não consegui conferir esta ficha.'],i:[]}}});
  const donos=[...new Set([...Object.keys(JG),...fs.map(f=>f.dono)])].filter(u=>u&&(JG[u]||fs.some(f=>f.dono==u))).sort((a,b)=>(a==EU.id)-(b==EU.id)||nomeJ(a).localeCompare(nomeJ(b),'pt'));
  const al=fs.filter(f=>cf[f.id].g.length).length;
- const card=f=>{const k='pa-'+f.id,c=cf[f.id],q=vidaF(f),cp=f.camp&&CP_[f.camp],h=hs.filter(x=>x.f==f.id).slice(0,30);
+ const card=f=>{const k='pa-'+f.id,c=cf[f.id],q=vidaF(f),cp=f.camp&&(CP_[f.camp]||PA.cp[f.camp]),h=hs.filter(x=>x.f==f.id).slice(0,30);
   return`<details class="it cp" data-it="${k}"${FO.has(k)?' open':''}><summary><span class="cpn" ${estF(f)}>${foto(f,'fo fop')}<b>${esc(nomeF(f))}</b><small>${esc(desc1(f))}${cp?'. Campanha: '+esc(cp.nome):''}</small></span><span class="cpv">${c.g.length?`<b class="pal">⚠ ${n(c.g.length,'alerta','alertas')}</b>`:'<b class="pok">✓ tudo certo</b>'}<small class="pav">${q.pv} de ${q.mx} PV</small></span></summary><div class="itb">
   <h4>Conferência</h4>${c.g.length?`<ul class="his pal-l">${c.g.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="cnt">Nada fora das regras.</p>'}${c.i.length?`<p class="cnt"><b>Para saber:</b></p><ul class="his">${c.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   <h4>Histórico de mudanças</h4>${histH(h)}
@@ -2920,6 +2922,38 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-img]');if(
  const pinta2=()=>{if(dg.open&&dr)dr();redes()};
  if(a=='tirar'){delete f.v.img;salva(f);return pinta2()}
  if(a=='trocar'){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{if(!i.files||!i.files[0])return;V.imgEr='Preparando a imagem…';pinta2();try{f.v.img=await lerImg(i.files[0]);V.imgEr='';salva(f)}catch{V.imgEr='Não consegui abrir essa imagem. Tente outra, em JPG ou PNG.'}pinta2()};i.click()}});
+// ---------- campanhas fechadas: cada uma tem um código, e só quem entrou com ele vê ----------
+const fechado=()=>!!(DB&&DB.query);
+const ALFA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',novoCod=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return[...a].map(x=>ALFA[x%ALFA.length]).join('')};
+const normC=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6),fmtC=k=>k?k.slice(0,3)+'-'+k.slice(3):'';
+function ouveQ(id){DB.query('campanhas','mem.'+id,true).onSnapshot(s=>{const v={};s.docs.forEach(d=>{v[d.id]=1;if(!PQ['campanhas/'+d.id])CP_[d.id]=clone(d.data()||{})});if(!s.metadata.fromCache||s.docs.length)for(const i in CP_)if(!v[i]&&!PQ['campanhas/'+i])delete CP_[i];if(V.aguarda&&CP_[V.aguarda]){delete V.aguarda;V.cmsg=''}if(!s.metadata.fromCache)cpOk=true;syncMesa();mexeu()},()=>{NV='caiu';mexeu()})}
+// fichas de campanha: ficam dentro da campanha, e o banco só entrega para quem está nela
+const MP=(c,i)=>fechado()?'campanhas/'+c+'/fichas/'+i:'mesa/'+i,MSN={},MSU={};let cpOk=false;
+function syncMesa(){if(!fechado())return;for(const c of Object.keys(CP_))if(!MSU[c]){MSN[c]=null;MSU[c]=DB.collection('campanhas/'+c+'/fichas').onSnapshot(s=>{MSN[c]=s;juntaM()},()=>{MSN[c]={metadata:{fromCache:false},docs:[]};juntaM()})||1}
+ for(const c in MSU)if(!CP_[c]){try{typeof MSU[c]=='function'&&MSU[c]()}catch{}delete MSU[c];delete MSN[c]}juntaM()}
+function juntaM(){if(!cpOk)return;const l=Object.values(MSN);recebeMesa({metadata:{fromCache:l.some(s=>!s||s.metadata.fromCache)},docs:l.flatMap(s=>s?s.docs:[])})}
+// grava a campanha e depois o código que leva até ela
+function poeCod(c,velho){const k=novoCod(),nova=velho===undefined;CP_[c].cod=k;return(nova?poeDoc('campanhas/'+c,CP_[c]):DB.doc('campanhas/'+c).update({cod:k}).catch(()=>{falhou='Não consegui trocar o código. Tente de novo.';mexeu()})).then(()=>poeDoc('codigos/'+k,{camp:c})).then(()=>velho&&velho!=k&&poeDoc('codigos/'+velho,null))}
+async function entraCod(k){V.erroC2='';V.cmsg='Procurando a campanha…';redes();
+ try{const x=await DB.doc('codigos/'+k).get();if(!x||typeof x.camp!='string'){V.cmsg='';V.erroC2='Não achei campanha com esse código. Confira com o mestre.';return redes()}
+  if(CP_[x.camp]){V.cmsg='';delete V.ccod;return vaiT('campanhas',{camp:x.camp,cv:'pers'})}
+  await DB.doc('campanhas/'+x.camp).update({mem:{[EU.id]:true},ent:{[EU.id]:k}});delete V.ccod;V.cmsg='Entrando…';V.aguarda=x.camp;S.camp=x.camp;S.cv='pers';redes()}
+ catch{V.cmsg='';V.erroC2='Não deu para entrar. O mestre pode ter trocado o código.';redes()}}
+const formEntraC=()=>fechado()&&EU.nome?`<h3>Entrar numa campanha</h3><p class="cnt">Peça o código para o mestre.</p><form data-form="entraC" class="lin">${u('ccod','Código da campanha',{p:'Ex.: K7P-2QX'})}<button class="btn hot">Entrar</button></form>${V.erroC2?`<p class="er" role="alert">${esc(V.erroC2)}</p>`:''}${V.cmsg?`<p class="cnt" role="status">${esc(V.cmsg)}</p>`:''}`:'';
+// bloco do código, dentro da campanha
+function blocoCod(c,x,m){if(!fechado())return'';const pode=m||x.dono==EU.id||!x.mestre;if(!pode)return'';
+ if(!x.cod)return m||x.dono==EU.id?`<div class="ccod"><span>Esta campanha ainda não tem código.</span>${bt('geraC','Criar código',c,'hot')}</div>`:'';
+ return`<div class="ccod"><span>Código para entrar</span><b translate="no">${fmtC(x.cod)}</b><button class="btn" data-m="copiaC" data-a="${esc(x.cod)}">${V.copiou==x.cod?'Copiado':'Copiar'}</button>${m||x.dono==EU.id?conf2('trocaC','Trocar código',c,'Trocar mesmo'):''}</div><p class="cnt">${V.conf=='trocaC'+c?'O código antigo para de funcionar. Quem já entrou continua na campanha.':'Passe para os jogadores. Quem tiver o código entra na campanha.'}</p>`}
+// quem está na campanha: o mestre pode tirar; cada um pode sair
+function blocoMem(c,x,m){if(!fechado())return'';const l=Object.keys(x.mem||{}).filter(u=>x.mem[u]===true&&u!=EU.id),eu=(x.mem||{})[EU.id]===true;
+ return`<h3>Quem está na campanha</h3><ul class="li mem">${[EU.id,...l].filter(u=>u!=EU.id||eu).map(u=>`<li><span>${esc(u==EU.id?(EU.nome||'Você')+' (você)':nomeJ(u))}${u==x.mestre?' · mestre':''}</span>${m&&u!=EU.id?conf2('tiraJ','Tirar',u,'Tirar mesmo'):''}</li>`).join('')}</ul>${!m&&eu?`<div class="bar">${conf2('saiC','Sair da campanha',c,'Sair mesmo')}</div>${V.conf=='saiC'+c?'<p class="cnt">Seus personagens voltam para você. Para entrar de novo, precisa do código.</p>':''}`:''}`}
+function clicaConv(m,a,c){const x=CP_[c];
+ if(m=='copiaC'){const ok=()=>{V.copiou=a;redes();setTimeout(()=>{if(V.copiou==a){delete V.copiou;redes()}},2500)};try{navigator.clipboard.writeText(fmtC(a)).then(ok,()=>{V.copiou='';redes()})}catch{}return true}
+ if(!x)return false;
+ if(m=='geraC'||m=='trocaC'){poeCod(c,x.cod||'');redes();return true}
+ if(m=='tiraJ'&&ehM(c)){const mem={...(x.mem||{})},ent={...(x.ent&&typeof x.ent=='object'?x.ent:{})};delete mem[a];delete ent[a];x.mem=mem;x.ent=ent;poeDoc('campanhas/'+c,x);for(const i in MS)if(MS[i].camp==c&&MS[i].dono==a)poeDoc(MP(c,i),null);const z=mz(c);if(z.cb&&z.cb.ord.some(e=>e.t=='j'&&MS[e.fid]&&MS[e.fid].dono==a)){z.cb.ord=z.cb.ord.filter(e=>!(e.t=='j'&&MS[e.fid]&&MS[e.fid].dono==a));gravaCb(c)}redes();return true}
+ if(m=='saiC'){for(const f of naCamp(c))if(FS[f.id]){delete FS[f.id].camp;delete filaM[f.id];delete MS[f.id];delete BASE[f.id];poeDoc(MP(c,f.id),null);salva(FS[f.id])}const mem={...(x.mem||{})};delete mem[EU.id];poeDoc('campanhas/'+c,{...x,mem});delete CP_[c];vaiT('campanhas',{camp:''});return true}
+ return false}
 
 const inp=(f,k,l,o='')=>`<label ${o.includes('g2')?'class="g2"':''}>${l}<input class="fi" id="f-${k}" data-k="${k}" value="${esc(f.v[k])}" autocomplete="off"${o.includes('n')?' inputmode="numeric"':''}></label>`;
 const chk=(f,k,l)=>`<label class="ck"><input type="checkbox" id="f-${k}" data-k="${k}"${f.v[k]?' checked':''}>${l}</label>`;
@@ -3216,16 +3250,16 @@ function telaInicio(){const fs=vivas(),cs=Object.keys(CP_).filter(c=>ehM(c)||naC
  return`<h2 class="ola">Oi, ${esc(EU.nome)}</h2><div class="portas">${p('ficha','Fichas',fs.length?`${fs.length} ${fs.length==1?'personagem':'personagens'}`:'Crie seu primeiro personagem')}${p('campanhas','Campanhas',cs.length?cs.map(c=>esc(CP_[c].nome)).join(', '):'Jogue com a mesa')}${p('compendio','Compêndio',`${MAGIAS.length} magias, classes, talentos e itens`)}</div>${uf||cs.length?`<h3>Continuar</h3><div class="pj">${fs.slice(0,3).map(f=>`<button data-abre="${f.id}"><b>${esc(nomeF(f))}</b>${esc(desc1(f))}</button>`).join('')}${cs.slice(0,3).map(c=>`<button data-m="camp" data-a="${c}"><b>${esc(CP_[c].nome)}</b>${ehM(c)?'Você é o mestre':'Mestre: '+esc(CP_[c].mestre?nomeJ(CP_[c].mestre):'ninguém ainda')}${CB[c]&&CB[c].on?'. Combate em andamento':''}</button>`).join('')}</div>`:''}<div class="bar">${window.CONTA?'':bt('trocanome','Trocar nome')}${bt('sair','Sair')}</div>`}
 function telaCamp(){const c=S.camp,x=CP_[c],ok=NV=='ok';
  if(!x){const l=Object.entries(CP_).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
-  return`<h2>Campanhas</h2>${faltaConta()}${falhou?`<p class="er" role="alert">${falhou}</p>`:''}${l.length?`<div class="pj">${l.map(([i,x])=>`<button data-m="camp" data-a="${i}"><b>${esc(x.nome)}</b>${ehM(i)?'Você é o mestre':x.mestre?'Mestre: '+esc(nomeJ(x.mestre)):'Sem mestre ainda'}. ${n(naCamp(i).length,'personagem','personagens')}</button>`).join('')}</div>`:ok?'<p class="cnt">Nenhuma campanha ainda. Crie a primeira e peça para a mesa entrar nela.</p>':''}${ok&&EU.nome?`<h3>Nova campanha</h3><form data-form="cria" class="lin">${u('cnome','Nome da campanha')}<label>Quem é o mestre<select class="fi" id="u-cm" data-u="cm"><option value="">Outra pessoa</option><option value="eu"${V.cm=='eu'?' selected':''}>Eu</option></select></label><button class="btn hot">Criar campanha</button></form>`:''}`}
+  return`<h2>Campanhas</h2>${faltaConta()}${falhou?`<p class="er" role="alert">${falhou}</p>`:''}${l.length?`<div class="pj">${l.map(([i,x])=>`<button data-m="camp" data-a="${i}"><b>${esc(x.nome)}</b>${ehM(i)?'Você é o mestre':x.mestre?'Mestre: '+esc(nomeJ(x.mestre)):'Sem mestre ainda'}. ${n(naCamp(i).length,'personagem','personagens')}</button>`).join('')}</div>`:ok?`<p class="cnt">${fechado()?'Você ainda não está em nenhuma campanha. Entre com o código do mestre ou crie uma.':'Nenhuma campanha ainda. Crie a primeira e peça para a mesa entrar nela.'}</p>`:''}${ok?formEntraC():''}${ok&&EU.nome?`<h3>Nova campanha</h3><form data-form="cria" class="lin">${u('cnome','Nome da campanha')}<label>Quem é o mestre<select class="fi" id="u-cm" data-u="cm"><option value="">Outra pessoa</option><option value="eu"${V.cm=='eu'?' selected':''}>Eu</option></select></label><button class="btn hot">Criar campanha</button></form>`:''}`}
  const m=ehM(c),abas=[['pers','Personagens'],['comb','Combate'],...(m?[['mons','Monstros'],['itens','Itens']]:[])],cv=abas.some(a=>a[0]==S.cv)?S.cv:'pers';
- return`<div class="bar"><button class="btn" data-m="camps">Todas as campanhas</button></div><h2>${esc(x.nome)}</h2><p class="cnt">${m?'Você é o mestre desta campanha.':x.mestre?`Mestre: ${esc(nomeJ(x.mestre))}.`:'Esta campanha ainda não tem mestre.'} ${!x.mestre&&ok&&EU.nome?bt('souM','Eu sou o mestre',c,'hot'):''}</p>${faltaConta()}${falhou?`<p class="er" role="alert">${falhou}</p>`:''}<div class="abas" role="tablist">${abas.map(([k,t])=>`<button role="tab" id="cv-${k}" aria-selected="${k==cv}" data-m="aba" data-a="${k}">${t}${k=='comb'&&CB[c]&&CB[c].on?' <i role="img" aria-label="ativo">●</i>':''}</button>`).join('')}</div>${cv=='pers'?abaPers(c,m,ok):cv=='comb'?(m?combM(c):combJ(c)):cv=='mons'?abaMons(c):abaItens(c)}`}
+ return`<div class="bar"><button class="btn" data-m="camps">Todas as campanhas</button></div><h2>${esc(x.nome)}</h2><p class="cnt">${m?'Você é o mestre desta campanha.':x.mestre?`Mestre: ${esc(nomeJ(x.mestre))}.`:'Esta campanha ainda não tem mestre.'} ${!x.mestre&&ok&&EU.nome?bt('souM','Eu sou o mestre',c,'hot'):''}</p>${ok?blocoCod(c,x,m):''}${faltaConta()}${falhou?`<p class="er" role="alert">${falhou}</p>`:''}<div class="abas" role="tablist">${abas.map(([k,t])=>`<button role="tab" id="cv-${k}" aria-selected="${k==cv}" data-m="aba" data-a="${k}">${t}${k=='comb'&&CB[c]&&CB[c].on?' <i role="img" aria-label="ativo">●</i>':''}</button>`).join('')}</div>${cv=='pers'?abaPers(c,m,ok):cv=='comb'?(m?combM(c):combJ(c)):cv=='mons'?abaMons(c):abaItens(c)}`}
 const barra=(p,t)=>`<span class="bv" aria-hidden="true"><i style="width:${t?Math.max(0,Math.min(100,100*p/t)):0}%"></i></span>`;
 const golpes=(k,a)=>`<div class="gol">${u('q-'+k,'Quantidade',{n:1})}<button class="btn" data-m="${a}" data-a="${k},dano">Dano</button><button class="btn" data-m="${a}" data-a="${k},cura">Curar</button><button class="btn" data-m="${a}" data-a="${k},temp">Temporários</button></div>`;
 const recs=f=>{const r=cal(f),l=[];if(!r.c)return'';r.esp.forEach((t,i)=>{if(t)l.push([`Espaços de ${i}º`,t-gasto(f,'eg'+i,t),t])});r.rec.forEach(x=>l.push([x.n.replace(/^Sem espaço: (.*)$/,'$1 sem gastar espaço'),x.q-gasto(f,x.id,x.q),x.q]));l.push(['Dados de Vida',r.L-gasto(f,'dvg',r.L),r.L]);return`<dl>${l.map(([a,b,t])=>`<div><dt>${a}</dt><dd${b?'':' class="zer"'}>${b} de ${t}</dd></div>`).join('')}</dl>`};
 function abaPers(c,m,ok){const fs=pt2(naCamp(c).map(f=>({n:nomeF(f),f}))).map(x=>x.f),meus=fs.filter(f=>FS[f.id]),livres=vivas().filter(f=>!f.camp);
  const h=fs.map(f=>{const r=cal(f),q=vidaF(f),meu=!!FS[f.id],k='p-'+f.id,dono=meu?'seu personagem':esc(nomeJ(MS[f.id].dono));
   return`<details class="it cp" data-it="${k}"${FO.has(k)?' open':''}><summary><span class="cpn" ${estF(f)}>${foto(f,'fo fop')}<b>${esc(nomeF(f))}</b><small>${esc(desc1(f))}. ${dono}</small></span><span class="cpv">${r.c?`<b>${q.pv}</b> de ${q.mx} PV${q.t?` <small>+${q.t}</small>`:''}${barra(q.pv,q.mx)}`:'sem classe'}</span></summary><div class="itb">${r.c?`<dl>${[['Classe de Armadura',r.ca.v],['Iniciativa',sg(r.ini.v)],['Percepção Passiva',r.pas.v],['Deslocamento',vg(r.des.v)+' m'],...(r.cj?[['CD de magia',r.cdm.v]]:[]),['Inspiração Heroica',f.v.insp?'Tem':'Não tem'],...(r.exa?[['Exaustão',r.exa]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}${m&&ok?golpes(f.id,'golpeF'):''}${m||meu?`<h4>Recursos que restam</h4>${recs(f)}`:''}<div class="bar">${meu||m?`<button class="btn${meu?' hot':''}" data-m="abreF" data-a="${f.id}">Abrir ficha</button>`:''}${ok&&(meu||m)?conf2('tiraF',meu?'Sair da campanha':'Tirar da campanha',f.id,meu?'Sair com este personagem':'Tirar mesmo'):''}</div></div></details>`}).join('');
- return(h||'<p class="cnt">Ninguém entrou com personagem ainda.</p>')+(ok&&EU.nome&&!meus.length&&!m?`<h3>Entrar com um personagem</h3><p class="cnt">O mestre passa a ver e alterar esta ficha. Os outros jogadores veem só o resumo.</p><div class="pj">${livres.map(f=>`<button data-m="entraF" data-a="${f.id}"><b>${esc(nomeF(f))}</b>${esc(desc1(f))}</button>`).join('')}</div>${livres.length?'':'<p class="cnt">Você ainda não tem ficha livre.</p>'}<div class="bar">${bt('novaF','Criar personagem para esta campanha','',livres.length?'':'hot')}</div>`:ok&&m&&!fs.length?'<p class="cnt">Mande o link da página para a mesa. Cada jogador entra em Campanhas, abre esta e escolhe a ficha.</p>':'')+(ok&&(m||CP_[c].dono==EU.id)?`<h3>Campanha</h3><div class="bar">${m?conf2('largaM','Passar o mestre para outra pessoa',c,'Deixar de ser mestre'):''}${conf2('apagaC','Apagar campanha',c,'Apagar de vez')}</div>${V.conf=='apagaC'+c?'<p class="cnt">As fichas voltam para cada jogador. O combate e os itens do mestre somem.</p>':''}`:'')}
+ return(h||'<p class="cnt">Ninguém entrou com personagem ainda.</p>')+(ok&&EU.nome&&!meus.length&&!m?`<h3>Entrar com um personagem</h3><p class="cnt">O mestre passa a ver e alterar esta ficha. Os outros jogadores veem só o resumo.</p><div class="pj">${livres.map(f=>`<button data-m="entraF" data-a="${f.id}"><b>${esc(nomeF(f))}</b>${esc(desc1(f))}</button>`).join('')}</div>${livres.length?'':'<p class="cnt">Você ainda não tem ficha livre.</p>'}<div class="bar">${bt('novaF','Criar personagem para esta campanha','',livres.length?'':'hot')}</div>`:ok&&m&&!fs.length?'<p class="cnt">Mande o link da página para a mesa. Cada jogador entra em Campanhas, abre esta e escolhe a ficha.</p>':'')+(ok?blocoMem(c,CP_[c],m):'')+(ok&&(m||CP_[c].dono==EU.id)?`<h3>Campanha</h3><div class="bar">${m?conf2('largaM','Passar o mestre para outra pessoa',c,'Deixar de ser mestre'):''}${conf2('apagaC','Apagar campanha',c,'Apagar de vez')}</div>${V.conf=='apagaC'+c?'<p class="cnt">As fichas voltam para cada jogador. O combate e os itens do mestre somem.</p>':''}`:'')}
 // --- combate ---
 const COND=['Amedrontado','Atordoado','Caído','Cego','Concentração','Contido','Enfeitiçado','Envenenado','Imobilizado','Incapacitado','Inconsciente','Invisível','Paralisado','Petrificado','Surdo'];
 const mz=c=>MZ[c]||={itens:[]};
@@ -3386,7 +3420,7 @@ function clicaMon(m,a,c){
 const guarda=()=>{if(['ficha','campanhas'].includes(S.tab)&&!S.q)lsg('central-onde',{tab:S.tab,ficha:S.ficha,fa:FAi==S.ficha?FA:'',camp:S.camp,cv:S.cv,at:Date.now()});else if(S.tab=='inicio')lsg('central-onde',{})};
 const vaiT=(t,o={})=>{Object.assign(S,{tab:t,q:''},o);$('#q').value='';V.conf='';history.replaceState(null,'',location.pathname+location.search);draw();scrollTo(0,0)};
 function acha1(c,k){return mz(c).cb.ord.find(e=>e.k==k)}
-function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)?mz(c):null;if(m!='conf')V.conf='';
+function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)?mz(c):null;if(m!='conf')V.conf='';if(clicaConv(m,a,c))return;
  if(m=='camp')return vaiT('campanhas',{camp:a,cv:CB[a]&&CB[a].on?'comb':'pers'});if(m=='vercb')return vaiT('campanhas',{camp:a,cv:'comb'});if(m=='camps')return vaiT('campanhas',{camp:''});if(m=='inicio')return vaiT('inicio');
  if(m=='abreF'){S.deCamp=c;return vaiT('ficha',{ficha:a,...(FS[a]?{ult:a}:{})})}
  if(m=='ct'){V.ct=a;V.erro='';draw();return}if(m=='sair'&&window.CONTA){CONTA.sair().catch(()=>{});return}
@@ -3396,10 +3430,10 @@ function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)
  else if(m=='aba')S.cv=a;
  else if(m=='souM'){if(CP_[a]&&!CP_[a].mestre){CP_[a].mestre=EU.id;poeDoc('campanhas/'+a,CP_[a])}}
  else if(m=='largaM'){if(z&&z.cb){delete z.cb;gravaCb(a)}CP_[a].mestre='';poeDoc('campanhas/'+a,CP_[a])}
- else if(m=='apagaC'){for(const i in MS)if(MS[i].camp==a)poeDoc('mesa/'+i,null);poeDoc('combates/'+a,null);if(ehM(a))poeDoc('data/users/'+EU.id+'/lists/mestre/'+a,null);poeDoc('campanhas/'+a,null);delete CP_[a];delete CB[a];delete MZ[a];S.camp=''}
+ else if(m=='apagaC'){const pf=[];for(const i in MS)if(MS[i].camp==a)pf.push(poeDoc(MP(a,i),null));poeDoc('combates/'+a,null);if(ehM(a))poeDoc('data/users/'+EU.id+'/lists/mestre/'+a,null);const ck=CP_[a]&&CP_[a].cod;if(ck)pf.push(poeDoc('codigos/'+ck,null));Promise.all(pf).then(()=>poeDoc('campanhas/'+a,null));delete CP_[a];delete CB[a];delete MZ[a];S.camp=''}
  else if(m=='entraF'){const f=FS[a];f.camp=c;delete BASE[a];salva(f);MS[a]={id:a,dono:EU.id,camp:c,at:f.at}}
  else if(m=='novaF'){const f=nova();f.v.nivel='1';f.camp=c;salva(f);MS[f.id]={id:f.id,dono:EU.id,camp:c,at:f.at};W=null;S.deCamp=c;vaiT('ficha',{ficha:f.id,ult:f.id});return wAbre('cria')}
- else if(m=='tiraF'){if(FS[a]){delete FS[a].camp;salva(FS[a])}delete filaM[a];delete MS[a];delete OS[a];delete BASE[a];poeDoc('mesa/'+a,null);if(z&&z.cb&&z.cb.ord.some(e=>e.fid==a)){z.cb.ord=z.cb.ord.filter(e=>e.fid!=a);gravaCb(c)}}
+ else if(m=='tiraF'){if(FS[a]){delete FS[a].camp;salva(FS[a])}const ca=(MS[a]&&MS[a].camp)||c;delete filaM[a];delete MS[a];delete OS[a];delete BASE[a];poeDoc(MP(ca,a),null);if(z&&z.cb&&z.cb.ord.some(e=>e.fid==a)){z.cb.ord=z.cb.ord.filter(e=>e.fid!=a);gravaCb(c)}}
  else if(m=='golpeF'){const[i,q]=a.split(',');bate(i,q,i)}
  else if(!z)return;
  else if(/^mo[A-Z]/.test(m))return clicaMon(m,a,c);
@@ -3422,7 +3456,8 @@ function bate(i,q,k){const f=pegaF(i),n=Math.abs(REG.nu(V['q-'+k])||0),c=S.camp,
 document.addEventListener('submit',e=>{const t=e.target.dataset.form;if(!t)return;e.preventDefault();const s=k=>String(V[k]??'').trim(),c=S.camp;
  if(t=='conta'){enviaConta(s);return}
  if(t=='entra'){const n=s('nome').slice(0,40);V.erro='';if(!n){V.erro='Escreva um nome para entrar.';draw();return $('#u-nome').focus()}EU.nome=n;delete EU.saiu;lsg(EK,EU);window.CONTA&&CONTA.nome(n);if(DB&&NV=='ok'){JG[EU.id]={nome:n};poeDoc('jogadores/'+EU.id,{nome:n})}draw();scrollTo(0,0)}
- if(t=='cria'){const n=s('cnome').slice(0,80);if(!n)return $('#u-cnome').focus();const i='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);poeDoc('campanhas/'+i,CP_[i]={nome:n,mestre:V.cm=='eu'?EU.id:'',dono:EU.id,at:Date.now()});delete V.cnome;delete V.cm;vaiT('campanhas',{camp:i,cv:'pers'})}
+ if(t=='entraC'){const k=normC(s('ccod'));if(k.length<6){V.erroC2='O código tem 6 letras e números.';V.cmsg='';redes();return $('#u-ccod')?.focus()}entraCod(k);return}
+ if(t=='cria'){const n=s('cnome').slice(0,80);if(!n)return $('#u-cnome').focus();const i='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);CP_[i]={nome:n,mestre:V.cm=='eu'?EU.id:'',dono:EU.id,at:Date.now(),...(fechado()?{mem:{[EU.id]:true}}:{})};if(fechado())poeCod(i);else poeDoc('campanhas/'+i,CP_[i]);delete V.cnome;delete V.cm;vaiT('campanhas',{camp:i,cv:'pers'})}
  if(t=='item'&&ehM(c)){const n=s('in').slice(0,120);if(!n)return $('#u-in').focus();(mz(c).itens||=[]).push({n,d:s('id').slice(0,2000)});delete V.in;delete V.id;V.avisoI='';poeDoc('data/users/'+EU.id+'/lists/mestre/'+c,mz(c));redes()}
  if(t=='mimp'&&ehM(c)){const r=lerMon(V.mt);V.em='';V.gd='';if(!r.l.length)V.em=String(V.mt||'').trim()?'Não achei nenhuma criatura nesse texto. Cada uma precisa começar com “Nome:”.':'Cole o texto primeiro.';else if(V.ed&&r.l.length>1)V.em='Deixe só uma criatura no texto quando estiver editando.';else{const jv=new Set;V.imp={l:r.l.map(k=>({...k,av:confere(k),troca:!V.ed&&Object.keys(MO).some(i=>norm(mon(i).n)==norm(k.n))})),mais:r.mais,ed:V.ed||''};for(const k of[...FO])if(k.startsWith('pv-'))FO.delete(k);if(r.l.length==1)FO.add('pv-0')}redes();if(V.imp){const e=$('#prev');e.scrollIntoView({block:'start'});e.focus({preventScroll:true})}return}
  if(t=='criat'&&ehM(c)&&mz(c).cb){const n=s('mn').slice(0,60),pv=REG.nu(s('mp')),q=Math.max(1,Math.min(20,REG.nu(s('mq')||'1')||1)),cb=mz(c).cb,o=s('mo').slice(0,60);V.erroC=!n?'Escreva o nome da criatura.':!(pv>0)?'Escreva os PV de cada uma.':'';if(V.erroC)return redes();
@@ -3445,7 +3480,7 @@ function clicaFicha(b){const d=b.dataset,f=F();
  else if(!f)return;
  else if(b.id=='copia'){const t=cod(f),r=()=>{$('#codout').hidden=false;$('#codtx').value=t;$('#codtx').select()};try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Código copiado';setTimeout(()=>b.textContent='Copiar código',2500)},r)}catch{r()}}
  else if(b.id=='apaga'){if(conf!=f.id){conf=f.id;b.textContent='Confirmar: excluir de vez';b.classList.add('hot');setTimeout(()=>{conf='';if(b.isConnected){b.textContent='Excluir';b.classList.remove('hot')}},5000);return}
-  conf='';if(f.camp&&DB)poeDoc('mesa/'+f.id,null);delete MS[f.id];delete BASE[f.id];delete filaM[f.id];FS[f.id]={id:f.id,at:f.at,del:true};salva(FS[f.id]);abre('')}
+  conf='';if(f.camp&&DB)poeDoc(MP(f.camp,f.id),null);delete MS[f.id];delete BASE[f.id];delete filaM[f.id];FS[f.id]={id:f.id,at:f.at,del:true};salva(FS[f.id]);abre('')}
  else if(b.id=='mgx'){V.mgx='1';FA='mag';redes();$('#magn')?.focus()}
  else if(b.id=='monta')wAbre('cria');
  else if(b.id=='subir')wAbre('sobe');
