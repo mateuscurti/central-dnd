@@ -63,6 +63,13 @@ service cloud.firestore {
       allow write: if dentro() && manda(c);
     }
     // Fichas dentro de campanha: só quem está na campanha lê; o dono da ficha e o mestre mudam
+    // cada um grava só as próprias rolagens; quem está na campanha lê as de todos
+    match /campanhas/{c}/rolagens/{u} {
+      function naCampR() { return campanha(c).get('mem', {}).get(eu(), false) == true; }
+      allow read: if dentro() && (naCampR() || donoSite());
+      allow create, update: if dentro() && u == eu() && naCampR() && request.resource.data.keys().hasOnly(['l', 'at']) && request.resource.data.l is list && request.resource.data.l.size() <= 10;
+      allow delete: if dentro() && (u == eu() || manda(c));
+    }
     match /campanhas/{c}/fichas/{f} {
       function naCamp() { return campanha(c).get('mem', {}).get(eu(), false) == true; }
       allow read: if dentro() && (naCamp() || donoSite());
