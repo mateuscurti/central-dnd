@@ -3094,6 +3094,95 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset||f.dataset
 document.addEventListener('change',e=>{const t=e.target;if(!$('#out').contains(t))return;const c=S.camp;
  if(t.dataset.prz&&c&&ehM(c)){const j=t.dataset.prz.indexOf('|'),k=t.dataset.prz.slice(0,j),x=t.dataset.prz.slice(j+1);if(t.value=='=')return;fundo(c);poePrz(c,k,x,t.value);gravaCb(c);redes();return}
  if(/^u-enc(xn|xl|pj-)/.test(t.id))setTimeout(redes,0)});
+// --- exportar a ficha: PDF e texto organizado ---
+function dadosF(f){const R0=R;R=REG.calc(f);try{return montaD(f)}finally{R=R0}}
+function montaD(f){const v=f.v,c=R.c,m=R.at,L=[];const sec=(t,l)=>{l=l.filter(x=>x&&(x.b||x.s||x.d));if(l.length)L.push({t,l})};
+ const pvx=R.pv?R.pva:0,pv=VZ(v.pv)?pvx:REG.nu(v.pv)??0,tmp=REG.nu(v.pvtemp)||0;
+ const cab1=[c&&`${c.n} ${R.L}`,R.s&&R.s.n,R.e&&R.e.n].filter(Boolean).join(' · ');
+ const cab2=[R.a&&R.a.n,v.alinhamento,v.xp&&v.xp+' XP',f.camp&&CP_[f.camp]&&'Campanha: '+CP_[f.camp].nome].filter(Boolean).join(' · ');
+ const tiles=c?[['CA',String(R.ca.v)],['Vida',`${pv}/${pvx}${tmp?' +'+tmp:''}`],['Iniciativa',sg(R.ini.v)],['Deslocamento',vg(R.des.v)+' m'],['Percepção passiva',String(R.pas.v)],['Proficiência','+'+R.pb]]:[];
+ const atr=REG.AB.map((x,i)=>({n:ATR[i],a:SGL[i],v:m[x].v,m:sg(m[x].m),sv:sg(R.sv[x].v),svp:!!R.sv[x].p}));
+ const per=PER.map(([p,i])=>{const q=R.per[p];return{n:p,a:SGL[i],v:sg(q.v),p:!!q.p,e:!!q.e}});
+ // estado
+ const mor=[1,2,3].some(i=>v['ms'+i]||v['mf'+i]);
+ sec('Estado',c?[{b:'Dados de Vida',s:`${R.L}d${R.dv}, ${gasto(f,'dvg',R.L)} gasto${gasto(f,'dvg',R.L)==1?'':'s'}`},v.insp&&{b:'Inspiração Heroica',s:'sim'},R.exa&&{b:'Exaustão',s:`nível ${R.exa}`},mor&&{b:'Contra a morte',s:`${[1,2,3].filter(i=>v['ms'+i]).length} sucesso(s), ${[1,2,3].filter(i=>v['mf'+i]).length} falha(s)`},R.pvj.length&&{b:'Vida máxima',s:`normal ${R.pv.v}, agora ${pvx} (${R.pvj.map(x=>sg(x.n)+(x.t?' '+x.t:'')).join(', ')})`}]:[]);
+ // ataques
+ if(c)sec('Ataques',[...listaA().map(a=>({b:a.n,s:[a.cd?`CD ${a.cd} ${a.sv||''}`.trim():'ataque '+sg(a.hit),a.d,...altD(a).filter(o=>o[0]!='Dano').map(o=>`${o[0]}: ${o[1]}`)].filter(Boolean).join(' · '),d:a.nt.filter(x=>!/^(com as duas mãos|segunda lâmina|mordida):/.test(x)).join('. ')})),...(f.atk||[]).filter(r=>r.some(Boolean)).map(r=>({b:r[0]||'Ataque',s:[r[1],r[2]].filter(Boolean).join(' · '),d:r[3]||''}))]);
+ // usos
+ sec('Usos',R.rec.map(r=>{const g=gasto(f,r.id,r.q);return{b:r.n.replace(/^Sem espaço: (.*)$/,'$1 sem gastar espaço'),s:`restam ${r.q-g} de ${r.q} · ${REST[r.r]}${r.d?' · '+String(r.d).replace(/<[^>]+>/g,''):''}`}}));
+ // magias
+ const mg=[];if(R.cj)mg.push({b:'Conjuração',s:`atributo ${REG.NA[R.cj]} · CD ${R.cdm.v} · ataque mágico ${sg(R.atm.v)}`});
+ if(R.mc){const e=R.esp.map((t,i)=>t?`${i}º: ${t-gasto(f,'eg'+i,t)} de ${t}`:'').filter(Boolean);if(e.length)mg.push({b:'Espaços de magia livres',s:e.join(' · ')})}
+ const Lm=(f.mag||[]).map(g=>({g,m:MAGIAS.find(x=>x.id==g.id)})).filter(o=>o.m&&!R.mg.some(y=>y.m==o.m));
+ for(let k=0;k<10;k++){const a=[...R.mg.filter(g=>g.m.c==k).map(g=>({n:g.m.n,x:' (sempre)'})),...Lm.filter(o=>o.m.c==k).map(o=>({n:o.m.n,x:R.livro&&k&&o.g.l?' (só no livro)':''}))];if(a.length)mg.push({b:k?k+'º círculo':'Truques',s:pt2(a).map(o=>o.n+o.x).join(', ')})}
+ const inv=(f.mag||[]).map(g=>INVOC.find(x=>x.id==g.id)).filter(Boolean);if(inv.length)mg.push({b:'Invocações Místicas',s:pt2(inv).map(x=>x.n).join(', ')});
+ const sol=(f.mag||[]).filter(g=>!acha(g.id));if(sol.length)mg.push({b:'Escritas à mão',s:sol.map(g=>g.n).join(', ')});
+ sec('Magias',mg);
+ // características
+ sec('Características',c||R.e?itensC(f).filter(x=>!x.mc).map(x=>({b:x.n,s:[x.g,x.l?'nível '+x.l:x.o||'',...x.rs.map(r=>`${r.q-gasto(f,r.id,r.q)} de ${r.q} usos`)].filter(Boolean).join(' · '),d:tirH(String(x.t).replace(/<br>/g,'. '))})):[]);
+ // equipamento
+ const eq=(f.eq||[]).map(i=>{const x=EQUIP.find(x=>x.id==i.id),b=REG.nu(i.b)||0,q=REG.nu(i.q)||1;return{b:(i.n||x?.n||'Item')+(b?' +'+b:''),s:[q>1&&'×'+q,x&&x.gr=='armaduras'?(x.cat=='Escudo'?'CA +2':'CA '+x.ca):x&&x.gr=='armas'?x.d:'',i.on&&'em uso',i.s&&'sintonizado'].filter(Boolean).join(' · '),d:i.d||''}});
+ const moe=['PC','PP','PE','PO','PL'].map(k=>[k,REG.nu(v['m'+k.toLowerCase()])||0]).filter(x=>x[1]);
+ if(moe.length)eq.push({b:'Moedas',s:moe.map(x=>x[1]+' '+x[0]).join(' · ')});
+ if(c&&R.carga)eq.push({b:'Peso',s:`${vg(R.peso)} de ${vg(R.carga)} kg`});
+ sec('Equipamento',eq);
+ // treinamentos e outros
+ if(c)sec('Treinamentos e idiomas',[{b:'Armaduras',s:['Leve','Média','Pesada','Escudo'].filter(x=>R.trein.has(x)).join(', ')||'Nenhuma'},{b:'Armas',s:['Simples',R.armas.has('M')?'Marciais':R.armas.has('L')?'Marciais com Acuidade ou Leve':R.armas.has('K')?'Marciais com Leve':R.armas.has('C')?'Marciais corpo a corpo, menos Duas Mãos e Pesadas':''].filter(Boolean).join(', ')},{b:'Ferramentas',s:[...R.ferr.keys()].join(', ')||'Nenhuma'},{b:'Idiomas',s:[...R.idi.keys()].join(', ')}]);
+ if(c)sec('Outros',[['Resistências',[...R.res].map(([t,s])=>`${t} (${s})`).join(', ')],['Sentidos',R.sen.join(', ')],['Outros deslocamentos',R.desx.map(x=>x.replace('.',',')+' m').join(', ')],['Tamanho',R.tam],...R.cds.map(([n,x])=>['CD: '+n,x]),R.comp||[]].filter(x=>x[1]).map(([a,b])=>({b:a,s:tirH(String(b))})));
+ if(c)sec('Lembretes',R.notas.filter((x,i,a)=>a.findIndex(y=>y[0]==x[0]&&y[1]==x[1])==i).map(([s,t])=>({b:'',s:tirH(t)+` (${s})`})));
+ sec('Anotações',[['notas','Anotações da campanha'],['historia','História e personalidade'],['aparencia','Aparência'],['itens','Itens mágicos e outros detalhes']].filter(x=>String(v[x[0]]||'').trim()).map(([k,t])=>({b:t,d:String(v[k]).trim()})));
+ return{nome:nomeF(f),tit:titF(f),cab1,cab2,cor:corF(f),img:IMGOK(v.img)?v.img:'',tiles,atr,per,temC:!!c,secs:L}}
+
+// texto organizado
+function textoF(f){const D=dadosF(f),o=[],h=t=>{o.push('',t.toUpperCase(),'')};
+ o.push(D.nome.toUpperCase());if(D.tit)o.push(D.tit);if(D.cab1)o.push(D.cab1);if(D.cab2)o.push(D.cab2);
+ if(D.tiles.length){h('Combate');o.push(D.tiles.map(([a,b])=>`${a}: ${b}`).join(' · '))}
+ h('Atributos');D.atr.forEach(a=>o.push(`${a.n}: ${a.v} (${a.m}) · salvaguarda ${a.sv}${a.svp?' (proficiente)':''}`));
+ h('Perícias');D.per.forEach(p=>o.push(`${p.n} (${p.a}): ${p.v}${p.e?' (especialização)':p.p?' (proficiente)':''}`));
+ for(const s of D.secs){h(s.t);for(const x of s.l){o.push((x.b?'- '+x.b+(x.s?': ':''):'- ')+(x.s||''));if(x.d)o.push(...String(x.d).split('\n').map(l=>'  '+l))}}
+ o.push('','Exportado da Central de D&D 5.5 em '+new Date().toLocaleDateString('pt-BR'));
+ return o.join('\n').replace(/\n{3,}/g,'\n\n')}
+
+const nomeArq=(f,x)=>(String(nomeF(f)).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()||'Ficha')+' - ficha.'+x;
+function baixa(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+let JSP=null;const pegaPDF=()=>JSP||(JSP=new Promise((ok,er)=>{if(window.jspdf)return ok(window.jspdf.jsPDF);const s=document.createElement('script');s.src='jspdf.min.js?v=1';s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):er();s.onerror=()=>{JSP=null;er()};document.head.append(s)}));
+
+// PDF
+const lat=t=>String(t??'').replace(/[−–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/★/g,'*').replace(/[•●]/g,'·').replace(/[\u2009\u202f\u00a0]/g,' ').replace(/[^\n\x20-\xff]/g,'');
+const rgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');const n=parseInt(m?m[1]:'3b1a40',16);return[n>>16,n>>8&255,n&255]};
+async function pdfF(f){const J=await pegaPDF(),D=dadosF(f),d=new J({unit:'pt',format:'a4'}),W=595.28,H=841.89,M=36,CW=W-2*M,cor=rgb(D.cor),tx=(t,x,y,o)=>d.text(lat(t),x,y,o);
+ let y=0;const fonte=(s,b,g=30)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s);d.setTextColor(g,g,g)};
+ const pula=h=>{if(y+h>H-M-14){d.addPage();y=M}};
+ // cabeçalho
+ d.setFillColor(...cor);d.rect(0,0,W,96,'F');let x0=M;
+ if(D.img){try{d.addImage(D.img,/^data:image\/png/.test(D.img)?'PNG':'JPEG',M,14,68,68);x0=M+82}catch{}}
+ d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(24);tx(D.nome,x0,44);d.setFont('helvetica','normal');d.setFontSize(11);
+ let yy=62;for(const l of [D.tit,D.cab1,D.cab2].filter(Boolean).slice(0,3)){tx(d.splitTextToSize(lat(l),W-x0-M)[0],x0,yy);yy+=13}
+ y=114;
+ // quadros de combate
+ if(D.tiles.length){const n=D.tiles.length,g=6,w=(CW-g*(n-1))/n;D.tiles.forEach(([a,b],i)=>{const x=M+i*(w+g);d.setDrawColor(...cor);d.setLineWidth(1);d.roundedRect(x,y,w,46,5,5,'S');fonte(7.5,0,90);tx(a.toUpperCase(),x+w/2,y+13,{align:'center'});fonte(16,1,20);tx(b,x+w/2,y+35,{align:'center'})});y+=58}
+ // atributos
+ {const g=6,w=(CW-g*5)/6;D.atr.forEach((a,i)=>{const x=M+i*(w+g);d.setDrawColor(...cor);d.setLineWidth(1);d.roundedRect(x,y,w,64,5,5,'S');fonte(7.5,1,90);tx(a.n.toUpperCase(),x+w/2,y+13,{align:'center'});fonte(18,1,20);tx(a.m,x+w/2,y+34,{align:'center'});fonte(8,0,70);tx(`valor ${a.v}`,x+w/2,y+45,{align:'center'});tx(`salv. ${a.sv}${a.svp?' ·':''}`,x+w/2,y+56,{align:'center'})});y+=72;
+  fonte(7,0,110);tx('· = proficiente   ·· = especialização',M,y+2);y+=10}
+ // perícias em três colunas
+ const tit=t=>{pula(30);fonte(12,1,20);d.setTextColor(...cor);tx(t.toUpperCase(),M,y+12);d.setDrawColor(...cor);d.setLineWidth(.8);d.line(M,y+16,M+CW,y+16);y+=26};
+ tit('Perícias');{const cols=3,rows=Math.ceil(D.per.length/cols),w=CW/cols;D.per.forEach((p,i)=>{const x=M+Math.floor(i/rows)*w,yy=y+(i%rows)*13;fonte(9,p.p||p.e,40);tx(`${p.e?'··':p.p?'·':''}`,x,yy+9);tx(`${p.n} (${p.a})`,x+10,yy+9);tx(p.v,x+w-14,yy+9,{align:'right'})});y+=rows*13+8}
+ // seções
+ for(const s of D.secs){tit(s.t);for(const it of s.l){const b=lat(it.b?it.b+(it.s?': ':''):''),sv=lat(it.s||'');fonte(9.5,1,25);const bw=b?d.getTextWidth(b):0;fonte(9.5,0,40);
+   const ls=sv?d.splitTextToSize(sv,CW-bw>120?CW-bw:CW):[],h1=Math.max(1,ls.length)*12.5;pula(h1+(it.d?14:2));
+   if(b){fonte(9.5,1,25);tx(b,M,y+10)}fonte(9.5,0,40);if(ls.length){if(CW-bw>120){tx(ls[0],M+bw,y+10);ls.slice(1).forEach((l,i)=>tx(l,M+bw,y+10+(i+1)*12.5))}else ls.forEach((l,i)=>tx(l,M,y+10+(i+(b?1:0))*12.5))}
+   y+=h1+(b&&CW-bw<=120&&ls.length?12.5:0);
+   if(it.d){fonte(8.5,0,85);const dl=d.splitTextToSize(lat(it.d),CW-10);for(const l of dl){pula(11.5);tx(l,M+10,y+8);y+=11.5}y+=2}y+=3}y+=6}
+ // rodapé
+ const np=d.getNumberOfPages(),hj=new Date().toLocaleDateString('pt-BR');for(let i=1;i<=np;i++){d.setPage(i);fonte(7.5,0,130);tx(`${D.nome} · Central de D&D 5.5 · ${hj}`,M,H-20);tx(`${i} de ${np}`,W-M,H-20,{align:'right'})}
+ return d}
+
+// botões
+const expH=()=>`<h3>Exportar a ficha</h3><div class="bar"><button class="btn" id="exppdf">Baixar PDF</button><button class="btn" id="exptx">Copiar como texto</button><button class="btn" id="exptxt">Baixar texto</button></div><p class="cnt" id="expst" role="status"></p><div id="expout" hidden><label class="cnt">Copie o texto à mão<textarea class="fi" id="exptxa" readonly rows="8"></textarea></label></div>`;
+$('#out').addEventListener('click',async e=>{const b=e.target.closest('#exppdf,#exptx,#exptxt');if(!b)return;const f=F();if(!f)return;const st=$('#expst'),diz=t=>{if(st)st.textContent=t};
+ if(b.id=='exptxt'){baixa(new Blob([textoF(f)],{type:'text/plain;charset=utf-8'}),nomeArq(f,'txt'));return diz('Texto baixado.')}
+ if(b.id=='exptx'){const t=textoF(f),r=()=>{$('#expout').hidden=false;$('#exptxa').value=t;$('#exptxa').select();diz('Não consegui copiar sozinho. Copie o texto abaixo.')};try{navigator.clipboard.writeText(t).then(()=>diz('Texto copiado. É só colar onde quiser.'),r)}catch{r()}return}
+ b.disabled=true;diz('Montando o PDF…');try{const d=await pdfF(f);baixa(d.output('blob'),nomeArq(f,'pdf'));diz('PDF baixado.')}catch(x){console.error(x);diz('Não consegui montar o PDF agora. Confira a internet e tente de novo.')}finally{b.disabled=false}});
 
 const inp=(f,k,l,o='')=>`<label ${o.includes('g2')?'class="g2"':''}>${l}<input class="fi" id="f-${k}" data-k="${k}" value="${esc(f.v[k])}" autocomplete="off"${o.includes('n')?' inputmode="numeric"':''}></label>`;
 const chk=(f,k,l)=>`<label class="ck"><input type="checkbox" id="f-${k}" data-k="${k}"${f.v[k]?' checked':''}>${l}</label>`;
@@ -3195,7 +3284,7 @@ ${c?`<h3>Treinamentos e idiomas</h3><dl>${[['Armaduras',['Leve','Média','Pesada
 ${avF()}<h3>Valores dos atributos</h3><div class="fx">${sel(f,'met','Como gerar os valores',[{v:'padrao',t:'Conjunto padrão'},{v:'pontos',t:'Compra de pontos (27)'}],{vz:'Jogar os dados'})}</div><p class="cnt">${metodo(f)}</p><div class="atb">${REG.AB.map((x,i)=>`<label>${ATR[i]}<input class="fi" id="f-at${i}" data-k="at${i}" inputmode="numeric" autocomplete="off" value="${esc(v['at'+i])}"><small>total ${m[x].v}</small></label>`).join('')}</div>${c?`<div class="bar"><button class="btn" id="usapd">${[0,1,2,3,4,5].some(i=>v['at'+i])?'Trocar pelo':'Usar o'} conjunto que o livro sugere para ${c.n}</button></div>`:''}
 ${old.length?`<details class="it" data-it="velhos"${FO.has('velhos')?' open':''}><summary><b>Números que você tinha digitado antes</b></summary><div class="itb"><p>A ficha agora calcula sozinha. Confira se bate e apague quando quiser.</p><p>${old.filter(k=>typeof v[k]=='string').map(k=>`${ANTIGO[k]||(k[0]=='b'?PER.find(p=>slug(p[0])==k.slice(2))?.[0]||k:k.startsWith('mod')?'Modificador de '+ATR[k.slice(3)]:k.startsWith('et')?`Espaços de ${k[2]}º`:'Salvaguarda de '+ATR[k.slice(2)])}: ${esc(v[k])}`).join('. ')}</p><button class="btn" id="apvelho">Apagar estes números</button></div></details>`:''}
 <h3>Anotações</h3><div class="ta">${area(f,'notas','Anotações da campanha')}${area(f,'historia','História e personalidade')}${area(f,'aparencia','Aparência')}${[['carac','Características de classe'],['tracos','Traços da espécie'],['talentos','Talentos'],['profs','Idiomas e outras proficiências'],['equip','Equipamento']].filter(x=>v[x[0]]).map(x=>area(f,x[0],x[1]+' (texto antigo)')).join('')}</div>
-<h3>Esta ficha</h3><div class="bar"><button class="btn" id="copia">Copiar código</button>${temM?'':'<button class="btn" id="mgx">Adicionar magia</button>'}${FS[f.id]?'<button class="btn" id="apaga">Excluir</button>':''}</div><div id="codout" hidden><label class="cnt">Copie este código à mão<textarea class="fi" id="codtx" readonly></textarea></label></div>`;
+${expH()}<h3>Esta ficha</h3><div class="bar"><button class="btn" id="copia">Copiar código</button>${temM?'':'<button class="btn" id="mgx">Adicionar magia</button>'}${FS[f.id]?'<button class="btn" id="apaga">Excluir</button>':''}</div><div id="codout" hidden><label class="cnt">Copie este código à mão<textarea class="fi" id="codtx" readonly></textarea></label></div>`;
  return`${faixaCb(f)}<div class="bar ftop">${FS[f.id]?'<button class="lk" id="volta">‹ Fichas</button>':''}${f.camp&&CP_[f.camp]?`<button class="lk" data-m="camp" data-a="${f.camp}">${esc(CP_[f.camp].nome)}</button>`:''}${FS[f.id]?'':`<span class="cnt">Ficha de ${esc(nomeJ(f.dono))}</span>`}<span class="est" id="est" role="status"></span></div>
 ${cab}${pendF()}${avs}<div class="fab2" role="tablist" aria-label="Partes da ficha">${PN.filter(x=>x[0]!='mag'||temM).map(([k,t])=>`<button role="tab" id="fa-${k}" data-fa="${k}" aria-selected="${FA==k}">${t}</button>`).join('')}</div>
 <div class="fpn">${painel('comb',pComb)}${painel('per',pPer)}${painel('mag',pMag)}${painel('eq',pEq)}${painel('car',caracF(f))}${painel('pers',pPers)}</div>`}
