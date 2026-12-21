@@ -2956,7 +2956,7 @@ function clicaConv(m,a,c){const x=CP_[c];
  if(m=='saiC'){for(const f of naCamp(c))if(FS[f.id]){delete FS[f.id].camp;delete filaM[f.id];delete MS[f.id];delete BASE[f.id];poeDoc(MP(c,f.id),null);salva(FS[f.id])}const mem={...(x.mem||{})};delete mem[EU.id];poeDoc('campanhas/'+c,{...x,mem});delete CP_[c];vaiT('campanhas',{camp:''});return true}
  return false}
 // ---------- Livro dos Monstros: arquivo trancado; a chave fica no banco, só para quem o dono do site marcou como mestre ----------
-const LVV='7705eb5b';const LV={st:'',l:[],er:''},MEST={};let mestOk=false;
+const LVV='3d20e149';const LV={st:'',l:[],er:''},MEST={};let mestOk=false;
 const podeLivro=()=>ehAdm()||MEST[EU.id]===true;
 async function carregaMest(){if(!fechado())return;try{const x=await DB.doc('config/mestres').get();for(const k in MEST)delete MEST[k];Object.assign(MEST,(x&&x.mem)||{})}catch{}mestOk=true;mexeu()}
 async function abreLivro(){if(LV.st||!podeLivro()||!fechado())return;LV.st='abrindo';
