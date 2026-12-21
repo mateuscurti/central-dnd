@@ -2227,7 +2227,7 @@ const pre=(p,R)=>{if(!p)return'';let m;if(/, ou /.test(p))return p.split(', ou '
 const ajPv=v=>{try{const a=JSON.parse(v.pvmj||'[]');return Array.isArray(a)?a.map(x=>({n:Math.trunc(+x.n)||0,t:String(x.t||'').slice(0,60),l:x.l?1:0})).filter(x=>x.n).slice(0,30):[]}catch{return[]}};
 function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},res:new Map,sen:[],notas:[],rec:[],mg:[],ferr:new Map,idi:new Map,trein:new Set,armas:new Set,armasN:new Set,mlx:new Set,ataques:[],cds:[],bon:{},car:[]};
  const c=R.c=achaN(CLASSES,v.classe),k=c&&K[c.id],L=R.L=Math.min(20,Math.max(1,nu(v.nivel)||1)),PB=R.pb=2+((L-1)>>2);
- const e=R.e=achaN(ESPECIES,v.especie),a=R.a=achaN(ANTECEDENTES,v.antecedente),subs=c?SUBS.filter(s=>s.cl==c.n):[],s=R.s=L>=3?achaN(subs,v.subclasse):null,sid=s&&s.id;
+ const e=R.e=achaN(ESPECIES,v.especie)||(window.MARCAS?achaN(window.MARCAS,v.especie):null),a=R.a=achaN(ANTECEDENTES,v.antecedente),subs=c?SUBS.filter(s=>s.cl==c.n):[],s=R.s=L>=3?achaN(subs,v.subclasse):null,sid=s&&s.id;
  const col=(n,l=L)=>{const i=c.cols.indexOf(n);return i<0?null:c.prog[l-1][i+1]},ncol=n=>nu(col(n))||0;
  const add=(o,src)=>{R.notas.push([src,o])},res=(t,src)=>{if(t)R.res.set(t,(R.res.has(t)?R.res.get(t)+', ':'')+src)};
  // escolha: devolve os valores escolhidos que ainda valem
@@ -2716,6 +2716,7 @@ const hit=x=>norm(S.q).trim().split(' ').every(w=>x._t.includes(w));
 [MAGIAS,INVOC,SUBS].forEach(a=>a.forEach(x=>x._t=txt(x)));
 MAGIAS.forEach(x=>{if(temC(x.id))x._t+=' '+norm(vrs(x.id).map(v=>{const k=criK(x.id,CRI[x.id]?.min||0,v);return v+' '+k.n}).join(' '))+' ficha criatura'});
 [[ESPECIES,x=>'espécie'],[ANTECEDENTES,x=>'antecedente '+x.at.map(k=>AT[k]).join(' ')],[TALENTOS,x=>'talento '+CATS[x.cat]+' '+preT(x)],[EQUIP,x=>x.gr+(x.gr=='armaduras'?' armadura':x.gr=='armas'?' maestria '+MAEST[x.m][0]+' '+props(x).map(p=>PROPR[pn(p)][0]).join(' '):'')]].forEach(([a,f])=>a.forEach(x=>x._t=norm(JSON.stringify(Object.values(x))+' '+FONTES[x.src]+' '+f(x))));
+const MARCAS=ESPECIES.filter(e=>e.marca);function poeMarcas(on){for(const e of MARCAS){const i=ESPECIES.indexOf(e);if(on&&i<0)ESPECIES.push(e);if(!on&&i>=0)ESPECIES.splice(i,1)}}poeMarcas(false);window.MARCAS=MARCAS;
 const SEC=[['Magias',MAGIAS,x=>magia(x),'magias'],['Invocações',INVOC,x=>inv(x),'invocacoes'],['Subclasses',SUBS,x=>sub(x),'subclasses'],['Espécies',ESPECIES,x=>especie(x),'especies'],['Antecedentes',ANTECEDENTES,x=>antec(x),'antecedentes'],['Talentos',TALENTOS,x=>talento(x),'talentos'],['Equipamento',EQUIP,x=>equip(x),'equipamento']];
 const CL=CLASSES.flatMap(c=>c.f.map(f=>({f,c:c.n,_t:norm(c.n+' '+c.en+' '+f.join(' '))})));
 const opt=(id,lab,vals)=>`<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${vals.map(([v,t])=>`<option value="${v}"${String(S[id])===String(v)?' selected':''}>${t}</option>`).join('')}</select>`;
@@ -3081,7 +3082,7 @@ function telaPainel(){if(!ehAdm())return'<p class="cnt">Esta página é só do d
   <h4>Recursos que restam</h4>${recs(f)}
   <details class="it" data-it="${k}-f"${FO.has(k+'-f')?' open':''}><summary><b>Ficha completa</b><span>só para ver</span></summary><div class="itb">${fichaRO(f)}</div></details></div></details>`};
  return`<h2>Painel</h2><p class="cnt">Só você vê esta página. ${n(fs.length,'ficha','fichas')} de ${n(donos.length,'jogador','jogadores')}${al?`, ${al} com algo para conferir`:''}.</p>${PA.er?`<p class="er" role="alert">${esc(PA.er)}</p>`:''}
- ${blocoMestres()}
+ ${blocoMestres()}${blocoOpc()}
  <details class="it" data-it="pa-ult"${FO.has('pa-ult')?' open':''}><summary><b>Últimas mudanças</b><span>${hs.length?'a última '+haH(hs[0].at):'nenhuma ainda'}</span></summary><div class="itb">${histH(hs.slice(0,25),1)}</div></details>
  ${donos.map(u=>{const l=fs.filter(f=>f.dono==u).sort((a,b)=>nomeF(a).localeCompare(nomeF(b),'pt'));return`<h3>${esc(u==EU.id?(EU.nome||'Você')+' (você)':nomeJ(u))}</h3>${l.map(card).join('')||'<p class="cnt">Nenhuma ficha.</p>'}`}).join('')}`}
 // ---------- retrato do personagem e cartões ----------
@@ -3148,9 +3149,9 @@ function clicaConv(m,a,c){const x=CP_[c];
  if(m=='saiC'){for(const f of naCamp(c))if(FS[f.id]){delete FS[f.id].camp;delete filaM[f.id];delete MS[f.id];delete BASE[f.id];poeDoc(MP(c,f.id),null);salva(FS[f.id])}const mem={...(x.mem||{})};delete mem[EU.id];poeDoc('campanhas/'+c,{...x,mem});delete CP_[c];vaiT('campanhas',{camp:''});return true}
  return false}
 // ---------- Livro dos Monstros: arquivo trancado; a chave fica no banco, só para quem o dono do site marcou como mestre ----------
-const LVV='ed41ce5a';const LV={st:'',l:[],er:''},MEST={};let mestOk=false;
+const LVV='ed41ce5a';const LV={st:'',l:[],er:''},MEST={};let mestOk=false;const OPC={marcas:false};const gravaCfg=()=>poeDoc('config/mestres',{mem:{...MEST},marcas:!!OPC.marcas});
 const podeLivro=()=>ehAdm()||MEST[EU.id]===true;
-async function carregaMest(){if(!fechado())return;try{const x=await DB.doc('config/mestres').get();for(const k in MEST)delete MEST[k];Object.assign(MEST,(x&&x.mem)||{})}catch{}mestOk=true;mexeu()}
+async function carregaMest(){if(!fechado())return;try{const x=await DB.doc('config/mestres').get();for(const k in MEST)delete MEST[k];Object.assign(MEST,(x&&x.mem)||{});OPC.marcas=!!(x&&x.marcas===true);poeMarcas(OPC.marcas)}catch{}mestOk=true;mexeu()}
 async function abreLivro(){if(LV.st||!podeLivro()||!fechado())return;LV.st='abrindo';
  try{const c=await DB.doc('config/livro').get();if(!c||typeof c.k!='string')throw 0;const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(c.k),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   const b=new Uint8Array(await(await fetch('livro.bin?v='+(c.v||1)+'.'+LVV)).arrayBuffer()),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
@@ -3166,9 +3167,11 @@ function blocoLivro(q,bate1){if(!fechado())return'';if(!podeLivro())return'';if(
  const lin=x=>{const k='lv-'+x.id,ab=FO.has(k);return`<details class="it cp" data-it="${k}" data-red="1"${ab?' open':''}><summary><span class="cpn"><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></span><span class="cpv">CA <b>${esc(x.ca)}</b> PV <b>${esc(x.pv)}</b></span></summary><div class="itb">${ab?`<div class="bar">${bt('moCb','Pôr no combate',x.id,'hot')}</div>${x.h()}`:''}</div></details>`};
  return`<h3>Livro dos Monstros (${l.length})</h3>${q?(r.slice(0,40).map(lin).join('')||'<p class="cnt">Nenhuma criatura com esse nome no livro.</p>')+(r.length>40?`<p class="cnt">Mostrando 40 de ${r.length}. Escreva mais do nome para achar.</p>`:''):'<p class="cnt">Busque pelo nome ou tipo no campo acima. Só os mestres veem o livro.</p>'}`}
 // painel: o dono marca quem pode ver o livro
+function blocoOpc(){if(!fechado())return'';return`<details class="it" data-it="pa-opc"${FO.has('pa-opc')?' open':''}><summary><b>Conteúdo opcional</b><span>${OPC.marcas?'Marcas de Dragão ligadas':'Marcas de Dragão desligadas'}</span></summary><div class="itb"><p class="cnt">Ligado, aparece para todo mundo no compêndio e na escolha de espécie da ficha. Desligado, fica escondido; fichas que já usam continuam funcionando.</p><label class="ck"><input type="checkbox" id="opc-marcas"${OPC.marcas?' checked':''}>Marcas de Dragão (Eberron, 12 espécies)</label></div></details>`}
 function blocoMestres(){if(!fechado())return'';const us=Object.keys(JG).filter(u=>u!=EU.id).sort((a,b)=>nomeJ(a).localeCompare(nomeJ(b),'pt'));
  return`<details class="it" data-it="pa-mest"${FO.has('pa-mest')?' open':''}><summary><b>Quem vê o Livro dos Monstros</b><span>${n(Object.keys(MEST).filter(u=>MEST[u]===true&&JG[u]).length,'mestre','mestres')} além de você</span></summary><div class="itb"><p class="cnt">Só quem estiver marcado aqui abre o livro e usa as fichas das criaturas na aba Monstros das campanhas.</p>${us.map(u=>`<label class="ck"><input type="checkbox" data-mest="${esc(u)}" id="mest-${esc(u)}"${MEST[u]===true?' checked':''}>${esc(nomeJ(u))}</label>`).join('')||'<p class="cnt">Ninguém mais tem conta ainda.</p>'}</div></details>`}
-document.addEventListener('change',e=>{const u=e.target.dataset&&e.target.dataset.mest;if(!u||!ehAdm())return;if(e.target.checked)MEST[u]=true;else delete MEST[u];poeDoc('config/mestres',{mem:{...MEST}});redes()});
+document.addEventListener('change',e=>{const u=e.target.dataset&&e.target.dataset.mest;if(!u||!ehAdm())return;if(e.target.checked)MEST[u]=true;else delete MEST[u];gravaCfg();redes()});
+document.addEventListener('change',e=>{if(e.target.id!='opc-marcas'||!ehAdm())return;OPC.marcas=e.target.checked;poeMarcas(OPC.marcas);gravaCfg();redes()});
 // ---------- mesa: capa das campanhas, rolagens da mesa, prazos das condições, avisos e encontros ----------
 // capa e cor da campanha
 const corCp=c=>{const x=CP_[c]||{};return(CORES.find(k=>k[0]&&k[0]==x.cor)||CORES[0])[2]};
