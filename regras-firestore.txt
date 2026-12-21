@@ -23,27 +23,47 @@ service cloud.firestore {
       allow read: if dentro();
       allow write: if dentro() && eu() == pessoa;
     }
-    // Campanhas: quem criou ou é o mestre muda; sem mestre, alguém pode assumir
+    // Campanhas: só quem está nela vê. Entra quem tem o código (ent[eu] igual ao cod)
     match /campanhas/{c} {
-      allow read: if dentro();
-      allow create: if dentro() && request.resource.data.dono == eu();
-      allow update: if dentro() && request.resource.data.dono == resource.data.dono
-        && (resource.data.mestre == eu() || resource.data.dono == eu()
-            || (resource.data.mestre == '' && request.resource.data.mestre == eu()));
+      function membro() { return resource.data.get('mem', {}).get(eu(), false) == true; }
+      allow get: if dentro() && (resource.data.dono == eu() || resource.data.mestre == eu() || membro());
+      allow list: if dentro() && (donoSite() || resource.data.mem[eu()] == true);
+      allow create: if dentro() && request.resource.data.dono == eu() && request.resource.data.mem[eu()] == true;
+      allow update: if dentro() && request.resource.data.dono == resource.data.dono && (
+        resource.data.mestre == eu() || resource.data.dono == eu()
+        || (membro() && resource.data.mestre == '' && request.resource.data.mestre == eu())
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem', 'ent'])
+            && request.resource.data.get('mem', {}).diff(resource.data.get('mem', {})).affectedKeys().hasOnly([eu()])
+            && request.resource.data.get('ent', {}).diff(resource.data.get('ent', {})).affectedKeys().hasOnly([eu()])
+            && ((request.resource.data.get('mem', {}).get(eu(), false) == true
+                 && resource.data.get('cod', '') != ''
+                 && request.resource.data.get('ent', {}).get(eu(), '') == resource.data.cod)
+                || !(eu() in request.resource.data.get('mem', {})))));
       allow delete: if dentro() && (resource.data.mestre == eu() || resource.data.dono == eu());
+    }
+    // Código de cada campanha: quem digita lê um por vez; ninguém lista; só o mestre cria e apaga
+    match /codigos/{k} {
+      allow get: if dentro();
+      allow create: if dentro() && manda(request.resource.data.camp);
+      allow delete: if dentro() && manda(resource.data.camp);
     }
     // Combate que os jogadores veem: só o mestre escreve
     match /combates/{c} {
       allow read: if dentro();
       allow write: if dentro() && manda(c);
     }
-    // Fichas dentro de campanha: o dono e o mestre mudam
+    // Fichas dentro de campanha: só quem está na campanha lê; o dono da ficha e o mestre mudam
+    match /campanhas/{c}/fichas/{f} {
+      function naCamp() { return campanha(c).get('mem', {}).get(eu(), false) == true; }
+      allow read: if dentro() && (naCamp() || donoSite());
+      allow create: if dentro() && request.resource.data.dono == eu() && request.resource.data.camp == c && naCamp();
+      allow update: if dentro() && request.resource.data.dono == resource.data.dono && request.resource.data.camp == c
+        && (resource.data.dono == eu() || manda(c));
+      allow delete: if dentro() && (resource == null || resource.data.dono == eu() || manda(c));
+    }
+    // Lugar antigo das fichas de campanha: fechado (só o dono apaga o que sobrou)
     match /mesa/{f} {
-      allow read: if dentro();
-      allow create: if dentro() && request.resource.data.dono == eu();
-      allow update: if dentro() && request.resource.data.dono == resource.data.dono
-        && (resource.data.dono == eu() || manda(resource.data.camp));
-      allow delete: if dentro() && (resource == null || resource.data.dono == eu() || manda(resource.data.camp));
+      allow delete: if dentro() && (resource == null || resource.data.dono == eu());
     }
   }
 }
