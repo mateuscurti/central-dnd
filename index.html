@@ -1923,6 +1923,152 @@ MAGIAS.push({id:'lamina-sombria',n:'Lâmina Sombria',en:'Shadow Blade',c:2,esc:'
 {id:'lamina-estrondosa',n:'Lâmina Estrondosa',en:'Booming Blade',aka:'Lâmina Volátil',c:0,esc:'Evocação',cl:['Bruxo','Feiticeiro','Mago'],t:'Ação',a:'Pessoal (raio de 1,5 m)',comp:'S, M (uma arma corpo a corpo que vale 1 ou mais PP)',d:'1 rodada',teste:'Ataque com arma',dano:'Dano da arma',tipo:['Trovejante'],src:'e5',livro:'Caldeirão de Tasha',lam:{h:[0,1,2,3],d:8,tp:'Trovejante',s:['Se o alvo se mover',[1,2,3,4],0]},
  fx:['Com a arma usada na conjuração, faça um ataque corpo a corpo contra uma criatura a até 1,5 metro de você. Se acertar, o alvo sofre os efeitos normais do ataque e fica envolto em energia trovejante até o início do seu próximo turno.','Se, antes disso, o alvo andar 1,5 metro ou mais por vontade própria, ele sofre 1d8 de dano Trovejante e a magia acaba.'],up:'No nível 5, o ataque causa +1d8 Trovejante e o dano por se mover vai a 2d8. Os dois danos aumentam em 1d8 no nível 11 (2d8 e 3d8) e no 17 (3d8 e 4d8).'});
 MAGIAS.find(m=>m.id=='golpe-certeiro').lam={h:[0,1,2,3],d:6,tp:'Radiante'};
+// ---------- Espécies 5E de Spelljammer e Eberron (sem aumento de atributo: no 5.5 ele vem do antecedente) ----------
+{const SJ='Spelljammer: Aventuras no Espaço',EB='Eberron: Ascensão da Última Guerra',VI=['Visão no Escuro','Darkvision','Você enxerga até 18 metros: Meia-luz como Luz Plena, e Escuridão como Meia-luz (só em tons de cinza).'],
+ FA=['Ancestralidade Feérica','Fey Ancestry','Vantagem em salvaguardas para evitar ou encerrar a condição Enfeitiçado.'],
+ FPOD=['Constituição Poderosa','Powerful Build','Você conta como um tamanho maior para calcular a carga que carrega, empurra, arrasta ou levanta.'],
+ d4=(a,b)=>`Quando fizer um teste de ${a} ou ${/^com /.test(b)?'um teste '+b:'de '+b}, você pode jogar 1d4 e somar ao resultado.`,
+ MK=(l)=>[1,'Magias da Marca','Spells of the Mark','Se você tem a característica Conjuração ou Magia de Pacto, estas magias entram na lista de magias da sua classe:<br>'+l.map((x,i)=>`<b>${i+1}º:</b> ${x.map(n=>'[['+n+']]').join(', ')}`).join('<br>')],
+ P=(o)=>ESPECIES.push(Object.assign({src:'e5'},o));
+// Spelljammer
+P({n:'Elfo Astral',en:'Astral Elf',livro:SJ+', p. 10',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:18,tag:'Teleporte estelar e transe astral',f:[
+ [1,...FA],
+ [1,'Fogo Astral','Astral Fire','Você conhece um destes truques, à sua escolha: [[Luzes Dançantes]], [[Luz]] ou [[Chama Sagrada]]. Escolha Inteligência, Sabedoria ou Carisma como atributo de conjuração dele.'],
+ [1,'Passo Estelar','Starlight Step','Com uma Ação Bônus, teleporte-se até 9 metros para um espaço desocupado que você veja. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,'Sentidos Aguçados','Keen Senses','Você tem proficiência em Percepção.'],
+ [1,'Transe Astral','Astral Trance','Você não precisa dormir e magia não pode fazer você dormir. Termina um Descanso Longo em 4 horas de meditação, consciente.<br>Ao terminar o transe, ganhe proficiência em uma perícia e em uma arma ou ferramenta à sua escolha. Elas duram até o seu próximo Descanso Longo.'],
+ [1,...VI]]});
+P({n:'Autognomo',en:'Autognome',livro:SJ+', p. 11',tipo:'Constructo',tam:'Pequeno',des:'9 m',vis:0,tag:'Corpo mecânico, CA 13 e +1d4 nas jogadas',f:[
+ [1,'Carcaça Blindada','Armored Casing','Sem armadura, sua CA base é 13 + seu modificador de Destreza.'],
+ [1,'Descanso de Sentinela','Sentry’s Rest','No Descanso Longo, você passa pelo menos 6 horas parado e inativo em vez de dormir. Parece desligado, mas continua consciente.'],
+ [1,'Feito para o Sucesso','Built for Success','Depois de ver o d20 de uma jogada de ataque, teste de atributo ou salvaguarda sua, e antes do resultado, você pode somar 1d4 a ela. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,'Máquina Curativa','Healing Machine','Se alguém lançar [[Reparar]] em você, você pode gastar um Dado de Vida, jogá-lo e recuperar o resultado + seu modificador de Constituição em PV (mínimo 1).<br>Mesmo sendo Constructo, você é afetado por [[Curar Ferimentos]], [[Palavra Curativa]], [[Curar Ferimentos em Massa]], [[Palavra Curativa em Massa]] e [[Acudir os Moribundos]].'],
+ [1,'Natureza Mecânica','Mechanical Nature','Resistência a dano Venenoso, imunidade a doenças e Vantagem em salvaguardas contra Paralisado e Envenenado. Você não precisa comer, beber nem respirar.'],
+ [1,'Projeto Especializado','Specialized Design','Você ganha proficiência em duas ferramentas à sua escolha.']]});
+P({n:'Giff',en:'Giff',livro:SJ+', p. 12',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:0,tag:'Força, armas de fogo e dano de Força extra',f:[
+ [1,'Deslocamento de Natação','Swimming Speed','Você tem Deslocamento de Natação igual ao seu Deslocamento.'],
+ [1,'Faísca Astral','Astral Spark','Quando acertar um alvo com uma arma Simples ou Marcial, você pode fazer o alvo sofrer dano de Força extra igual ao seu Bônus de Proficiência. No máximo uma vez por turno. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,'Físico de Hipopótamo','Hippo Build','Vantagem em testes de Força e salvaguardas de Força. Você também conta como um tamanho maior para calcular a carga que carrega, empurra, arrasta ou levanta.'],
+ [1,'Maestria com Armas de Fogo','Firearms Mastery','Você tem proficiência com todas as armas de fogo e ignora a propriedade Recarga delas. Atacar no alcance longo com arma de fogo não lhe dá Desvantagem.']]});
+P({n:'Hadozee',en:'Hadozee',livro:SJ+', p. 13',tipo:'Humanoide',tam:'Médio ou Pequeno',des:'9 m',vis:0,tag:'Escala, plana e reduz o dano que sofre',f:[
+ [1,'Deslocamento de Escalada','Climbing Speed','Você tem Deslocamento de Escalada igual ao seu Deslocamento.'],
+ [1,'Pés Hábeis','Dexterous Feet','Com uma Ação Bônus, você usa os pés para manipular um objeto, abrir ou fechar uma porta ou recipiente, ou pegar ou largar um objeto Miúdo.'],
+ [1,'Planar','Glide','Se não estiver Incapacitado nem usando armadura Pesada, você estica as membranas da pele e plana: anda até 1,5 metro na horizontal para cada 30 centímetros que desce, sem gastar movimento. Ao sofrer dano de queda, você pode usar sua Reação para reduzir esse dano a 0.'],
+ [1,'Resiliência Hadozee','Hadozee Resilience','Ao sofrer dano, você pode usar sua Reação para jogar 1d6, somar seu Bônus de Proficiência e reduzir o dano nesse total (mínimo 0). Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.']]});
+P({n:'Plasmoide',en:'Plasmoid',livro:SJ+', p. 14',tipo:'Gosma',tam:'Médio ou Pequeno',des:'9 m',vis:18,tag:'Corpo amorfo, pseudópode e resistências',f:[
+ [1,'Amorfo','Amorphous','Você passa por um espaço de até 2,5 centímetros de largura, se não estiver vestindo nem carregando nada. Vantagem em testes para começar ou escapar de uma agarrada.'],
+ [1,'Moldar a Si Mesmo','Shape Self','Com uma Ação, você dá ao seu corpo cabeça, um ou dois braços, uma ou duas pernas e mãos e pés improvisados, ou volta a ser uma bolha sem membros. Com forma humanoide, você veste roupas e armaduras feitas para um Humanoide do seu tamanho.<br>Com uma Ação Bônus, você estica ou recolhe um pseudópode de até 15 centímetros de largura e 3 metros de comprimento. Na mesma Ação Bônus, ele pode manipular um objeto, abrir ou fechar uma porta ou recipiente, ou pegar ou largar um objeto Miúdo. Ele não sente nada, não ataca, não ativa itens mágicos e levanta no máximo 4,5 kg.'],
+ [1,'Prender a Respiração','Hold Breath','Você consegue prender a respiração por 1 hora.'],
+ [1,'Resiliência Natural','Natural Resilience','Resistência a dano Ácido e Venenoso, e Vantagem em salvaguardas contra Envenenado.'],
+ [1,...VI]]});
+P({n:'Thri-kreen',en:'Thri-kreen',livro:SJ+', p. 15',tipo:'Monstruosidade',tam:'Médio ou Pequeno',des:'9 m',vis:18,tag:'Carapaça, quatro braços e telepatia',f:[
+ [1,'Braços Secundários','Secondary Arms','Você tem dois braços menores abaixo dos principais. Eles manipulam um objeto, abrem ou fecham uma porta ou recipiente, pegam ou largam um objeto Miúdo, ou empunham uma arma com a propriedade Leve.'],
+ [1,'Carapaça Camaleônica','Chameleon Carapace','Sem armadura, sua CA base é 13 + seu modificador de Destreza.<br>Com uma Ação, você muda a cor da carapaça para combinar com o ambiente e ganha Vantagem em testes de Destreza (Furtividade) para se esconder nele.'],
+ [1,'Sem Sono','Sleepless','Você não dorme e fica consciente durante o Descanso Longo, mas ainda precisa evitar esforço para aproveitá-lo.'],
+ [1,'Telepatia Thri-kreen','Thri-kreen Telepathy','Sem magia, você não consegue falar os idiomas que não são thri-kreen. Em vez disso, transmite pensamentos a criaturas dispostas que veja a até 36 metros. Ela não precisa saber o seu idioma, mas precisa entender pelo menos um. A ligação acaba se vocês se afastarem mais de 36 metros, se um dos dois ficar Incapacitado ou se um encerrar o contato, sem gastar ação.'],
+ [1,...VI]]});
+// Eberron
+P({n:'Changeling',en:'Changeling',livro:EB+', p. 18',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:0,tag:'Muda de aparência à vontade',f:[
+ [1,'Instintos de Changeling','Changeling Instincts','Você ganha proficiência em duas destas perícias: Enganação, Intuição, Intimidação e Persuasão.'],
+ [1,'Mudar de Forma','Shapechanger','Com uma Ação, você muda sua aparência e voz: cor, cabelo, sexo, altura e peso, sem mudar de tamanho. Pode parecer de outra espécie, mas nenhuma estatística muda. Não copia quem nunca viu e mantém o mesmo formato de membros. Roupas e equipamento não mudam.<br>Você fica na nova forma até usar uma Ação para voltar à verdadeira ou até morrer.']]});
+P({n:'Bugbear',en:'Bugbear',livro:EB+', p. 25',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:18,tag:'Alcance longo e ataque surpresa',f:[
+ [1,'Ataque Surpresa','Surprise Attack','Se você surpreender uma criatura e acertá-la com um ataque no seu primeiro turno do combate, o ataque causa 2d6 de dano extra. Uma vez por combate.'],
+ [1,...FPOD],
+ [1,'Furtivo','Sneaky','Você tem proficiência em Furtividade.'],
+ [1,'Membros Longos','Long-Limbed','Quando faz um ataque corpo a corpo no seu turno, seu alcance para ele é 1,5 metro maior.'],
+ [1,...VI]]});
+P({n:'Goblin',en:'Goblin',livro:EB+', p. 26',tipo:'Humanoide',tam:'Pequeno',des:'9 m',vis:18,tag:'Dano extra em criaturas maiores e fuga ágil',f:[
+ [1,'Fuga Ágil','Nimble Escape','Você pode usar Desengajar ou Esconder como Ação Bônus em cada turno seu.'],
+ [1,'Fúria dos Pequenos','Fury of the Small','Quando causar dano a uma criatura maior que você com um ataque ou magia, você pode somar dano extra igual ao seu nível. Volta no Descanso Curto ou Longo.'],
+ [1,...VI]]});
+P({n:'Hobgoblin',en:'Hobgoblin',livro:EB+', p. 26',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:18,tag:'Treino marcial e bônus perto dos aliados',f:[
+ [1,'Salvar as Aparências','Saving Face','Se errar uma jogada de ataque ou falhar num teste de atributo ou salvaguarda, você pode somar um bônus igual ao número de aliados que vê a até 9 metros (máximo +5). Volta no Descanso Curto ou Longo.'],
+ [1,'Treinamento Marcial','Martial Training','Você tem proficiência com duas armas Marciais à sua escolha e com armadura Leve.'],
+ [1,...VI]]});
+P({n:'Kalashtar',en:'Kalashtar',livro:EB+', p. 30',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:0,tag:'Mente dupla e telepatia',f:[
+ [1,'Apartado dos Sonhos','Severed from Dreams','Você dorme, mas não se liga ao plano dos sonhos. É imune a magias e efeitos que exigem sonhar, como [[Sonho]], mas não aos que fazem dormir, como [[Sono]].'],
+ [1,'Disciplina Mental','Mental Discipline','Você tem Resistência a dano Psíquico.'],
+ [1,'Elo Mental','Mind Link','Você fala por telepatia com qualquer criatura que veja a até 3 metros × seu nível. Ela não precisa saber o seu idioma, mas precisa entender pelo menos um.<br>Enquanto fala com ela assim, você pode usar uma Ação para que ela também fale com você por telepatia por 1 hora, ou até você encerrar com uma Ação. Ela precisa ver você e estar no alcance. Só uma criatura por vez tem esse dom.'],
+ [1,'Mente Dupla','Dual Mind','Vantagem em todas as salvaguardas de Sabedoria.']]});
+P({n:'Orc de Eberron',en:'Orc (Eberron)',livro:EB+', p. 32',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:18,tag:'Investida agressiva e intuição primal',f:[
+ [1,'Agressivo','Aggressive','Com uma Ação Bônus, você anda até o seu Deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele do que começou.'],
+ [1,'Intuição Primal','Primal Intuition','Você ganha proficiência em duas destas perícias: Lidar com Animais, Intuição, Intimidação, Medicina, Natureza, Percepção e Sobrevivência.'],
+ [1,...FPOD],
+ [1,...VI]]});
+P({n:'Shifter',en:'Shifter',livro:EB+', p. 33',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:18,tag:'Transformação bestial com quatro linhagens',f:[
+ [1,'Transformação','Shifting','Com uma Ação Bônus, você assume uma aparência mais bestial por 1 minuto, até morrer ou até voltar ao normal com uma Ação Bônus. Ao se transformar, ganha PV temporários iguais ao seu nível + modificador de Constituição (mínimo 1) e o benefício da sua linhagem. Volta no Descanso Curto ou Longo.'],
+ [1,'Linhagem','Subrace','Escolha uma:<br><b>Pele de Fera:</b> proficiência em Atletismo. Ao se transformar, ganha 1d6 PV temporários a mais, e transformado tem +1 na CA.<br><b>Dente Longo:</b> proficiência em Intimidação. Transformado, com uma Ação Bônus você ataca desarmado com as presas: 1d6 + modificador de Força de dano Perfurante.<br><b>Passo Ligeiro:</b> proficiência em Acrobacia. Transformado, seu Deslocamento aumenta 3 metros, e quando uma criatura termina o turno a até 1,5 metro de você, sua Reação move você até 3 metros sem provocar Ataque de Oportunidade.<br><b>Caça Selvagem:</b> proficiência em Sobrevivência. Transformado, você tem Vantagem em testes de Sabedoria, e ninguém a até 9 metros faz jogada de ataque com Vantagem contra você, a menos que você esteja Incapacitado.'],
+ [1,...VI]]});
+P({n:'Forjado Bélico',en:'Warforged',livro:EB+', p. 36',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:0,tag:'Corpo construído, +1 na CA e resistências',f:[
+ [1,'Descanso de Sentinela','Sentry’s Rest','No Descanso Longo, você passa pelo menos 6 horas parado e inativo em vez de dormir. Não fica Inconsciente e vê e ouve normalmente.'],
+ [1,'Projeto Especializado','Specialized Design','Você ganha proficiência em uma perícia e uma ferramenta à sua escolha.'],
+ [1,'Proteção Integrada','Integrated Protection','Você tem +1 na CA. Só veste armadura com que tem proficiência, e vesti-la ou tirá-la leva 1 hora incorporando-a ao corpo (dá para descansar enquanto isso). Enquanto estiver vivo, ninguém tira sua armadura contra a sua vontade.'],
+ [1,'Resiliência Construída','Constructed Resilience','Vantagem em salvaguardas contra Envenenado e Resistência a dano Venenoso. Imune a doenças. Você não precisa comer, beber, respirar nem dormir, e magia não pode fazer você dormir.']]});
+// Marcas de Dragão: espécie base do Livro do Jogador 2014 + a marca
+const B={meio:[[1,...FA.slice(0,2),'Vantagem em salvaguardas para evitar ou encerrar Enfeitiçado, e magia não pode fazer você dormir.'],[1,...VI]],
+ humano:[],
+ peq:[[1,'Agilidade Pequenina','Halfling Nimbleness','Você pode atravessar o espaço de qualquer criatura de tamanho maior que o seu.'],[1,'Corajoso','Brave','Vantagem em salvaguardas contra Amedrontado.'],[1,'Sortudo','Lucky','Quando tirar 1 no d20 de uma jogada de ataque, teste de atributo ou salvaguarda, jogue de novo e use o novo resultado.']],
+ elfo:[[1,...FA.slice(0,2),'Vantagem em salvaguardas para evitar ou encerrar Enfeitiçado, e magia não pode fazer você dormir.'],[1,'Sentidos Aguçados','Keen Senses','Você tem proficiência em Percepção.'],[1,'Transe','Trance','Em vez de dormir, você medita consciente por 4 horas e ganha o mesmo benefício de 8 horas de sono.'],[1,...VI]],
+ gnomo:[[1,'Esperteza Gnômica','Gnome Cunning','Vantagem em salvaguardas de Inteligência, Sabedoria e Carisma contra magia.'],[1,...VI]],
+ anao:[[1,'Especialista em Rochas','Stonecunning','Em testes de Inteligência (História) sobre a origem de trabalhos em pedra, você é proficiente e soma o dobro do Bônus de Proficiência.'],[1,'Resiliência Anã','Dwarven Resilience','Vantagem em salvaguardas contra veneno e Resistência a dano Venenoso.'],[1,'Treinamento Anão','Dwarven Training','Proficiência com Machado de Batalha, Machadinha, Martelo Leve e Martelo de Guerra, e com uma destas ferramentas: Ferramentas de Ferreiro, Suprimentos de Cervejeiro ou Ferramentas de Pedreiro. Armadura Pesada não reduz seu Deslocamento.'],[1,...VI]]};
+const M=(o,b,f,mk)=>P(Object.assign({livro:EB+', p. '+o.p,tipo:'Humanoide',des:'9 m',vis:0,marca:1,mk:mk.flat()},o,{f:[...B[b],...f,MK(mk)]}));
+M({n:'Marca da Detecção (Meio-elfo)',en:'Mark of Detection (Half-Elf)',p:40,tam:'Médio',vis:18,tag:'Marca de Dragão da Casa Medani'},'meio',[
+ [1,'Intuição Dedutiva','Deductive Intuition',d4('Inteligência (Investigação)','Sabedoria (Intuição)')],
+ [1,'Detecção Mágica','Magical Detection','Você pode lançar [[Detectar Magia]] e [[Detectar Veneno e Doença]] com este traço. A partir do nível 3, também [[Ver o Invisível]]. Cada uma uma vez, e volta no Descanso Longo. O atributo é Inteligência, sem componentes materiais.']],
+ [['Detectar o Bem e o Mal','Detectar Veneno e Doença'],['Detectar Pensamentos','Encontrar Armadilhas'],['Clarividência','Indetectável'],['Olho Arcano','Presságio'],['Lendas e Histórias']]);
+M({n:'Marca da Descoberta (Humano ou Meio-orc)',en:'Mark of Finding (Human or Half-Orc)',p:41,tam:'Médio',vis:18,tag:'Marca de Dragão da Casa Tharashk'},'humano',[
+ [1,...VI],
+ [1,'Intuição do Caçador','Hunter’s Intuition',d4('Sabedoria (Percepção)','Sabedoria (Sobrevivência)')],
+ [1,'Magia do Descobridor','Finder’s Magic','Você pode lançar [[Marca do Predador]] com este traço. A partir do nível 3, também [[Localizar Objeto]]. Cada uma uma vez, e volta no Descanso Longo. O atributo é Sabedoria.']],
+ [['Fogo das Fadas','Passos Largos'],['Localizar Animais ou Plantas','Localizar Objeto'],['Clarividência','Falar com Plantas'],['Presságio','Localizar Criatura'],['Comunhão com a Natureza']]);
+M({n:'Marca do Adestramento (Humano)',en:'Mark of Handling (Human)',p:42,tam:'Médio',tag:'Marca de Dragão da Casa Vadalis'},'humano',[
+ [1,'Intuição Selvagem','Wild Intuition',d4('Sabedoria (Lidar com Animais)','Inteligência (Natureza)')],
+ [1,'Conexão Primal','Primal Connection','Você pode lançar [[Amizade Animal]] e [[Falar com Animais]] com este traço, sem componente material. Cada uma uma vez, e volta no Descanso Curto ou Longo. O atributo é Sabedoria.'],
+ [3,'Quanto Maior, Melhor','The Bigger They Are','Ao lançar [[Amizade Animal]] ou [[Falar com Animais]], você também pode escolher uma Fera ou Monstruosidade com Inteligência 3 ou menos.']],
+ [['Amizade Animal','Falar com Animais'],['Sentido Feral','Acalmar Emoções'],['Sinal de Esperança','Invocar Animais'],['Aura de Vida','Dominar Fera'],['Despertar']]);
+M({n:'Marca da Cura (Pequenino)',en:'Mark of Healing (Halfling)',p:43,tam:'Pequeno',des:'7,5 m',tag:'Marca de Dragão da Casa Jorasco'},'peq',[
+ [1,'Intuição Médica','Medical Intuition',d4('Sabedoria (Medicina)','com Kit de Herbalismo')],
+ [1,'Toque Curativo','Healing Touch','Você pode lançar [[Curar Ferimentos]] com este traço. A partir do nível 3, também [[Restauração Menor]]. Cada uma uma vez, e volta no Descanso Longo. O atributo é Sabedoria.']],
+ [['Curar Ferimentos','Palavra Curativa'],['Restauração Menor','Oração de Cura'],['Aura de Vitalidade','Palavra Curativa em Massa'],['Aura de Pureza','Aura de Vida'],['Restauração Maior']]);
+M({n:'Marca da Hospitalidade (Pequenino)',en:'Mark of Hospitality (Halfling)',p:44,tam:'Pequeno',des:'7,5 m',tag:'Marca de Dragão da Casa Ghallanda'},'peq',[
+ [1,'Sempre Hospitaleiro','Ever Hospitable','Quando fizer um teste de Carisma (Persuasão) ou um teste com Suprimentos de Cervejeiro ou Utensílios de Cozinheiro, você pode jogar 1d4 e somar ao resultado.'],
+ [1,'Magia do Estalajadeiro','Innkeeper’s Magic','Você conhece o truque [[Prestidigitação Arcana]]. Também pode lançar [[Purificar Alimentos e Bebidas]] e [[Servo Invisível]] com este traço, cada uma uma vez, e volta no Descanso Longo. O atributo é Carisma.']],
+ [['Bom Fruto','Sono'],['Auxílio','Acalmar Emoções'],['Criar Comida e Água','Pequeno Refúgio de Leomund'],['Aura de Pureza','Santuário Particular de Mordenkainen'],['Consagrar']]);
+M({n:'Marca da Criação (Humano)',en:'Mark of Making (Human)',p:45,tam:'Médio',tag:'Marca de Dragão da Casa Cannith'},'humano',[
+ [1,'Intuição do Artesão','Artisan’s Intuition','Quando fizer um teste de Arcanismo ou um teste com Ferramentas de Artesão, você pode jogar 1d4 e somar ao resultado.'],
+ [1,'Dom do Fabricante','Maker’s Gift','Você ganha proficiência com um tipo de Ferramentas de Artesão à sua escolha.'],
+ [1,'Forjador de Magias','Spellsmith','Você conhece o truque [[Reparar]]. Também pode lançar [[Arma Mágica]] com este traço: assim ela dura 1 hora e não exige Concentração. Uma vez, e volta no Descanso Longo. O atributo é Inteligência.']],
+ [['Identificar','Disco Flutuante de Tenser'],['Chama Contínua','Arma Mágica'],['Invocar Barragem','Arma Elemental'],['Fabricar','Moldar Rochas'],['Criação']]);
+M({n:'Marca da Passagem (Humano)',en:'Mark of Passage (Human)',p:46,tam:'Médio',des:'10,5 m',tag:'Marca de Dragão da Casa Orien'},'humano',[
+ [1,'Velocidade do Mensageiro','Courier’s Speed','Seu Deslocamento base é 10,5 metros.'],
+ [1,'Movimento Intuitivo','Intuitive Motion','Quando fizer um teste de Destreza (Acrobacia) ou um teste para conduzir ou consertar um veículo terrestre, você pode jogar 1d4 e somar ao resultado.'],
+ [1,'Passagem Mágica','Magical Passage','Você pode lançar [[Passo Nebuloso]] com este traço uma vez, e volta no Descanso Longo. O atributo é Destreza.']],
+ [['Retirada Acelerada','Salto'],['Passo Nebuloso','Passo Sem Rastro'],['Piscar','Montaria Fantasmagórica'],['Porta Dimensional','Movimentação Livre'],['Círculo de Teleporte']]);
+M({n:'Marca da Escrita (Gnomo)',en:'Mark of Scribing (Gnome)',p:47,tam:'Pequeno',des:'7,5 m',vis:18,tag:'Marca de Dragão da Casa Sivis'},'gnomo',[
+ [1,'Escriba Talentoso','Gifted Scribe',d4('Inteligência (História)','com Suprimentos de Calígrafo')],
+ [1,'Percepção do Escriba','Scribe’s Insight','Você conhece o truque [[Mensagem]]. Pode lançar [[Compreender Idiomas]] com este traço uma vez, e volta no Descanso Curto ou Longo. A partir do nível 3, também [[Boca Encantada]] uma vez, e volta no Descanso Longo. O atributo é Inteligência.']],
+ [['Compreender Idiomas','Escrita Ilusória'],['Mensageiro Animal','Silêncio'],['Remeter','Línguas'],['Olho Arcano','Confusão'],['Sonho']]);
+M({n:'Marca da Sentinela (Humano)',en:'Mark of Sentinel (Human)',p:48,tam:'Médio',tag:'Marca de Dragão da Casa Deneith'},'humano',[
+ [1,'Intuição da Sentinela','Sentinel’s Intuition',d4('Sabedoria (Intuição)','Sabedoria (Percepção)')],
+ [1,'Escudo do Guardião','Guardian’s Shield','Você pode lançar [[Escudo Arcano]] com este traço uma vez, e volta no Descanso Longo. O atributo é Sabedoria.'],
+ [1,'Guardião Vigilante','Vigilant Guardian','Quando uma criatura que você vê a até 1,5 metro for atingida por uma jogada de ataque, você pode usar sua Reação para trocar de lugar com ela e ser atingido no lugar dela. Uma vez, e volta no Descanso Longo.']],
+ [['Duelo Compelido','Escudo da Fé'],['Vínculo de Proteção','Zona da Verdade'],['Contramagia','Proteção Contra Energia'],['Proteção Contra a Morte','Defensor da Fé'],['Mão de Bigby']]);
+M({n:'Marca da Sombra (Elfo)',en:'Mark of Shadow (Elf)',p:49,tam:'Médio',vis:18,tag:'Marca de Dragão das Casas Phiarlan e Thuranni'},'elfo',[
+ [1,'Intuição Astuta','Cunning Intuition',d4('Carisma (Atuação)','Destreza (Furtividade)')],
+ [1,'Moldar Sombras','Shape Shadows','Você conhece o truque [[Ilusão Menor]]. A partir do nível 3, pode lançar [[Invisibilidade]] com este traço uma vez, e volta no Descanso Longo. O atributo é Carisma.']],
+ [['Disfarçar-se','Imagem Silenciosa'],['Escuridão','Passo Sem Rastro'],['Clarividência','Imagem Maior'],['Invisibilidade Maior','Terreno Alucinatório'],['Despistar']]);
+M({n:'Marca da Tempestade (Meio-elfo)',en:'Mark of Storm (Half-Elf)',p:50,tam:'Médio',vis:18,tag:'Marca de Dragão da Casa Lyrandar'},'meio',[
+ [1,'Intuição do Navegador dos Ventos','Windwright’s Intuition','Quando fizer um teste de Destreza (Acrobacia) ou um teste com Ferramentas de Navegador, você pode jogar 1d4 e somar ao resultado.'],
+ [1,'Dádiva da Tempestade','Storm’s Boon','Você tem Resistência a dano Elétrico.'],
+ [1,'Ventos Contrários','Headwinds','Você conhece o truque [[Rajada de Ar]]. A partir do nível 3, pode lançar [[Lufada de Vento]] com este traço uma vez, e volta no Descanso Longo. O atributo é Carisma.']],
+ [['Queda Suave','Névoa Obscurecente'],['Lufada de Vento','Levitação'],['Nevasca','Muralha de Vento'],['Invocar Elementais Menores','Controlar Água'],['Invocar Elemental']]);
+M({n:'Marca da Proteção (Anão)',en:'Mark of Warding (Dwarf)',p:51,tam:'Médio',des:'7,5 m',vis:18,tag:'Marca de Dragão da Casa Kundarak'},'anao',[
+ [1,'Intuição do Guardião','Warder’s Intuition',d4('Inteligência (Investigação)','com Ferramentas de Ladrão')],
+ [1,'Proteções e Selos','Wards and Seals','Você pode lançar [[Alarme]] e [[Armadura Arcana]] com este traço. A partir do nível 3, também [[Tranca Arcana]]. Cada uma uma vez, e volta no Descanso Longo. O atributo é Inteligência, sem componentes materiais.']],
+ [['Alarme','Armadura de Agathys'],['Tranca Arcana','Arrombar'],['Glifo de Proteção','Círculo Mágico'],['Arca Secreta de Leomund','Cão Fiel de Mordenkainen'],['Cúpula Antivida']]);
+MAGIAS.push({id:'rajada-de-ar',n:'Rajada de Ar',en:'Gust',c:0,esc:'Transmutação',cl:['Druida','Feiticeiro','Mago'],t:'Ação',a:'9 m',comp:'V, S',d:'Instantânea',teste:'Força',dano:'',tipo:[],src:'e5',livro:EB+', p. 50',
+ fx:['Você comanda o ar num ponto que veja dentro do alcance e cria um destes efeitos:','Uma criatura Média ou menor à sua escolha faz uma salvaguarda de Força. Se falhar, é empurrada até 1,5 metro para longe de você.','Um sopro empurra até 3 metros para longe de você um objeto de até 2,5 kg que ninguém esteja segurando ou carregando, sem causar dano.','Um efeito inofensivo com o ar, como folhas farfalhando, janelas batendo ou sua roupa esvoaçando.']});
+}
 const {CRI,FIXA,FX}=(()=>{
 // Fichas das criaturas criadas por magias. c = círculo do espaço gasto, v = forma escolhida. Números conferidos com os PDFs enviados e o SRD 5.2.1.
 const CAC=a=>`Ataque corpo a corpo, alcance ${a}, com o seu bônus de ataque mágico.`,ADI=a=>`Ataque à distância, até ${a}, com o seu bônus de ataque mágico.`,SUA=t=>`Salvaguarda de ${t} contra a CD das suas magias.`;
@@ -2079,7 +2225,7 @@ const pre=(p,R)=>{if(!p)return'';let m;if(/, ou /.test(p))return p.split(', ou '
 
 // ajustes temporários da vida máxima: [{n: +5 ou −7, t: motivo, l: 1 se sai no Descanso Longo}]
 const ajPv=v=>{try{const a=JSON.parse(v.pvmj||'[]');return Array.isArray(a)?a.map(x=>({n:Math.trunc(+x.n)||0,t:String(x.t||'').slice(0,60),l:x.l?1:0})).filter(x=>x.n).slice(0,30):[]}catch{return[]}};
-function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},res:new Map,sen:[],notas:[],rec:[],mg:[],ferr:new Map,idi:new Map,trein:new Set,armas:new Set,ataques:[],cds:[],bon:{},car:[]};
+function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},res:new Map,sen:[],notas:[],rec:[],mg:[],ferr:new Map,idi:new Map,trein:new Set,armas:new Set,armasN:new Set,mlx:new Set,ataques:[],cds:[],bon:{},car:[]};
  const c=R.c=achaN(CLASSES,v.classe),k=c&&K[c.id],L=R.L=Math.min(20,Math.max(1,nu(v.nivel)||1)),PB=R.pb=2+((L-1)>>2);
  const e=R.e=achaN(ESPECIES,v.especie),a=R.a=achaN(ANTECEDENTES,v.antecedente),subs=c?SUBS.filter(s=>s.cl==c.n):[],s=R.s=L>=3?achaN(subs,v.subclasse):null,sid=s&&s.id;
  const col=(n,l=L)=>{const i=c.cols.indexOf(n);return i<0?null:c.prog[l-1][i+1]},ncol=n=>nu(col(n))||0;
@@ -2096,7 +2242,7 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
  const idi=(n,src)=>{if(!R.idi.has(n))R.idi.set(n,src)},EI=(id,n,l,src)=>{const o=[...l,...IDF].map(p=>({v:sl(p),t:p,d:R.idi.has(p)?'já conhece':IDF.includes(p)?'Regional, dos Reinos Esquecidos':'',no:R.idi.has(p)}));nomes(E(id,n>1?'Idiomas':'Idioma',n,o,src,{st:1}),o).forEach(p=>idi(p,src))};
  const tem=n=>R.tals.some(t=>t.t.n==n);
  // magias que vêm prontas: at é o atributo, uso é quantas vezes sai sem espaço
- const M=(n,src,o={})=>{const m=typeof n=='string'?mag(n)||magI(n):n;if(!m)return R.av.push('Magia não encontrada: '+n);const j=R.mg.find(g=>g.m==m);if(j){if(!j.src.includes(src))j.src+=', '+src}else R.mg.push({m,src,at:o.at});if(o.uso)rec('Sem espaço: '+m.n,o.uso,'L',src,{mid:m.id})};
+ const M=(n,src,o={})=>{const m=typeof n=='string'?mag(n)||magI(n):n;if(!m)return R.av.push('Magia não encontrada: '+n);const j=R.mg.find(g=>g.m==m);if(j){if(!j.src.includes(src))j.src+=', '+src}else R.mg.push({m,src,at:o.at});if(o.uso)rec('Sem espaço: '+m.n,o.uso,o.r||'L',src,{mid:m.id})};
  const rec=(n,q,r,src,x={})=>{if(!(q>0))return;let id='u-'+sl(n).replace(/^sem-espaco/,'se').slice(0,26);while(R.rec.some(y=>y.id==id))id+='b';R.rec.push({id,n,q,r,src,...x})};
  const EA=(id,src)=>{const r=E(id,'Atributo de conjuração',1,opA(MENT),src);return r[0]||''};
 
@@ -2122,6 +2268,42 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
   if(c.id=='bardo')EF('cls-fer','Instrumentos Musicais',3,INST,c.n);if(c.id=='monge')EF('cls-fer','Ferramenta ou instrumento',1,[...ART,...INST],c.n);
   if(c.id=='barbaro'&&L>=3)EP('bar-3','Conhecimento Primordial',1,k.per.split(','),c.n+' 3');
   if(c.id=='ladino')EI('lad-idi',1,[...IDC,...IDR],c.n);if(c.id=='guardiao'&&L>=2)EI('gua-idi',2,[...IDC,...IDR],'Explorador Hábil')}
+ const TODAS=[...FERR.filter(x=>!x.vr).map(x=>x.n),...INST,...JOGO],MARC=EQUIP.filter(x=>x.gr=='armas'&&/^Marcial/.test(x.g)).map(x=>x.n);
+ const espE5=(e,n,S)=>{const at=()=>EA('esp-at',S),tr=x=>add(x,S),d4=(a,b)=>tr(`+1d4 em testes de ${a} e ${b}`);
+  if(e.mk&&R.cj)e.mk.forEach(x=>{const m=mag(x);if(m)R.mlx.add(m.id)});
+  if(/Meio-elfo|Elfo\)/.test(n)||n=='Elfo Astral')tr('Vantagem em salvaguardas contra Enfeitiçado'+(n=='Elfo Astral'?'':' e magia não faz você dormir'));
+  if(/Pequenino\)/.test(n)){tr('Ao tirar 1 no d20 de ataque, teste ou salvaguarda, jogue de novo');tr('Vantagem em salvaguardas contra Amedrontado')}
+  if(/Gnomo\)/.test(n))tr('Vantagem em salvaguardas de Inteligência, Sabedoria e Carisma contra magia');
+  if(/Anão\)/.test(n)){res('Venenoso',S);tr('Vantagem em salvaguardas contra veneno');['Machado de Batalha','Machadinha','Martelo Leve','Martelo de Guerra'].forEach(x=>R.armasN.add(x));EF('esp-fer','Treinamento Anão',1,['Ferramentas de Ferreiro','Suprimentos de Cervejeiro','Ferramentas de Pedreiro'],S)}
+  switch(n){
+  case'Elfo Astral':{const t=E1('esp','Fogo Astral',1,['Luzes Dançantes','Luz','Chama Sagrada'],S),a=at();if(t)M(t,S,{at:a});dar('Percepção',S);rec('Passo Estelar',PB,'L',S);tr('Descanso Longo em 4 horas');tr('Ao terminar o transe: 1 perícia e 1 arma ou ferramenta até o próximo Descanso Longo');break}
+  case'Autognomo':R.bon.caE='Carcaça Blindada';rec('Feito para o Sucesso',PB,'L',S,{d:'+1d4'});res('Venenoso',S);tr('Vantagem em salvaguardas contra Paralisado e Envenenado');tr('Imune a doenças; não come, bebe nem respira');EF('esp-fer','Projeto Especializado',2,TODAS,S);break;
+  case'Giff':R.bon.nat=1;R.bon.pod=1;rec('Faísca Astral',PB,'L',S,{d:'+'+PB+' de Força, 1 por turno'});tr('Vantagem em testes e salvaguardas de Força');['Mosquete','Pistola'].forEach(x=>R.armasN.add(x));tr('Armas de fogo: ignora Recarga e sem Desvantagem no alcance longo');break;
+  case'Hadozee':R.bon.esc=1;rec('Resiliência Hadozee',PB,'L',S,{d:'reduz 1d6+'+PB});tr('Reação: dano de queda vira 0 se puder planar');break;
+  case'Plasmoide':res('Ácido',S);res('Venenoso',S);tr('Vantagem em salvaguardas contra Envenenado');tr('Vantagem para começar ou escapar de agarrada');break;
+  case'Thri-kreen':R.bon.caE='Carapaça Camaleônica';tr('Telepatia a 36 m');break;
+  case'Changeling':EP('esp-per','Instintos de Changeling',2,['Enganação','Intuição','Intimidação','Persuasão'],S);break;
+  case'Bugbear':R.bon.pod=1;dar('Furtividade',S);tr('Alcance +1,5 m nos ataques corpo a corpo no seu turno');tr('Ataque Surpresa: +2d6, uma vez por combate');break;
+  case'Goblin':rec('Fúria dos Pequenos',1,'C',S,{d:'+'+L+' de dano'});tr('Desengajar ou Esconder como Ação Bônus');break;
+  case'Hobgoblin':R.trein.add('Leve');E('esp-arm','Treinamento Marcial',2,MARC,S).forEach(x=>{const w=EQUIP.find(y=>'eq-'+sl(y.n)==x||y.n==x||sl(y.n)==x);R.armasN.add(w?w.n:x)});rec('Salvar as Aparências',1,'C',S);break;
+  case'Kalashtar':res('Psíquico',S);tr('Vantagem em salvaguardas de Sabedoria');tr('Telepatia a '+L*3+' m');break;
+  case'Orc de Eberron':R.bon.pod=1;EP('esp-per','Intuição Primal',2,['Lidar com Animais','Intuição','Intimidação','Medicina','Natureza','Percepção','Sobrevivência'],S);tr('Agressivo: Ação Bônus para andar até o Deslocamento em direção a um inimigo');break;
+  case'Shifter':{const t=E1('esp','Linhagem',1,[{v:'pele',t:'Pele de Fera',d:'Atletismo, +1d6 PV temporários e +1 na CA transformado'},{v:'dente',t:'Dente Longo',d:'Intimidação e mordida com Ação Bônus'},{v:'passo',t:'Passo Ligeiro',d:'Acrobacia, +3 m e movimento de Reação'},{v:'caca',t:'Caça Selvagem',d:'Sobrevivência e Vantagem em Sabedoria'}],S);
+   const p={'Pele de Fera':'Atletismo','Dente Longo':'Intimidação','Passo Ligeiro':'Acrobacia','Caça Selvagem':'Sobrevivência'}[t];if(p)dar(p,S);R.dep=[...(R.dep||[]),()=>{const r=R.rec.find(x=>x.n=='Transformação');if(r)r.d=Math.max(1,L+mod(R.at.CON.v))+' PV temporários'}];rec('Transformação',1,'C',S);
+   if(t)tr({'Pele de Fera':'Transformado: +1d6 PV temporários a mais e +1 na CA','Dente Longo':'Transformado: mordida com Ação Bônus, 1d6 + Força Perfurante','Passo Ligeiro':'Transformado: +3 m de Deslocamento e Reação para andar 3 m','Caça Selvagem':'Transformado: Vantagem em testes de Sabedoria; ninguém a 9 m ataca você com Vantagem'}[t]);break}
+  case'Forjado Bélico':R.bon.caF=1;res('Venenoso',S);tr('Vantagem em salvaguardas contra Envenenado');tr('Imune a doenças; não come, bebe, respira nem dorme');EP('esp-per','Projeto Especializado',1,PN,S);EF('esp-fer','Projeto Especializado',1,TODAS,S);break;
+  case'Marca da Detecção (Meio-elfo)':d4('Investigação','Intuição');['Detectar Magia','Detectar Veneno e Doença'].forEach(x=>M(x,S,{at:'INT',uso:1}));if(L>=3)M('Ver o Invisível',S,{at:'INT',uso:1});break;
+  case'Marca da Descoberta (Humano ou Meio-orc)':d4('Percepção','Sobrevivência');M('Marca do Predador',S,{at:'SAB',uso:1});if(L>=3)M('Localizar Objeto',S,{at:'SAB',uso:1});break;
+  case'Marca do Adestramento (Humano)':d4('Lidar com Animais','Natureza');['Amizade Animal','Falar com Animais'].forEach(x=>M(x,S,{at:'SAB',uso:1,r:'C'}));if(L>=3)tr('Amizade Animal e Falar com Animais também em Feras e Monstruosidades com Inteligência até 3');break;
+  case'Marca da Cura (Pequenino)':d4('Medicina','Kit de Herbalismo');M('Curar Ferimentos',S,{at:'SAB',uso:1});if(L>=3)M('Restauração Menor',S,{at:'SAB',uso:1});break;
+  case'Marca da Hospitalidade (Pequenino)':d4('Persuasão','Suprimentos de Cervejeiro ou Utensílios de Cozinheiro');M('Prestidigitação Arcana',S,{at:'CAR'});['Purificar Alimentos e Bebidas','Servo Invisível'].forEach(x=>M(x,S,{at:'CAR',uso:1}));break;
+  case'Marca da Criação (Humano)':d4('Arcanismo','Ferramentas de Artesão');EF('esp-fer','Dom do Fabricante',1,ART,S);M('Reparar',S,{at:'INT'});M('Arma Mágica',S,{at:'INT',uso:1});tr('Arma Mágica pelo traço: 1 hora, sem Concentração');break;
+  case'Marca da Passagem (Humano)':d4('Acrobacia','veículos terrestres');M('Passo Nebuloso',S,{at:'DES',uso:1});break;
+  case'Marca da Escrita (Gnomo)':d4('História','Suprimentos de Calígrafo');M('Mensagem',S,{at:'INT'});M('Compreender Idiomas',S,{at:'INT',uso:1,r:'C'});if(L>=3)M('Boca Encantada',S,{at:'INT',uso:1});break;
+  case'Marca da Sentinela (Humano)':d4('Intuição','Percepção');M('Escudo Arcano',S,{at:'SAB',uso:1});rec('Guardião Vigilante',1,'L',S);break;
+  case'Marca da Sombra (Elfo)':dar('Percepção',S);tr('Descanso Longo em 4 horas de transe');d4('Atuação','Furtividade');M('Ilusão Menor',S,{at:'CAR'});if(L>=3)M('Invisibilidade',S,{at:'CAR',uso:1});break;
+  case'Marca da Tempestade (Meio-elfo)':d4('Acrobacia','Ferramentas de Navegador');res('Elétrico',S);M('Rajada de Ar',S,{at:'CAR'});if(L>=3)M('Lufada de Vento',S,{at:'CAR',uso:1});break;
+  case'Marca da Proteção (Anão)':d4('Investigação','Ferramentas de Ladrão');['Alarme','Armadura Arcana'].forEach(x=>M(x,S,{at:'INT',uso:1}));if(L>=3)M('Tranca Arcana',S,{at:'INT',uso:1});tr('Armadura Pesada não reduz seu Deslocamento');break}};
  if(e){const n=e.n,S=e.n;des=nu(e.des)+(/^\d+,5/.test(e.des)?.5:0);vis=e.vis||0;
   tam=e.tam.includes(' ou ')?E1('tam','Tamanho',1,e.tam.split(' ou '),S)||'Médio':e.tam;
   if(n=='Aasimar'){M('Luz',S,{at:'CAR'});res('Necrótico',S);res('Radiante',S);rec('Mãos Curativas',1,'L',S,{d:PB+'d4'});if(L>=3)rec('Revelação Celestial',1,'L',S)}
@@ -2137,6 +2319,7 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
   if(n=='Shadar-kai'){res('Necrótico',S);rec('Bênção da Rainha Corvo',PB,'L',S);add('Vantagem em salvaguardas contra Enfeitiçado',S);add('Descanso Longo em 4 horas',S);add('Duas proficiências temporárias com arma ou ferramenta ao terminar o transe',S);if(L>=3)add('Resistência a todo dano até o início do próximo turno ao se teleportar com a Bênção',S)}
   if(n=='Yuan-ti'){const at=EA('esp-at',S);M('Rajada de Veneno',S,{at});M('Amizade Animal',S,{at});add('Amizade Animal sem limite de usos, só em cobras',S);if(L>=3)M('Sugestão',S,{at,uso:1});res('Venenoso',S);add('Vantagem em salvaguardas contra magias',S);add('Vantagem em salvaguardas contra Envenenado',S)}
   if(n=='Orc'){rec('Pico de Adrenalina',PB,'C',S);rec('Vigor Implacável',1,'L',S)}
+  if(e.src=='e5'&&!['Shadar-kai','Yuan-ti'].includes(n))espE5(e,n,S);
   if(n=='Pequenino')add('Vantagem em salvaguardas contra Amedrontado. Ao tirar 1 no d20, jogue de novo',S);
   if(n=='Tiferino'){const t=E1('esp','Legado Ínfero',1,['Abissal','Ctônico','Infernal'],S),at=EA('esp-at',S),l={Abissal:['Venenoso','Rajada de Veneno','Raio Nauseante','Paralisar Pessoa'],Ctônico:['Necrótico','Toque Necrótico','Vitalidade Vazia','Raio do Enfraquecimento'],Infernal:['Ígneo','Raio de Fogo','Repreensão Diabólica','Escuridão']}[t];M('Taumaturgia',S,{at});if(l){res(l[0],S);M(l[1],S,{at});if(L>=3)M(l[2],S,{at,uso:1});if(L>=5)M(l[3],S,{at,uso:1})}}
   if(n=='Dhampir'){res('Necrótico',S);R.bon.esc=1;rec('Mordida Vampírica: fortalecer',PB,'L',S)}
@@ -2359,7 +2542,7 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
  PN.forEach(p=>{const x=v['p-'+sl(p)];if(x=='Proficiente')dar(p,'Marcada à mão');if(x=='Especialista'){dar(p,'Marcada à mão');espec.set(p,'Marcada à mão')}});
  // 7. maestria em armas
  const pm=c?(c.id=='guerreiro'||c.id=='barbaro'?ncol('Maestria em Arma'):['guardiao','ladino','paladino'].includes(c.id)?2:0):0;
- const profArma=w=>{const M1=/^Marcial/.test(w.g);return!M1&&R.armas.has('S')||M1&&(R.armas.has('M')||R.armas.has('L')&&/Acuidade|Leve/.test(w.p)||R.armas.has('K')&&/Leve/.test(w.p)||R.armas.has('C')&&/corpo/.test(w.g)&&!/Duas Mãos|Pesada/.test(w.p))};
+ const profArma=w=>{const M1=/^Marcial/.test(w.g);return R.armasN.has(w.n)||!M1&&R.armas.has('S')||M1&&(R.armas.has('M')||R.armas.has('L')&&/Acuidade|Leve/.test(w.p)||R.armas.has('K')&&/Leve/.test(w.p)||R.armas.has('C')&&/corpo/.test(w.g)&&!/Duas Mãos|Pesada/.test(w.p))};
  const opW=l=>l.map(w=>({v:sl(w.n),t:w.n,g:w.g,d:w.m+' · '+w.d}));let maes=[];
  if(pm)maes=E('maes','Maestria em Arma',pm,opW(ARMAS.filter(w=>profArma(w)&&(c.id!='barbaro'||/corpo/.test(w.g)))),c.n,{busca:1});
  if(R.bon.maes)maes=[...maes,...E('maes2','Maestria: Mestre das Armas',R.bon.maes,opW(ARMAS.filter(profArma)),'Mestre das Armas',{busca:1})];
@@ -2378,9 +2561,9 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
  const cas=[],dx=m('DES');let cb=[];
  if(arm){const x=arm.x,b=nu(x.ca);cb=[[x.n,b]];if(x.cat=='Leve')cb.push(['Destreza',dx]);if(x.cat=='Média'){const t=R.bon.mam?3:2;cb.push([`Destreza (máximo ${t})`,Math.min(dx,t)])}if(bm(arm.i))cb.push(['Armadura mágica',bm(arm.i)]);if(R.bon.def)cb.push(['Defensivo',1]);
   if(!R.trein.has(x.cat))R.av.push(`Sem treinamento com armadura ${x.cat}: Desvantagem em Testes de D20 de Força e Destreza, e você não conjura magias.`);if(x.fo&&R.at.FOR.v<+x.fo)desF.push([`Força abaixo de ${x.fo} com ${x.n}`,-3]);if(x.fu)add('Desvantagem em Furtividade',x.n)}
- else{cas.push([['Base',10],['Destreza',dx]]);if(c&&c.id=='barbaro')cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Constituição',m('CON')]]);if(c&&c.id=='monge'&&!esc)cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Sabedoria',m('SAB')]]);if(sid=='feiticaria-draconica')cas.push([['Resiliência Dracônica',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='colegio-da-danca'&&!esc)cas.push([['Ginga Fascinante',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='juramento-dos-genios-nobres')cas.push([['Esplendor dos Gênios',10],['Destreza',dx],['Constituição',m('CON')]]);if(v.arcana)cas.push([['Armadura Arcana',13],['Destreza',dx]]);cb=cas.sort((x,y)=>soma(y)-soma(x))[0].slice()}
+ else{cas.push([['Base',10],['Destreza',dx]]);if(c&&c.id=='barbaro')cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Constituição',m('CON')]]);if(c&&c.id=='monge'&&!esc)cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Sabedoria',m('SAB')]]);if(sid=='feiticaria-draconica')cas.push([['Resiliência Dracônica',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='colegio-da-danca'&&!esc)cas.push([['Ginga Fascinante',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='juramento-dos-genios-nobres')cas.push([['Esplendor dos Gênios',10],['Destreza',dx],['Constituição',m('CON')]]);if(v.arcana)cas.push([['Armadura Arcana',13],['Destreza',dx]]);if(R.bon.caE)cas.push([[R.bon.caE,13],['Destreza',dx]]);cb=cas.sort((x,y)=>soma(y)-soma(x))[0].slice()}
  if(esc){if(R.trein.has('Escudo')){cb.push(['Escudo',2]);if(bm(esc.i))cb.push(['Escudo mágico',bm(esc.i)])}else R.av.push('Sem treinamento com Escudo: ele não dá bônus na CA.')}
- R.ca=fim(cb,'ca');R.podeArcana=!arm&&((f.mag||[]).some(g=>g.id=='armadura-arcana')||R.mg.some(g=>g.m.id=='armadura-arcana'));
+ if(R.bon.caF)cb.push(['Proteção Integrada',1]);R.ca=fim(cb,'ca');R.podeArcana=!arm&&((f.mag||[]).some(g=>g.id=='armadura-arcana')||R.mg.some(g=>g.m.id=='armadura-arcana'));
  // 10. iniciativa, deslocamento, sentidos
  const inf=[['Destreza',dx]];if(R.bon.alerta)inf.push(['Alerta',PB]);if(R.bon.ini)inf.push([R.bon.ini[1],m(R.bon.ini[0])]);R.ini=fim(inf,'ini');
  const pes=arm&&arm.x.cat=='Pesada';if(c&&c.id=='barbaro'&&L>=5&&!pes)desF.push(['Movimento Rápido',3]);if(c&&c.id=='guardiao'&&L>=6&&!pes)desF.push(['Errante',3]);if(c&&c.id=='monge'&&L>=2&&!arm&&!esc)desF.push(['Movimento sem Armadura',parseFloat(col('Movimento sem Armadura').replace('+','').replace(',','.'))]);
@@ -2410,13 +2593,13 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
  if(R.sopro)R.ataques.push({n:'Ataque de Sopro',cd:8+PB+m('CON'),sv:'Destreza',d:fx(L,[1,1],[5,2],[11,3],[17,4])+'d10 '+(R.sopro=='?'?'(escolha a herança)':R.sopro),nt:['Cone de 4,5 m ou Linha de 9 m','metade se passar']}),rec('Ataque de Sopro',PB,'L','Draconato');
  if(R.uivo)R.ataques.push({n:'Uivo',cd:8+PB+m('CON'),sv:'Sabedoria',d:'Desvantagem',nt:['criaturas a até 4,5 m']});
  // 14. carga
- const kg=x=>x.endsWith(' kg')?parseFloat(x.replace(',','.')):x.endsWith(' g')?parseFloat(x)/1000:0;R.peso=Math.round(us.reduce((q,o)=>q+(/Munição/.test(o.x.n)?0:kg(o.x.kg||''))*(nu(o.i.q)||0),0)*10)/10;R.carga=R.at.FOR.v*(e&&e.n=='Golias'?13.5:7);if(R.peso>R.carga)R.av.push(`Peso de ${String(R.peso).replace('.',',')} kg, acima da capacidade de ${String(R.carga).replace('.',',')} kg.`);
+ const kg=x=>x.endsWith(' kg')?parseFloat(x.replace(',','.')):x.endsWith(' g')?parseFloat(x)/1000:0;R.peso=Math.round(us.reduce((q,o)=>q+(/Munição/.test(o.x.n)?0:kg(o.x.kg||''))*(nu(o.i.q)||0),0)*10)/10;R.carga=R.at.FOR.v*(e&&(e.n=='Golias'||R.bon.pod)?13.5:7);if(R.peso>R.carga)R.av.push(`Peso de ${String(R.peso).replace('.',',')} kg, acima da capacidade de ${String(R.carga).replace('.',',')} kg.`);
  const sint=eq.filter(i=>i.s).length,ms=R.msint=sid=='ladrao'&&L>=13?4:3;R.sint=sint;if(sint>ms)R.av.push(`${sint} itens sintonizados. O limite é ${ms}.`);
  // 15. magias escolhidas e limites
  const g=(f.mag||[]).map(x=>({x,m:magI(x.id)})).filter(o=>o.m&&!o.x.x&&!R.mg.some(y=>y.m==o.m));R.livro=c&&c.id=='mago';
  R.tr=g.filter(o=>!o.m.c).length;R.pr=g.filter(o=>o.m.c&&!o.x.l).length;R.nin=inv.length;R.liv=R.livro?(f.mag||[]).filter(x=>!x.x&&(magI(x.id)||{}).c).length:0;R.lpr=g.filter(o=>o.m.c).length;R.vers=R.livro&&s?(t=>t&&{esc:t[1].replace('Versado em ',''),n:2+Math.max(0,R.mc-2)})(s.f.find(x=>/^Versado em/.test(x[1]))):null;R.nliv=R.livro?6+2*(L-1)+(R.vers?R.vers.n:0):0;
  if(R.tr>R.ntr)R.av.push(`${R.tr} truques escolhidos. O limite é ${R.ntr}.`);if(R.pr>R.npr)R.av.push(`${R.pr} magias preparadas. O limite é ${R.npr}.`);if(R.nin>(R.ninv||0))R.av.push(`${R.nin} invocações. O limite é ${R.ninv||0}.`);
- if(R.cj)g.forEach(o=>{if(o.m.c>R.mc)R.av.push(`${o.m.n} é de ${o.m.c}º círculo, e você só tem espaços até o ${R.mc}º.`);else if(!o.m.cl.some(x=>R.listas.includes(x)))R.av.push(`${o.m.n} não está na lista de ${R.listas.join(', ')}. Se veio de outro lugar, marque “Não conta no limite”.`)});
+ if(R.cj)g.forEach(o=>{if(o.m.c>R.mc)R.av.push(`${o.m.n} é de ${o.m.c}º círculo, e você só tem espaços até o ${R.mc}º.`);else if(!o.m.cl.some(x=>R.listas.includes(x))&&!R.mlx.has(o.m.id))R.av.push(`${o.m.n} não está na lista de ${R.listas.join(', ')}. Se veio de outro lugar, marque “Não conta no limite”.`)});
  const ivs=inv.map(i=>INVOC.find(x=>'inv-'+sl(x.n)==i)).filter(Boolean);ivs.forEach(x=>{if(c&&c.id=='bruxo'&&x.nv>L)R.av.push(`${x.n} exige Bruxo nível ${x.nv}.`);if(x.pre&&!/^Truque/.test(x.pre)&&!ivs.some(y=>y.n==x.pre))R.av.push(`${x.n} exige ${x.pre}.`)});
  if(v.classe&&!c)R.av.push('A classe “'+v.classe+'” não está na lista. Escolha uma para a ficha calcular.');
  const dt=(o,at,src)=>{const t=o.dano||'',z=/^\d+d\d+( ou \d+d\d+)?/;if(o.c||!z.test(t)||!o.teste)return;let d=t;for(const y of (o.up||'').matchAll(/(\d+) \((\d+d\d+[^)]*)\)/g))if(L>=+y[1])d=t.replace(z,y[2]);const nt=[],da=/^Ataque/.test(o.teste);
@@ -2857,7 +3040,7 @@ function confereF(f){const R=REG.calc(f),v=f.v,g=[],i=[];if(!R.c){i.push('Ficha 
  REG.AB.forEach((x,k)=>{if(R.at[x].v>20)g.push(`${ATR[k]} em ${R.at[x].v}, acima de 20.`)});
  for(const k of Object.keys(v).sort()){const n=REG.nu(v[k]);if(/^(b-)?aj-/.test(k)&&n)g.push(`${rotH(k,R)}: ${n>0?'+':''}${n}.`);else if(/^p-/.test(k)&&v[k])g.push(`${rotH(k,R)}: ${v[k]}.`)}
  velhos(f).forEach(k=>g.push(`Valor antigo digitado à mão: ${ANTIGO[k]||k} = ${v[k]}.`));
- const xs=f.mag.filter(m=>m.x).map(m=>{const x=acha(m.id);return x?x.n+(x.cl&&!x.cl.some(c=>R.listas.includes(c))?' (nem é da lista da classe)':''):m.n||m.id});
+ const xs=f.mag.filter(m=>m.x).map(m=>{const x=acha(m.id);return x?x.n+(x.cl&&!x.cl.some(c=>R.listas.includes(c))&&!(R.mlx&&R.mlx.has(x.id))?' (nem é da lista da classe)':''):m.n||m.id});
  if(xs.length)g.push('Magias marcadas para não contar no limite: '+xs.join(', ')+'. Só vale se vieram de talento, item ou característica.');
  const so=f.mag.filter(m=>!acha(m.id)).map(m=>m.n||m.id);if(so.length)g.push('Magias escritas à mão: '+so.join(', ')+'.');
  if(v.pvm=='rolado'&&R.L>1){const s=REG.nu(v.pvr)||0,mx=(R.L-1)*R.dv;if(s>mx)g.push(`Vida: soma dos dados ${s}, mas o máximo em ${R.L-1} dados de d${R.dv} é ${mx}.`);else if(s<R.L-1)i.push(`Vida: soma dos dados ${s}, abaixo do mínimo possível (${R.L-1}).`)}
@@ -3334,7 +3517,7 @@ function dlgConta(k){dr=()=>{const f=F();R=REG.calc(f);const i=k.slice(-1),per=k
  <label class="cnt">${aj=='aj-sv'?'Ajuste em todas as salvaguardas':'Ajuste manual'}, para item mágico ou regra da mesa<input class="fi" id="d-aj" data-dk="${aj}" inputmode="text" placeholder="Ex.: 1 ou -2" value="${esc(f.v[aj])}" autocomplete="off"></label>`);
  dg.querySelectorAll('[data-dk]').forEach(e=>e.oninput=()=>{if(e.value=='')delete f.v[e.dataset.dk];else f.v[e.dataset.dk]=e.value;salva(f);if(e.value!='-')dr()})};dr()}
 let dc='';
-function dlgMag(){dc='';dr=()=>{const f=F();R=REG.calc(f);const tem=i=>f.mag.findIndex(g=>g.id==i),l=MAGIAS.filter(m=>m.cl.some(c=>R.listas.includes(c))&&m.c<=R.mc&&(dc===''||m.c==dc)).sort((a,b)=>a.c-b.c||a.n.localeCompare(b.n,'pt')).map(m=>{const j=R.mg.find(g=>g.m==m);return{v:m.id,t:m.n,g:m.c?m.c+'º círculo':'Truques',d:(j?'já vem com '+j.src+' · ':'')+subM(m),m,j}});
+function dlgMag(){dc='';dr=()=>{const f=F();R=REG.calc(f);const tem=i=>f.mag.findIndex(g=>g.id==i),l=MAGIAS.filter(m=>(m.cl.some(c=>R.listas.includes(c))||R.mlx&&R.mlx.has(m.id))&&m.c<=R.mc&&(dc===''||m.c==dc)).sort((a,b)=>a.c-b.c||a.n.localeCompare(b.n,'pt')).map(m=>{const j=R.mg.find(g=>g.m==m);return{v:m.id,t:m.n,g:m.c?m.c+'º círculo':'Truques',d:(j?'já vem com '+j.src+' · ':'')+subM(m),m,j}});
  jan(R.livro?'Magias de Mago':'Escolher magias',grupos(filt(l),o=>opl(o,'checkbox','mag',tem(o.v)>=0||!!o.j,!!o.j||tem(o.v)<0&&(o.m.c?!R.livro&&R.pr>=R.npr:R.tr>=R.ntr))),{ct:`Truques: ${R.tr} de ${R.ntr}. ${R.livro?`No livro: ${R.liv}. `:''}Preparadas: ${R.pr} de ${R.npr}.`,bus:1,topo:`<select class="fi" id="dcir" aria-label="Círculo"><option value="">Todos os círculos</option>${Array.from({length:R.mc+1},(_,i)=>`<option value="${i}"${dc===String(i)?' selected':''}>${i?i+'º círculo':'Truques'}</option>`).join('')}</select>`});
  $('#dcir').onchange=e=>{dc=e.target.value;dg.querySelector('.dc').scrollTop=0;dr()};
  dg.querySelectorAll('input[name=mag]').forEach(i=>i.onchange=()=>{const x=tem(i.value),m=porId[i.value][0];if(i.checked&&x<0)f.mag.push({id:m.id,n:m.n,...(R.livro&&m.c&&R.pr>=R.npr?{l:1}:{})});else if(!i.checked&&x>=0)f.mag.splice(x,1);salva(f);dr()})};dr()}
