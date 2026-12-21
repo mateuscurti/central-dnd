@@ -2956,12 +2956,12 @@ function clicaConv(m,a,c){const x=CP_[c];
  if(m=='saiC'){for(const f of naCamp(c))if(FS[f.id]){delete FS[f.id].camp;delete filaM[f.id];delete MS[f.id];delete BASE[f.id];poeDoc(MP(c,f.id),null);salva(FS[f.id])}const mem={...(x.mem||{})};delete mem[EU.id];poeDoc('campanhas/'+c,{...x,mem});delete CP_[c];vaiT('campanhas',{camp:''});return true}
  return false}
 // ---------- Livro dos Monstros: arquivo trancado; a chave fica no banco, só para quem o dono do site marcou como mestre ----------
-const LV={st:'',l:[],er:''},MEST={};let mestOk=false;
+const LVV='942bca38';const LV={st:'',l:[],er:''},MEST={};let mestOk=false;
 const podeLivro=()=>ehAdm()||MEST[EU.id]===true;
 async function carregaMest(){if(!fechado())return;try{const x=await DB.doc('config/mestres').get();for(const k in MEST)delete MEST[k];Object.assign(MEST,(x&&x.mem)||{})}catch{}mestOk=true;mexeu()}
 async function abreLivro(){if(LV.st||!podeLivro()||!fechado())return;LV.st='abrindo';
  try{const c=await DB.doc('config/livro').get();if(!c||typeof c.k!='string')throw 0;const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(c.k),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
-  const b=new Uint8Array(await(await fetch('livro.bin?v='+(c.v||1))).arrayBuffer()),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+  const b=new Uint8Array(await(await fetch('livro.bin?v='+(c.v||1)+'.'+LVV)).arrayBuffer()),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
   const t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),vis={};
   LV.l=t.split(/\n\s*\n(?=Nome:)/).map(s=>s.trim()).filter(Boolean).map(s=>{const n=(/^Nome:\s*(.+)$/m.exec(s)||[])[1]||'Sem nome';let id='lv-'+slug(n).slice(0,40);while(vis[id])id+='x';vis[id]=1;return{id,s,n}});LV.st='ok'}
  catch{LV.st='erro';LV.er='Não consegui abrir o Livro dos Monstros. Confira a internet e recarregue a página.'}mexeu()}
