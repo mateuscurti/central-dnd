@@ -23,6 +23,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .mcb{display:flex;flex-wrap:wrap;align-items:center}.mcb .pt{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:none;margin:0 3px;padding:0}.mcb .pt.on{background:#2f6b3a;border-color:#2f6b3a}.mcb .pt.f.on{background:#b3261e;border-color:#b3261e}
 .encl{list-style:none;margin:0;padding:0}.encl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.encl small{display:block;color:var(--mut)}.qtd{display:flex;align-items:center;gap:8px;white-space:nowrap}.qtd .btn{min-width:44px}
 .dif{border-radius:8px;padding:10px 14px;margin:10px 0;border:2px solid var(--line)}.dif.bx{border-color:#2f6b3a}.dif.md{border-color:#a8841a}.dif.al{border-color:#c2571a}.dif.mx{border-color:#b3261e}.dif p{margin:4px 0}.med{display:block;position:relative;height:12px;border-radius:6px;background:var(--line);margin:10px 0 4px;overflow:hidden}.med b{position:absolute;left:0;top:0;bottom:0;background:var(--hot)}.med i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);z-index:1}
+.sover{border:2px solid var(--hot);border-radius:8px;padding:10px 14px;margin:6px 0 12px;background:var(--fill)}.sover .btn{margin-top:8px}
 </style></head><body>
 <style>
 header{background:var(--plum);color:#fbeff8;overflow:hidden;position:relative}
@@ -2791,10 +2792,10 @@ const nomeF=f=>f.v.nome||'Sem nome';
 const EK='central-eu',BV='central-base',lsj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},lsg=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},clone=x=>JSON.parse(JSON.stringify(x));
 const logado=()=>!!(EU.nome&&EU.id&&['ok','busca','lento','caiu'].includes(NV));
 let EU=lsj(EK,{}),NV='busca',DB=null,col=null,fila={},filaM={},rodando=false,nuvem='',nuvemM='',velhoC=false;
-const CP_={},JG={},MS={},OS={},CB={},MZ={};let BASE={};
+const CP_={},JG={},MS={},OS={},CB={},MZ={},PVW={},PVS={};let BASE={};
 // cada login tem a sua gaveta neste navegador. Fichas feitas antes de existir login vão para o primeiro que entrar
 function gaveta(id){FK=FV+':'+id;BASE=lsj(BV+':'+id,null)||lsj(BV,{});FS=ler();const a=lsj(FV,null);if(a)for(const i in a)if(boa(a[i])&&(!FS[i]||a[i].at>FS[i].at))FS[i]=a[i];gravaLocal();if(local&&a)try{localStorage.removeItem(FV);localStorage.removeItem(BV)}catch{}}
-const pegaF=i=>FS[i]&&!FS[i].del?FS[i]:OS[i]||null;
+const pegaF=i=>FS[i]&&!FS[i].del?FS[i]:OS[i]||PVW[i]||null;
 const msgs={'':'Salvo neste navegador',ok:'Salvo neste navegador e na sua conta',indo:'Salvando na sua conta…',erro:'Salvo neste navegador. A cópia na sua conta falhou.'},msgM={'':'Salvo aqui. Esperando conexão com a campanha.',ok:'Salvo na campanha',indo:'Salvando na campanha…',erro:'Não salvou na campanha. Nova tentativa na próxima mudança.'};
 const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&f.camp?msgM[nuvemM]:local?msgs[nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
 function gravaLocal(){try{const d=ler();for(const i in d)if(!FS[i]||d[i].at>FS[i].at)FS[i]=d[i];if(Object.keys(FS).length)localStorage.setItem(FK,JSON.stringify(FS));else localStorage.getItem(FK);local=true}catch{local=false}}
@@ -3080,11 +3081,22 @@ function telaPainel(){if(!ehAdm())return'<p class="cnt">Esta página é só do d
   <h4>Conferência</h4>${c.g.length?`<ul class="his pal-l">${c.g.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="cnt">Nada fora das regras.</p>'}${c.i.length?`<p class="cnt"><b>Para saber:</b></p><ul class="his">${c.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   <h4>Histórico de mudanças</h4>${histH(h)}
   <h4>Recursos que restam</h4>${recs(f)}
+  <div class="bar"><button class="btn hot" data-paabre="${esc(f.id)}">Abrir a ficha</button></div>
   <details class="it" data-it="${k}-f"${FO.has(k+'-f')?' open':''}><summary><b>Ficha completa</b><span>só para ver</span></summary><div class="itb">${fichaRO(f)}</div></details></div></details>`};
  return`<h2>Painel</h2><p class="cnt">Só você vê esta página. ${n(fs.length,'ficha','fichas')} de ${n(donos.length,'jogador','jogadores')}${al?`, ${al} com algo para conferir`:''}.</p>${PA.er?`<p class="er" role="alert">${esc(PA.er)}</p>`:''}
  ${blocoMestres()}${blocoOpc()}
  <details class="it" data-it="pa-ult"${FO.has('pa-ult')?' open':''}><summary><b>Últimas mudanças</b><span>${hs.length?'a última '+haH(hs[0].at):'nenhuma ainda'}</span></summary><div class="itb">${histH(hs.slice(0,25),1)}</div></details>
  ${donos.map(u=>{const l=fs.filter(f=>f.dono==u).sort((a,b)=>nomeF(a).localeCompare(nomeF(b),'pt'));return`<h3>${esc(u==EU.id?(EU.nome||'Você')+' (você)':nomeJ(u))}</h3>${l.map(card).join('')||'<p class="cnt">Nenhuma ficha.</p>'}`}).join('')}`}
+
+// painel: abrir a ficha de qualquer pessoa na tela de ficha, só para ver
+const soVer=f=>!!f&&PVW[f.id]===f;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-paabre]');if(!b||!ehAdm())return;const id=b.dataset.paabre;
+ const f=FS[id]&&!FS[id].del?FS[id]:OS[id];if(!f||!FS[id]&&!(f.camp&&ehM(f.camp))){const x=paFichas().find(y=>y.id==id);if(!x)return;PVS[id]=clone(x);PVW[id]=clone(x)}
+ vaiT('ficha',{ficha:id})});
+{const tF0=telaFicha;telaFicha=function(){const f=F(),h=tF0();if(!soVer(f))return h;
+ return`<div class="sover" role="note"><b>Só para ver.</b> Esta ficha é de ${esc(nomeJ(f.dono))}. Você pode olhar tudo, mas nenhuma mudança fica salva. <button class="btn" data-pavolta="1">Voltar ao Painel</button></div>`+h.replace(/(<[^>]*class="[^"]*"[^>]*>)(Salvo neste navegador[^<]*|Salvando na sua conta…)(<)/,'$1Não salva: só para ver$3')}}
+{const sv0=salva;salva=function(f){if(soVer(f)){PVW[f.id]=clone(PVS[f.id]);V.sover=1;setTimeout(draw,0);return}return sv0(f)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pavolta]'))vaiT('painel')});
 // ---------- retrato do personagem e cartões ----------
 const IMGOK=u=>typeof u=='string'&&u.length<90000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
 const inic=f=>(nomeF(f).match(/[\p{L}\d]+/gu)||['?']).slice(0,2).map(w=>w[0].toUpperCase()).join('');
@@ -3187,7 +3199,7 @@ const gravaCp=c=>{if(CP_[c])poeDoc('campanhas/'+c,CP_[c])};
 
 // rolagens da mesa: cada um grava as suas últimas jogadas, e a campanha inteira lê
 const RG={},RGU={},RGD={},RGM={},RGT={};
-const ctxR=()=>{if(!fechado()||!EU||!EU.id||!EU.nome)return null;if(S.tab=='ficha'){const f=F();return f&&f.camp&&CP_[f.camp]?f.camp:null}return S.tab=='campanhas'&&S.camp&&CP_[S.camp]?S.camp:null};
+const ctxR=()=>{if(!fechado()||!EU||!EU.id||!EU.nome)return null;if(S.tab=='ficha'){const f=F();return f&&!PVW[f.id]&&f.camp&&CP_[f.camp]?f.camp:null}return S.tab=='campanhas'&&S.camp&&CP_[S.camp]?S.camp:null};
 const escR=c=>{if(!ehM(c))return false;try{return localStorage.getItem('central-resc:'+c)!=='0'}catch{return true}};
 function resR(c){if(c.k=='d'){const r=conta20(c),v=c.d.map(ult),b=r.tot-r.b;return{tot:r.tot,det:`dado ${r.nat}${c.m&&v.length>1?` (${c.m>0?'vantagem':'desvantagem'}: ${v.join(' e ')})`:''}${b?', '+sg(b):''}${r.crit?', acerto crítico':r.erro?', 1 no dado':''}`}}
  const r=contaD(c),vs=r.gs.flatMap(g=>ladoG(g,c.crit).map(x=>(g.s<0?'−':'')+x)).slice(0,20);return{tot:r.tot,det:`${r.gs.map(g=>`${g.s<0?'−':''}${g.q*(c.crit?2:1)}d${g.l}`).join(' + ').replace(/\+ −/g,'− ')}${r.fx?' '+sg(r.fx):''}: ${vs.join(', ')}${c.crit?', crítico':''}`}}
