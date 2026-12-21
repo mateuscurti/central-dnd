@@ -7,6 +7,16 @@ service cloud.firestore {
     function manda(c) { return campanha(c).mestre == eu() || campanha(c).dono == eu(); }
     // Dono do site (conta Curti): lê as fichas de todos e o histórico, no Painel
     function donoSite() { return eu() == 'GJR0hI74tIYfbWqNv57JC03F4fD3'; }
+    // Quem o dono do site marcou como mestre abre o Livro dos Monstros
+    function mestreLivro() { return donoSite() || get(/databases/$(database)/documents/config/mestres).data.get('mem', {}).get(eu(), false) == true; }
+    match /config/mestres {
+      allow get: if dentro();
+      allow write: if dentro() && donoSite();
+    }
+    match /config/livro {
+      allow get: if dentro() && mestreLivro();
+      allow write: if dentro() && donoSite();
+    }
 
     // Fichas soltas, itens e monstros do mestre: só a própria pessoa
     match /data/users/{pessoa}/{resto=**} {
