@@ -36,7 +36,7 @@ body.tembar main{padding-bottom:calc(var(--acb,60px) + 16px)}body.tembar #rol:no
 @media(max-width:520px){.eco span{display:none}.eco{padding:6px 10px}}
 .acrs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 2px}.bsl{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:none;border-radius:8px;padding:4px 8px;font:inherit;font-size:14px;color:var(--ink);min-height:36px}
 .bsl i,.pps i{width:11px;height:11px;border-radius:50%;background:#3a6fd8;display:inline-block}.bsl i.u,.pps i.u{background:none;border:1.5px solid var(--mut)}.ades{font-size:14px;color:var(--mut)}
-.acfl{display:flex;gap:4px;overflow-x:auto;margin:6px 0}.acfl button{border:0;background:none;font:inherit;font-size:15px;padding:8px 10px;border-bottom:3px solid transparent;color:var(--mut);white-space:nowrap}.acfl button[aria-selected=true]{color:var(--ink);border-color:var(--hot);font-weight:700}
+.acfl{display:flex;gap:4px;overflow-x:auto;margin:6px 0}.acfl button{flex:0 0 auto;border:0;background:none;font:inherit;font-size:15px;padding:8px 10px;border-bottom:3px solid transparent;color:var(--mut);white-space:nowrap}.acfl button[aria-selected=true]{color:var(--ink);border-color:var(--hot);font-weight:700}
 .acg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;max-height:26dvh;overflow-y:auto;padding-bottom:2px}
 .act{position:relative;text-align:left;border:1px solid var(--line);border-top:4px solid var(--c,#888);border-radius:8px;background:var(--fill);padding:8px 8px 6px;font:inherit;color:var(--ink);min-height:74px;display:flex;flex-direction:column;gap:2px}
 .act b{font-size:14px;line-height:1.2;padding-right:20px}.act small{font-size:12px;color:var(--mut);line-height:1.25}.act.on{outline:2px solid var(--hot)}.act.off{opacity:.45}
@@ -2099,6 +2099,120 @@ A({n:'Viajante do Espaço Selvagem',en:'Wildspacer',livro:SJ+', p. 8',tal:'Vigor
  nt:'Sem peso (gravidade zero), seus ataques corpo a corpo não têm Desvantagem',
  ex:['<b>Adaptação ao Espaço Selvagem:</b> além do talento Vigoroso, você aprendeu a lutar sem gravidade: estar sem peso não dá Desvantagem nas suas jogadas de ataque corpo a corpo.','<b>Encontro Perigoso:</b> você escapou por pouco de um dos terrores do Espaço Selvagem e ficou com uma cicatriz ou um pesadelo. O livro tem uma tabela de d10 para sortear a criatura; combine com o Mestre.','<b>No 5E</b>, este antecedente também dava proficiência em veículos espaciais, que o site não tem.']});
 }
+// ---------- Espécies 5E de Mordenkainen Apresenta: Monstros do Multiverso (sem aumento de atributo; no 5.5 ele vem do antecedente) ----------
+{const MM='Mordenkainen Apresenta: Monstros do Multiverso',P=o=>ESPECIES.push(Object.assign({src:'e5',tipo:'Humanoide',tam:'Médio',des:'9 m',vis:0},o,{livro:MM+', p. '+o.p}));
+ const VI=m=>['Visão no Escuro','Darkvision',`Você enxerga até ${m} metros: Meia-luz como Luz Plena, e Escuridão como Meia-luz (só em tons de cinza).`],
+ FA=['Ancestralidade Feérica','Fey Ancestry','Vantagem em salvaguardas para evitar ou encerrar a condição Enfeitiçado.'],
+ AT='Escolha Inteligência, Sabedoria ou Carisma como atributo de conjuração dessas magias.',
+ UMA='Cada magia lançada assim volta no Descanso Longo, e você também pode lançá-las com espaços de magia do círculo certo.',
+ NAT=(n,en,t)=>[n,en,`Seus golpes desarmados com ${t[0]} causam 1d6 + modificador de Força de dano ${t[1]}, em vez do dano normal.`],
+ TR=['Transe','Trance','Você não precisa dormir e magia não pode fazer você dormir. Termina um Descanso Longo em 4 horas de meditação, consciente. Ao terminar o transe, ganhe duas proficiências que não tem, cada uma com uma arma ou ferramenta, até o próximo Descanso Longo.'];
+P({n:'Aarakocra',en:'Aarakocra',p:6,tag:'Voo e garras',f:[
+ [1,...NAT('Garras','Talons',['as garras','Cortante'])],
+ [1,'Voo','Flight','Você tem Deslocamento de Voo igual ao seu Deslocamento. Não pode voar usando armadura Média ou Pesada.'],
+ [3,'Manipulador de Vento','Wind Caller','Você pode lançar [[Lufada de Vento]] com este traço, sem componente material. Uma vez, e volta no Descanso Longo; também pode lançá-la com espaços de 2º círculo ou mais. '+AT]]});
+P({n:'Centauro',en:'Centaur',p:9,tipo:'Feérico',des:'12 m',tag:'Velocidade, cascos e investida',f:[
+ [1,'Afinidade com a Natureza','Natural Affinity','Você ganha proficiência em uma destas perícias: Lidar com Animais, Medicina, Natureza ou Sobrevivência.'],
+ [1,'Investida','Charge','Se andar pelo menos 9 metros em linha reta até um alvo e acertá-lo com um ataque corpo a corpo com arma no mesmo turno, você pode atacá-lo com os cascos logo em seguida, com uma Ação Bônus.'],
+ [1,...NAT('Cascos','Hooves',['os cascos','Contundente'])],
+ [1,'Porte Equino','Equine Build','Você conta como um tamanho maior para calcular a carga que carrega, empurra, arrasta ou levanta. Escaladas que pedem mãos e pés custam 1,2 metro a mais a cada 30 centímetros, em vez de 30 centímetros.']]});
+P({n:'Duergar',en:'Duergar',p:10,vis:36,tag:'Psiônico do Subterrâneo',f:[
+ [1,'Fortitude Psiônica','Psionic Fortitude','Vantagem em salvaguardas para evitar ou encerrar Enfeitiçado ou Atordoado.'],
+ [1,'Resistência a Toxinas','Duergar Resilience','Vantagem em salvaguardas para evitar ou encerrar Envenenado, e Resistência a dano Venenoso.'],
+ [3,'Magia dos Duergar','Duergar Magic','Você pode lançar [[Aumentar/Reduzir]] com este traço e, a partir do nível 5, também [[Invisibilidade]], sem componentes materiais. '+UMA+' '+AT],
+ [1,...VI(36)],
+ [1,'Também é anão','Dwarf','Você conta como anão para qualquer pré-requisito ou efeito.']]});
+P({n:'Eladrin',en:'Eladrin',p:12,vis:18,tag:'Passo Feérico das estações',f:[
+ [1,...FA],
+ [1,'Passo Feérico','Fey Step','Com uma Ação Bônus, teleporte-se até 9 metros para um espaço desocupado que você veja. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.<br>A partir do nível 3, o passo ganha um efeito da sua estação (CD = 8 + Bônus de Proficiência + Inteligência, Sabedoria ou Carisma, escolhido ao criar):<br><b>Outono:</b> logo depois, até duas criaturas que você veja a até 3 metros fazem salvaguarda de Sabedoria ou ficam Enfeitiçadas por você por 1 minuto, até sofrerem dano seu ou dos seus aliados.<br><b>Inverno:</b> uma criatura que você veja a até 1,5 metro antes do teleporte faz salvaguarda de Sabedoria ou fica Amedrontada até o fim do seu próximo turno.<br><b>Primavera:</b> você toca uma criatura disposta a até 1,5 metro, e ela se teleporta no seu lugar.<br><b>Verão:</b> logo depois, cada criatura que você escolher e veja a até 1,5 metro sofre dano de Fogo igual ao seu Bônus de Proficiência.'],
+ [1,'Sentidos Aguçados','Keen Senses','Você tem proficiência em Percepção.'],
+ [1,TR[0],TR[1],TR[2]+' Você também pode trocar de estação.'],
+ [1,...VI(18)],
+ [1,'Também é elfo','Elf','Você conta como elfo para qualquer pré-requisito ou efeito.']]});
+P({n:'Elfo Marinho',en:'Sea Elf',p:13,vis:18,tag:'Nada, respira água e fala com animais marinhos',f:[
+ [1,'Deslocamento de Natação','Swimming Speed','Você tem Deslocamento de Natação igual ao seu Deslocamento.'],
+ [1,'Amigo do Mar','Friend of the Sea','Você passa ideias simples a qualquer Fera com Deslocamento de Natação. Ela entende, mas você não entende a resposta.'],
+ [1,...FA],
+ [1,'Criança do Mar','Child of the Sea','Você respira ar e água e tem Resistência a dano de Frio.'],
+ [1,'Sentidos Aguçados','Keen Senses','Você tem proficiência em Percepção.'],
+ TR,[1,...VI(18)],
+ [1,'Também é elfo','Elf','Você conta como elfo para qualquer pré-requisito ou efeito.']]});
+P({n:'Fada',en:'Fairy',p:14,tipo:'Feérico',tam:'Pequeno',tag:'Voo e magia feérica',f:[
+ [1,'Magia das Fadas','Fairy Magic','Você conhece o truque [[Arte Druídica]]. A partir do nível 3, pode lançar [[Fogo das Fadas]] com este traço, e a partir do nível 5 também [[Aumentar/Reduzir]]. '+UMA+' '+AT],
+ [1,'Voo','Flight','Você tem Deslocamento de Voo igual ao seu Deslocamento. Não pode voar usando armadura Média ou Pesada.']]});
+P({n:'Firbolg',en:'Firbolg',p:15,tag:'Invisibilidade curta e fala com a natureza',f:[
+ [1,'Fala da Fera e da Folha','Speech of Beast and Leaf','Você se comunica de forma simples com Feras e plantas: elas entendem o que você diz, mas você não entende a resposta. Vantagem em testes de Carisma para influenciá-las.'],
+ [1,'Magia dos Firbolg','Firbolg Magic','Você pode lançar [[Detectar Magia]] e [[Disfarçar-se]] com este traço; com este Disfarçar-se, pode parecer até 1 metro mais baixo ou mais alto. '+UMA+' '+AT],
+ [1,'Passo Oculto','Hidden Step','Com uma Ação Bônus, você fica Invisível até o começo do seu próximo turno, ou até atacar, causar dano ou forçar alguém a fazer uma salvaguarda. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,'Porte Poderoso','Powerful Build','Você conta como um tamanho maior para calcular a carga que carrega, empurra, arrasta ou levanta.']]});
+const G=(n,en,o,f)=>P(Object.assign({n,en,p:16,tam:'Médio ou Pequeno',vis:18},o,{f:[...f,[1,...VI(18)]]}));
+G('Genasi da Água','Water Genasi',{tag:'Nada, respira água e resiste a ácido'},[[1,'Anfíbio','Amphibious','Você respira ar e água e tem Deslocamento de Natação igual ao seu Deslocamento.'],[1,'Chamado da Onda','Call to the Wave','Você conhece o truque [[Bolha Ácida]]. A partir do nível 3, pode lançar [[Criar ou Destruir Água]] com este traço, e a partir do nível 5 também [[Caminhar Sobre as Águas]], sem componente material. '+UMA+' '+AT],[1,'Resistência a Ácido','Acid Resistance','Você tem Resistência a dano Ácido.']]);
+G('Genasi do Ar','Air Genasi',{p:17,des:'10,5 m',tag:'Rápido, resiste a raio e prende o fôlego',f:0},[[1,'Fôlego Infinito','Unending Breath','Você prende a respiração por quanto tempo quiser, se não estiver Incapacitado.'],[1,'Resistência a Eletricidade','Lightning Resistance','Você tem Resistência a dano Elétrico.'],[1,'Unir-se ao Vento','Mingle with the Wind','Você conhece o truque [[Toque Chocante]]. A partir do nível 3, pode lançar [[Queda Suave]] com este traço, e a partir do nível 5 também [[Levitação]], sem componente material. '+UMA+' '+AT]]);
+G('Genasi do Fogo','Fire Genasi',{p:17,tag:'Resiste a fogo e lança chamas'},[[1,'Abarcar a Chama','Reach to the Blaze','Você conhece o truque [[Criar Chamas]]. A partir do nível 3, pode lançar [[Mãos Flamejantes]] com este traço, e a partir do nível 5 também [[Lâmina Flamejante]], sem componente material. '+UMA+' '+AT],[1,'Resistência ao Fogo','Fire Resistance','Você tem Resistência a dano de Fogo.']]);
+G('Genasi da Terra','Earth Genasi',{p:17,tag:'Ignora terreno difícil e se protege de lâminas'},[[1,'Caminhada Telúrica','Earth Walk','Andando no chão, terreno difícil não custa movimento extra.'],[1,'Fundir-se à Pedra','Merge with Stone','Você conhece o truque [[Proteção Contra Lâminas]] e pode lançá-lo como Ação Bônus. Usos dessa forma: seu Bônus de Proficiência, e todos voltam no Descanso Longo. A partir do nível 5, pode lançar [[Passo Sem Rastro]] com este traço, sem componente material, uma vez por Descanso Longo; também com espaços de 2º círculo ou mais. '+AT]]);
+P({n:'Githyanki',en:'Githyanki',p:18,tag:'Conhecimento astral e salto psiônico',f:[
+ [1,'Conhecimento Astral','Astral Knowledge','Ao terminar um Descanso Longo, ganhe proficiência em uma perícia e em uma arma ou ferramenta à sua escolha, até o próximo Descanso Longo.'],
+ [1,'Psionismo Githyanki','Githyanki Psionics','Você conhece o truque [[Mãos Mágicas]], e a mão fica invisível. A partir do nível 3, pode lançar [[Salto]] com este traço, e a partir do nível 5 também [[Passo Nebuloso]], sem componentes materiais. '+UMA+' '+AT],
+ [1,'Resiliência Psíquica','Psychic Resilience','Você tem Resistência a dano Psíquico.']]});
+P({n:'Githzerai',en:'Githzerai',p:19,tag:'Mente disciplinada e escudo psiônico',f:[
+ [1,'Disciplina Mental','Mental Discipline','Vantagem em salvaguardas para evitar ou encerrar Enfeitiçado e Amedrontado.'],
+ [1,'Psionismo Githzerai','Githzerai Psionics','Você conhece o truque [[Mãos Mágicas]], e a mão fica invisível. A partir do nível 3, pode lançar [[Escudo Arcano]] com este traço, e a partir do nível 5 também [[Detectar Pensamentos]], sem componentes materiais. '+UMA+' '+AT],
+ [1,'Resiliência Psíquica','Psychic Resilience','Você tem Resistência a dano Psíquico.']]});
+P({n:'Gnomo das Profundezas',en:'Deep Gnome',p:20,tam:'Pequeno',vis:36,tag:'Furtivo e resistente a magia',f:[
+ [1,'Camuflagem Svirfneblin','Svirfneblin Camouflage','Ao fazer um teste de Destreza (Furtividade), você pode fazê-lo com Vantagem. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [3,'Dádiva dos Svirfneblin','Gift of the Svirfneblin','Você pode lançar [[Disfarçar-se]] com este traço, e a partir do nível 5 também [[Indetectável]], sem componente material. '+UMA+' '+AT],
+ [1,'Resistência dos Gnomos a Magia','Gnomish Magic Resistance','Vantagem em salvaguardas de Inteligência, Sabedoria e Carisma contra magias.'],
+ [1,...VI(36)],
+ [1,'Também é gnomo','Gnome','Você conta como gnomo para qualquer pré-requisito ou efeito.']]});
+P({n:'Kenku',en:'Kenku',p:24,tam:'Médio ou Pequeno',tag:'Memória perfeita e imita sons',f:[
+ [1,'Especialista em Cópias','Expert Duplication','Vantagem nos testes para fazer uma cópia exata de um escrito ou trabalho manual.'],
+ [1,'Lembrança Kenku','Kenku Recall','Você ganha proficiência em duas perícias à sua escolha. Antes de jogar um teste com uma perícia em que tem proficiência, pode fazê-lo com Vantagem. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,'Mimetismo','Mimicry','Você imita com precisão sons e vozes que ouviu. Quem ouve só percebe a imitação com um teste de Sabedoria (Intuição) contra CD 8 + Bônus de Proficiência + Carisma.']]});
+P({n:'Kobold',en:'Kobold',p:25,tam:'Pequeno',vis:18,tag:'Grito dracônico e legado de dragão',f:[
+ [1,'Grito Dracônico','Draconic Cry','Com uma Ação Bônus, você grita para os inimigos a até 3 metros. Até o começo do seu próximo turno, você e seus aliados têm Vantagem nas jogadas de ataque contra os que ouviram. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,'Legado Kobold','Kobold Legacy','Escolha um:<br><b>Astúcia:</b> proficiência em Arcanismo, Investigação, Medicina, Prestidigitação ou Sobrevivência.<br><b>Enfrentamento:</b> Vantagem em salvaguardas para evitar ou encerrar Amedrontado.<br><b>Feitiçaria Dracônica:</b> um truque da lista do Feiticeiro, com Inteligência, Sabedoria ou Carisma como atributo.'],
+ [1,...VI(18)]]});
+P({n:'Laparlonj',en:'Harengon',p:26,tam:'Médio ou Pequeno',tag:'Iniciativa alta e salto de coelho',f:[
+ [1,'Disparo da Lebre','Hare-Trigger','Você soma seu Bônus de Proficiência à Iniciativa.'],
+ [1,'Orelhas Compridas','Leporine Senses','Você tem proficiência em Percepção.'],
+ [1,'Salto do Coelho','Rabbit Hop','Com uma Ação Bônus, salte até 1,5 metro × seu Bônus de Proficiência sem provocar Ataque de Oportunidade. Só com Deslocamento acima de 0. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,'Sorte nos Pés','Lucky Footwork','Ao falhar numa salvaguarda de Destreza, use sua Reação para jogar 1d4 e somar ao resultado. Não funciona Caído nem com Deslocamento 0.']]});
+P({n:'Minotauro',en:'Minotaur',p:27,tag:'Chifres, investida e empurrão',f:[
+ [1,...NAT('Chifres','Horns',['os chifres','Perfurante'])],
+ [1,'Chifrada em Arranco','Goring Rush','Logo depois de usar Disparada e andar pelo menos 6 metros, você pode atacar corpo a corpo com os chifres usando uma Ação Bônus.'],
+ [1,'Chifres de Aríete','Hammering Horns','Logo depois de acertar um ataque corpo a corpo na ação Atacar, use uma Ação Bônus para empurrar o alvo (a até 1,5 metro e no máximo um tamanho maior) até 3 metros, se ele falhar numa salvaguarda de Força contra CD 8 + Bônus de Proficiência + Força.'],
+ [1,'Memória Labiríntica','Labyrinthine Recall','Você sempre sabe onde fica o norte e tem Vantagem em testes de Sabedoria (Sobrevivência) para se localizar ou rastrear.']]});
+P({n:'Reptante',en:'Lizardfolk',p:30,tag:'Armadura natural e mordida',f:[
+ [1,'Deslocamento de Natação','Swimming Speed','Você tem Deslocamento de Natação igual ao seu Deslocamento.'],
+ [1,'Armadura Natural','Natural Armor','Sem armadura, sua CA base é 13 + seu modificador de Destreza. Vale também quando a armadura que você veste daria menos. Escudo soma normalmente.'],
+ [1,'Intuição da Natureza','Nature’s Intuition','Você ganha proficiência em duas destas perícias: Furtividade, Lidar com Animais, Medicina, Natureza, Percepção ou Sobrevivência.'],
+ [1,'Mandíbula Faminta','Hungry Jaws','Com uma Ação Bônus, faça um ataque especial com a mordida. Se acertar, causa o dano normal e você ganha PV temporários iguais ao seu Bônus de Proficiência. Usos: seu Bônus de Proficiência, e todos voltam no Descanso Longo.'],
+ [1,...NAT('Mordida','Bite',['a mordida','Cortante'])],
+ [1,'Prender a Respiração','Hold Breath','Você prende a respiração por até 15 minutos.']]});
+P({n:'Sátiro',en:'Satyr',p:31,tipo:'Feérico',des:'10,5 m',tag:'Resistente a magia, festeiro e saltador',f:[
+ [1,...NAT('Aríete','Ram',['a cabeça e os chifres','Contundente'])],
+ [1,'Farrista','Reveler','Você tem proficiência em Atuação, Persuasão e um instrumento musical à sua escolha.'],
+ [1,'Resistência a Magia','Magic Resistance','Vantagem em salvaguardas contra magias.'],
+ [1,'Saltos de Alegria','Mirthful Leaps','Ao saltar, em distância ou altura, jogue 1d8 e some esse número × 30 centímetros, mesmo saltando parado. A distância extra gasta movimento normalmente.']]});
+P({n:'Tabaxi',en:'Tabaxi',p:33,tam:'Médio ou Pequeno',vis:18,tag:'Escala, dobra a velocidade e garras',f:[
+ [1,'Deslocamento de Escalada','Climbing Speed','Você tem Deslocamento de Escalada igual ao seu Deslocamento.'],
+ [1,'Agilidade Felina','Feline Agility','Quando se move no seu turno em combate, você pode dobrar seu Deslocamento até o fim do turno. Para usar de novo, precisa ficar um turno inteiro sem se mover.'],
+ [1,...NAT('Garras Felinas','Cat’s Claws',['as garras','Cortante'])],
+ [1,'Talento Felino','Cat’s Talent','Você tem proficiência em Furtividade e Percepção.'],
+ [1,...VI(18)]]});
+P({n:'Tortuga',en:'Tortle',p:34,tam:'Médio ou Pequeno',tag:'Casco com CA 17',f:[
+ [1,'Armadura Natural','Natural Armor','Seu casco dá CA base 17, sem somar Destreza. Você não pode vestir armadura Leve, Média nem Pesada, mas Escudo soma normalmente.'],
+ [1,'Casco Defensivo','Shell Defense','Com uma Ação, você se recolhe no casco. Até sair: +4 na CA e Vantagem em salvaguardas de Força e Constituição; mas você fica Caído, com Deslocamento 0, Desvantagem em salvaguardas de Destreza, sem Reações, e a única ação possível é uma Ação Bônus para sair.'],
+ [1,...NAT('Garras','Claws',['as garras','Cortante'])],
+ [1,'Intuição da Natureza','Nature’s Intuition','Você ganha proficiência em uma destas perícias: Furtividade, Lidar com Animais, Medicina, Natureza, Percepção ou Sobrevivência.'],
+ [1,'Prender a Respiração','Hold Breath','Você prende a respiração por até 1 hora.']]});
+P({n:'Tritão',en:'Triton',p:35,vis:18,tag:'Nada, respira água e controla ar e água',f:[
+ [1,'Anfíbio','Amphibious','Você respira ar e água e tem Deslocamento de Natação igual ao seu Deslocamento.'],
+ [1,'Controle do Ar e da Água','Control Air and Water','Você pode lançar [[Névoa Obscurecente]] com este traço. A partir do nível 3, também [[Lufada de Vento]], e a partir do nível 5, [[Caminhar Sobre as Águas]]. '+UMA+' '+AT],
+ [1,'Emissário do Mar','Emissary of the Sea','Você passa ideias simples a qualquer Fera, Elemental ou Monstruosidade com Deslocamento de Natação. Ela entende, mas você não entende a resposta.'],
+ [1,'Guardião das Profundezas','Guardian of the Depths','Você tem Resistência a dano de Frio.'],
+ [1,...VI(18)]]});
+}
 const {CRI,FIXA,FX}=(()=>{
 // Fichas das criaturas criadas por magias. c = círculo do espaço gasto, v = forma escolhida. Números conferidos com os PDFs enviados e o SRD 5.2.1.
 const CAC=a=>`Ataque corpo a corpo, alcance ${a}, com o seu bônus de ataque mágico.`,ADI=a=>`Ataque à distância, até ${a}, com o seu bônus de ataque mágico.`,SUA=t=>`Salvaguarda de ${t} contra a CD das suas magias.`;
@@ -2309,6 +2423,30 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
   if(/Gnomo\)/.test(n))tr('Vantagem em salvaguardas de Inteligência, Sabedoria e Carisma contra magia');
   if(/Anão\)/.test(n)){res('Venenoso',S);tr('Vantagem em salvaguardas contra veneno');['Machado de Batalha','Machadinha','Martelo Leve','Martelo de Guerra'].forEach(x=>R.armasN.add(x));EF('esp-fer','Treinamento Anão',1,['Ferramentas de Ferreiro','Suprimentos de Cervejeiro','Ferramentas de Pedreiro'],S)}
   switch(n){
+  case'Aarakocra':{const a=at();R.bon.natU=['1d6','Cortante','garras'];R.bon.voo=1;if(L>=3)M('Lufada de Vento',S,{at:a,uso:1});break}
+  case'Centauro':{R.bon.pod=1;R.bon.natU=['1d6','Contundente','cascos'];EP('esp-per','Afinidade com a Natureza',1,['Lidar com Animais','Medicina','Natureza','Sobrevivência'],S);tr('Investida: depois de andar 9 m em linha reta e acertar corpo a corpo, ataque com os cascos como Ação Bônus');break}
+  case'Duergar':{const a=at();tr('Vantagem em salvaguardas contra Enfeitiçado, Atordoado e Envenenado');res('Venenoso',S);if(L>=3)M('Aumentar/Reduzir',S,{at:a,uso:1});if(L>=5)M('Invisibilidade',S,{at:a,uso:1});break}
+  case'Eladrin':{const a=at();tr('Vantagem em salvaguardas contra Enfeitiçado; magia não faz você dormir');dar('Percepção',S);rec('Passo Feérico',PB,'L',S,{d:'teleporte 9 m'});const t=E1('esp-est','Estação',1,['Outono','Inverno','Primavera','Verão'],S);if(L>=3&&t)R.dep=[...(R.dep||[]),()=>add(`Passo Feérico (${t}): CD ${8+PB+mod(R.at[a||'CAR'].v)}`,S)];tr('Descanso Longo em 4 horas; ao fim do transe, 2 proficiências de arma ou ferramenta');break}
+  case'Elfo Marinho':R.bon.nat=1;res('Frio',S);dar('Percepção',S);tr('Vantagem em salvaguardas contra Enfeitiçado; magia não faz você dormir');tr('Respira ar e água');tr('Descanso Longo em 4 horas; ao fim do transe, 2 proficiências de arma ou ferramenta');break;
+  case'Fada':{const a=at();R.bon.voo=1;M('Arte Druídica',S,{at:a});if(L>=3)M('Fogo das Fadas',S,{at:a,uso:1});if(L>=5)M('Aumentar/Reduzir',S,{at:a,uso:1});break}
+  case'Firbolg':{const a=at();R.bon.pod=1;['Detectar Magia','Disfarçar-se'].forEach(x=>M(x,S,{at:a,uso:1}));rec('Passo Oculto',PB,'L',S,{d:'Invisível até o seu próximo turno'});tr('Vantagem em testes de Carisma para influenciar Feras e plantas');break}
+  case'Genasi da Água':{const a=at();R.bon.nat=1;res('Ácido',S);tr('Respira ar e água');M('Bolha Ácida',S,{at:a});if(L>=3)M('Criar ou Destruir Água',S,{at:a,uso:1});if(L>=5)M('Caminhar Sobre as Águas',S,{at:a,uso:1});break}
+  case'Genasi do Ar':{const a=at();res('Elétrico',S);tr('Prende a respiração indefinidamente');M('Toque Chocante',S,{at:a});if(L>=3)M('Queda Suave',S,{at:a,uso:1});if(L>=5)M('Levitação',S,{at:a,uso:1});break}
+  case'Genasi do Fogo':{const a=at();res('Fogo',S);M('Criar Chamas',S,{at:a});if(L>=3)M('Mãos Flamejantes',S,{at:a,uso:1});if(L>=5)M('Lâmina Flamejante',S,{at:a,uso:1});break}
+  case'Genasi da Terra':{const a=at();M('Proteção Contra Lâminas',S,{at:a});rec('Fundir-se à Pedra',PB,'L',S,{d:'Proteção Contra Lâminas como Ação Bônus'});if(L>=5)M('Passo Sem Rastro',S,{at:a,uso:1});tr('Terreno difícil no chão não custa movimento extra');break}
+  case'Githyanki':{const a=at();res('Psíquico',S);M('Mãos Mágicas',S,{at:a});if(L>=3)M('Salto',S,{at:a,uso:1});if(L>=5)M('Passo Nebuloso',S,{at:a,uso:1});tr('Após o Descanso Longo: 1 perícia e 1 arma ou ferramenta até o próximo');break}
+  case'Githzerai':{const a=at();res('Psíquico',S);tr('Vantagem em salvaguardas contra Enfeitiçado e Amedrontado');M('Mãos Mágicas',S,{at:a});if(L>=3)M('Escudo Arcano',S,{at:a,uso:1});if(L>=5)M('Detectar Pensamentos',S,{at:a,uso:1});break}
+  case'Gnomo das Profundezas':{const a=at();rec('Camuflagem Svirfneblin',PB,'L',S,{d:'Vantagem em Furtividade'});tr('Vantagem em salvaguardas de Inteligência, Sabedoria e Carisma contra magias');if(L>=3)M('Disfarçar-se',S,{at:a,uso:1});if(L>=5)M('Indetectável',S,{at:a,uso:1});break}
+  case'Kenku':EP('esp-per','Lembrança Kenku',2,PN,S);rec('Lembrança Kenku',PB,'L',S,{d:'Vantagem num teste de perícia'});R.dep=[...(R.dep||[]),()=>add(`Mimetismo: CD ${8+PB+mod(R.at.CAR.v)} para perceber a imitação`,S)];break;
+  case'Kobold':{rec('Grito Dracônico',PB,'L',S,{d:'Vantagem nos ataques contra quem ouviu'});const t=E1('esp-leg','Legado Kobold',1,['Astúcia','Enfrentamento','Feitiçaria Dracônica'],S);
+   if(t=='Astúcia')EP('esp-per','Astúcia',1,['Arcanismo','Investigação','Medicina','Prestidigitação','Sobrevivência'],S);else if(t=='Enfrentamento')tr('Vantagem em salvaguardas contra Amedrontado');else if(t=='Feitiçaria Dracônica'){const a=at(),x=E1('esp-tru','Truque de Feiticeiro',1,lisM('Feiticeiro',0),S);if(x)M(x,S,{at:a})}break}
+  case'Laparlonj':R.bon.iniPB=1;dar('Percepção',S);rec('Salto do Coelho',PB,'L',S,{d:'salta '+String(1.5*PB).replace('.',',')+' m'});tr('Sorte nos Pés: Reação para somar 1d4 numa salvaguarda de Destreza que falhou');break;
+  case'Minotauro':R.bon.natU=['1d6','Perfurante','chifres'];R.dep=[...(R.dep||[]),()=>add(`Chifres de Aríete: Ação Bônus para empurrar 3 m (salvaguarda de Força CD ${8+PB+mod(R.at.FOR.v)})`,S)];tr('Vantagem em Sobrevivência para se localizar ou rastrear');break;
+  case'Reptante':R.bon.nat=1;R.bon.caE='Armadura Natural';R.bon.natU=['1d6','Cortante','mordida'];EP('esp-per','Intuição da Natureza',2,['Furtividade','Lidar com Animais','Medicina','Natureza','Percepção','Sobrevivência'],S);rec('Mandíbula Faminta',PB,'L',S,{d:'mordida com Ação Bônus, +'+PB+' PV temporários'});break;
+  case'Sátiro':R.bon.natU=['1d6','Contundente','aríete'];dar('Atuação',S);dar('Persuasão',S);EF('esp-fer','Farrista',1,INST,S);tr('Vantagem em salvaguardas contra magias');break;
+  case'Tabaxi':R.bon.esc=1;R.bon.natU=['1d6','Cortante','garras'];dar('Furtividade',S);dar('Percepção',S);tr('Agilidade Felina: dobra o Deslocamento no turno; recarrega ao ficar um turno sem se mover');break;
+  case'Tortuga':R.bon.caFix=['Armadura Natural',17];R.bon.natU=['1d6','Cortante','garras'];EP('esp-per','Intuição da Natureza',1,['Furtividade','Lidar com Animais','Medicina','Natureza','Percepção','Sobrevivência'],S);tr('Casco Defensivo (Ação): +4 na CA e Vantagem em salvaguardas de Força e Constituição, mas fica Caído e sem se mover');break;
+  case'Tritão':{const a=at();R.bon.nat=1;res('Frio',S);tr('Respira ar e água');M('Névoa Obscurecente',S,{at:a,uso:1});if(L>=3)M('Lufada de Vento',S,{at:a,uso:1});if(L>=5)M('Caminhar Sobre as Águas',S,{at:a,uso:1});break}
   case'Elfo Astral':{const t=E1('esp','Fogo Astral',1,['Luzes Dançantes','Luz','Chama Sagrada'],S),a=at();if(t)M(t,S,{at:a});dar('Percepção',S);rec('Passo Estelar',PB,'L',S);tr('Descanso Longo em 4 horas');tr('Ao terminar o transe: 1 perícia e 1 arma ou ferramenta até o próximo Descanso Longo');break}
   case'Autognomo':R.bon.caE='Carcaça Blindada';rec('Feito para o Sucesso',PB,'L',S,{d:'+1d4'});res('Venenoso',S);tr('Vantagem em salvaguardas contra Paralisado e Envenenado');tr('Imune a doenças; não come, bebe nem respira');EF('esp-fer','Projeto Especializado',2,TODAS,S);break;
   case'Giff':R.bon.nat=1;R.bon.pod=1;rec('Faísca Astral',PB,'L',S,{d:'+'+PB+' de Força, 1 por turno'});tr('Vantagem em testes e salvaguardas de Força');['Mosquete','Pistola'].forEach(x=>R.armasN.add(x));tr('Armas de fogo: ignora Recarga e sem Desvantagem no alcance longo');break;
@@ -2594,14 +2732,14 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
  const cas=[],dx=m('DES');let cb=[];
  if(arm){const x=arm.x,b=nu(x.ca);cb=[[x.n,b]];if(x.cat=='Leve')cb.push(['Destreza',dx]);if(x.cat=='Média'){const t=R.bon.mam?3:2;cb.push([`Destreza (máximo ${t})`,Math.min(dx,t)])}if(bm(arm.i))cb.push(['Armadura mágica',bm(arm.i)]);if(R.bon.def)cb.push(['Defensivo',1]);
   if(!R.trein.has(x.cat))R.av.push(`Sem treinamento com armadura ${x.cat}: Desvantagem em Testes de D20 de Força e Destreza, e você não conjura magias.`);if(x.fo&&R.at.FOR.v<+x.fo)desF.push([`Força abaixo de ${x.fo} com ${x.n}`,-3]);if(x.fu)add('Desvantagem em Furtividade',x.n)}
- else{cas.push([['Base',10],['Destreza',dx]]);if(c&&c.id=='barbaro')cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Constituição',m('CON')]]);if(c&&c.id=='monge'&&!esc)cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Sabedoria',m('SAB')]]);if(sid=='feiticaria-draconica')cas.push([['Resiliência Dracônica',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='colegio-da-danca'&&!esc)cas.push([['Ginga Fascinante',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='juramento-dos-genios-nobres')cas.push([['Esplendor dos Gênios',10],['Destreza',dx],['Constituição',m('CON')]]);if(v.arcana)cas.push([['Armadura Arcana',13],['Destreza',dx]]);if(R.bon.caE)cas.push([[R.bon.caE,13],['Destreza',dx]]);cb=cas.sort((x,y)=>soma(y)-soma(x))[0].slice()}
+ else{cas.push([['Base',10],['Destreza',dx]]);if(c&&c.id=='barbaro')cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Constituição',m('CON')]]);if(c&&c.id=='monge'&&!esc)cas.push([['Defesa sem Armadura',10],['Destreza',dx],['Sabedoria',m('SAB')]]);if(sid=='feiticaria-draconica')cas.push([['Resiliência Dracônica',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='colegio-da-danca'&&!esc)cas.push([['Ginga Fascinante',10],['Destreza',dx],['Carisma',m('CAR')]]);if(sid=='juramento-dos-genios-nobres')cas.push([['Esplendor dos Gênios',10],['Destreza',dx],['Constituição',m('CON')]]);if(v.arcana)cas.push([['Armadura Arcana',13],['Destreza',dx]]);if(R.bon.caE)cas.push([[R.bon.caE,13],['Destreza',dx]]);if(R.bon.caFix)cas.push([R.bon.caFix]);cb=cas.sort((x,y)=>soma(y)-soma(x))[0].slice()}
  if(esc){if(R.trein.has('Escudo')){cb.push(['Escudo',2]);if(bm(esc.i))cb.push(['Escudo mágico',bm(esc.i)])}else R.av.push('Sem treinamento com Escudo: ele não dá bônus na CA.')}
  if(R.bon.caF)cb.push(['Proteção Integrada',1]);R.ca=fim(cb,'ca');R.podeArcana=!arm&&((f.mag||[]).some(g=>g.id=='armadura-arcana')||R.mg.some(g=>g.m.id=='armadura-arcana'));
  // 10. iniciativa, deslocamento, sentidos
- const inf=[['Destreza',dx]];if(R.bon.alerta)inf.push(['Alerta',PB]);if(R.bon.ini)inf.push([R.bon.ini[1],m(R.bon.ini[0])]);R.ini=fim(inf,'ini');
+ const inf=[['Destreza',dx]];if(R.bon.alerta)inf.push(['Alerta',PB]);if(R.bon.ini)inf.push([R.bon.ini[1],m(R.bon.ini[0])]);if(R.bon.iniPB)inf.push(['Disparo da Lebre',PB]);R.ini=fim(inf,'ini');
  const pes=arm&&arm.x.cat=='Pesada';if(c&&c.id=='barbaro'&&L>=5&&!pes)desF.push(['Movimento Rápido',3]);if(c&&c.id=='guardiao'&&L>=6&&!pes)desF.push(['Errante',3]);if(c&&c.id=='monge'&&L>=2&&!arm&&!esc)desF.push(['Movimento sem Armadura',parseFloat(col('Movimento sem Armadura').replace('+','').replace(',','.'))]);
  const ex=R.exa=Math.min(6,nu(v.exa)||0);if(ex)desF.push(['Exaustão '+ex,-1.5*ex]);R.des=fim([[e?e.n:'Padrão',des],...desF],'des');R.des.v=Math.max(0,R.des.v);
- R.desx=[];if(R.bon.esc)R.desx.push('Escalada '+R.des.v);if(R.bon.nat)R.desx.push('Natação '+R.des.v);
+ R.desx=[];if(R.bon.esc)R.desx.push('Escalada '+R.des.v);if(R.bon.nat)R.desx.push('Natação '+R.des.v);if(R.bon.voo)R.desx.push('Voo '+R.des.v+(R.bon.voo==1?' (sem armadura Média ou Pesada)':''));
  if(vis)R.sen.unshift('Visão no Escuro '+vis+' m');R.vis=vis;R.sen=[...new Set(R.sen)];R.tam=tam;
  // 11. pontos de vida
  if(k){const d=k.dv,md=d/2+1,cn=m('CON'),h=[[`Dado cheio no nível 1 (d${d})`,d]];const nv=[];for(let i=2;i<=L;i++){const x=nu(v['pvn-'+i]);nv.push(x>=1&&x<=d?x:0)}const jg=nv.filter(Boolean),fx0=nv.length-jg.length;if(L>1){if(v.pvm=='rolado')h.push(['Soma dos dados que você jogou',nu(v.pvr)||0]);else{if(fx0)h.push([`${fx0} × ${md} (valor fixo do livro)`,fx0*md]);if(jg.length)h.push([`Dados jogados: ${jg.join(' + ')}`,jg.reduce((a,b)=>a+b,0)])}}h.push([`Constituição ${sg(cn)} × ${L}`,cn*L]);if(v.pvm!='rolado'){const q=nv.reduce((a,x)=>a+Math.max(0,1-(x||md)-cn),0);if(q)h.push(['Mínimo de 1 por nível',q])}
@@ -2618,9 +2756,9 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
   const mt=maes.includes(sl(w.n));if(mt)nt.push('Maestria: '+w.m+(w.m=='Derrubar'?` (CD ${8+m(A)+PB})`:''));if(vs)nt.push('com as duas mãos: '+dm(monge?maior(vs[1],marc):vs[1]));if(arrm)nt.push(`arremesso ${arrm[1]} m`+(R.bon.arr?', +2 no dano':''));if(mun)nt.push(`alcance ${mun[1]} m`);if(/Extensão/.test(w.p))nt.push('alcance 3 m');
   if(/Pesada/.test(w.p)&&(dist?R.at.DES.v:R.at.FOR.v)<13)nt.push('Desvantagem: '+(dist?'Destreza':'Força')+' menor que 13');if(!pf)nt.push('sem proficiência');
   if(R.bon.due&&!dist&&!/Duas Mãos/.test(w.p))nt.push('Duelismo: +2 no dano se for a única arma, em uma mão');if(c&&c.id=='barbaro'&&A=='FOR')nt.push(`em Fúria: ${col('Dano da Fúria')} no dano`);if(c&&c.id=='ladino'&&(ac||dist))nt.push('Ataque Furtivo '+col('Ataque Furtivo'));if(R.bon.mag&&/Pesada/.test(w.p))nt.push(`Mestre em Armas Grandes: +${PB} na ação Atacar`);if(c&&c.id=='paladino'&&L>=11&&!dist)nt.push('+1d8 Radiante');
-  R.ataques.push({id:o.x.id||'eq-'+sl(w.n),n:(o.i.n||w.n)+(b?' +'+b:''),hit:soma(hit),f:hit,d:dm(d1)+' '+tp,nt,leve:/Leve/.test(w.p)})});
+  R.ataques.push({id:o.x.id||'eq-'+sl(w.n),n:(o.i.n||w.n)+(b?' +'+b:''),hit:soma(hit),f:hit,d:dm(d1)+' '+tp,nt,leve:/Leve/.test(w.p),dd:d1,tp,mA:m(A),mb:b,w:w.n,wp:w.p,wg:w.g,q:nu(o.i.q)||1})});
  {const A=(marc||sid=='colegio-da-danca'&&!arm&&!esc)&&m('DES')>m('FOR')?'DES':'FOR',dan=sid=='colegio-da-danca'&&!arm&&!esc,hit=[[NA[A],m(A)],['Proficiência',PB]],nt=[];let d='1';if(marc)d=marc;else if(dan)d='1'+col('Inspiração').toLowerCase();else if(R.bon.des){d='1d6';nt.push('1d8 sem arma nem Escudo nas mãos')}else if(R.bon.val)d='1d4';
-  if(c&&c.id=='barbaro')nt.push(`em Fúria: ${col('Dano da Fúria')} no dano`);if(e&&e.n=='Dhampir')nt.push(`mordida: 1d4 ${sg(m('CON'))} Perfurante`);if(c&&c.id=='paladino'&&L>=11)nt.push('+1d8 Radiante');const x=m(A),t=e&&e.n=='Lupino'?'Cortante':'Contundente';
+  if(c&&c.id=='barbaro')nt.push(`em Fúria: ${col('Dano da Fúria')} no dano`);if(e&&e.n=='Dhampir')nt.push(`mordida: 1d4 ${sg(m('CON'))} Perfurante`);if(c&&c.id=='paladino'&&L>=11)nt.push('+1d8 Radiante');const x=m(A);let t=e&&e.n=='Lupino'?'Cortante':'Contundente';if(R.bon.natU){d=d=='1'?R.bon.natU[0]:maior(d,R.bon.natU[0]);t=R.bon.natU[1];nt.unshift('com '+R.bon.natU[2])}
   R.ataques.push({n:'Ataque Desarmado',hit:soma(hit),f:hit,d:(d=='1'?String(Math.max(0,1+x)):d+(x?' '+sg(x).replace('+','+ ').replace('−','− '):''))+' '+t,nt})}
  if(R.lampsi){const A=m('DES')>m('FOR')?'DES':'FOR',x=m(A);R.ataques.push({n:'Lâmina Psíquica',hit:x+PB,f:[[NA[A],x],['Proficiência',PB]],d:`1d6 ${sg(x)} Psíquico`,nt:['Maestria: Afligir','arremesso 18/36 m','segunda lâmina: 1d4','Ataque Furtivo '+col('Ataque Furtivo')]})}
  if(R.sopro)R.ataques.push({n:'Ataque de Sopro',cd:8+PB+m('CON'),sv:'Destreza',d:fx(L,[1,1],[5,2],[11,3],[17,4])+'d10 '+(R.sopro=='?'?'(escolha a herança)':R.sopro),nt:['Cone de 4,5 m ou Linha de 9 m','metade se passar']}),rec('Ataque de Sopro',PB,'L','Draconato');
@@ -3430,14 +3568,14 @@ const TUK=f=>'central-turno:'+f.id,turno=f=>{try{return JSON.parse(localStorage.
 const custo=t=>{t=String(t||'');return/^Ação Bônus|Ação Bônus/.test(t)?'b':/^Reação|\bReação\b/.test(t)?'r':/^Ação|\buma Ação\b|Ação de Magia|Ação de Ataque/.test(t)?'a':''};
 const CUS={a:['Ação','A'],b:['Ação Bônus','B'],r:['Reação','R']};
 const ACOES=[
- ['Atacar','a','Faça um ataque com uma arma ou desarmado. Com Ataque Extra, a mesma Ação dá mais ataques.'],
- ['Disparada','a','Neste turno você ganha movimento extra igual ao seu Deslocamento.'],
+ ['Atacar','a','Faça um ataque com uma arma ou desarmado. Com Ataque Extra, a mesma Ação dá mais ataques; o número está no topo da barra.'],
+ ['Correr','a','Neste turno você ganha movimento extra igual ao seu Deslocamento.'],
  ['Desengajar','a','Neste turno, sair do alcance de alguém não provoca Ataque de Oportunidade.'],
  ['Esquivar','a','Até o seu próximo turno, ataques contra você têm Desvantagem (se você vê o atacante) e você tem Vantagem em salvaguardas de Destreza. Acaba se você ficar Incapacitado ou com Deslocamento 0.'],
  ['Ajudar','a','Dê Vantagem ao próximo teste de um aliado, ou ao próximo ataque de um aliado contra uma criatura a até 1,5 metro de você.'],
  ['Esconder','a','Fora da vista e atrás de cobertura, faça um teste de Destreza (Furtividade) CD 15. Passando, você fica Invisível até fazer barulho, atacar ou ser encontrado.',['Furtividade']],
  ['Influenciar','a','Tente convencer uma criatura com um teste. O Mestre diz qual perícia.',['Persuasão','Enganação','Intimidação','Atuação','Lidar com Animais']],
- ['Magia','a','Lance uma magia com tempo de conjuração de uma Ação, ou use um item mágico que peça a Ação de Magia.'],
+ ['Usar Magia','a','Lance uma magia com tempo de conjuração de uma Ação, ou use um item mágico que peça a ação Usar Magia.'],
  ['Preparar','a','Escolha um gatilho e uma ação (ou movimento). Quando o gatilho acontecer, você a faz usando sua Reação.'],
  ['Procurar','a','Procure algo com um teste de Sabedoria.',['Percepção','Intuição','Medicina','Sobrevivência']],
  ['Estudar','a','Lembre ou analise algo com um teste de Inteligência.',['Arcanismo','História','Investigação','Natureza','Religião']],
@@ -3456,18 +3594,31 @@ function baItens(f){const it=[],tx={};try{itensC(f).forEach(x=>tx[x.n]=x)}catch{
  R.rec.filter(r=>!r.mid).forEach(r=>{const g=gasto(f,r.id,r.q),x=tx[r.n]||Object.values(tx).find(y=>y.rs&&y.rs.some(z=>z.id==r.id)),t=x?tirH(String(x.t||'')):'',d=String(r.d||'').replace(/<[^>]+>/g,'');
   it.push({k:'rec:'+r.id,g:'hab',n:r.n,s:`${r.q-g} de ${r.q} · ${REST[r.r]||''}`,c:custo(t),off:g>=r.q,pts:[r.q-g,r.q],
    det:()=>`${d?`<p class="cnt">${dadoTx(esc(d),r.n)}</p>`:''}${t?`<p class="cnt">${dadoTx(esc(t.length>420?t.slice(0,420)+'…':t),r.n)}</p>`:''}<div class="bar"><button class="btn hot" data-bau="${r.id}"${g>=r.q?' disabled':''}>Usar <small>(${r.q-g} de ${r.q})</small></button>${g?`<button class="btn" data-bav="${r.id}">Devolver 1</button>`:''}</div>`})});
+ // ataque extra da propriedade Leve, maestria Ágil e Especialista Ambidestro
+ const LA=listaA(),us=LA.map((a,i)=>({a,i})).filter(o=>o.a.w),lev=us.filter(o=>o.a.leve&&!/distância/.test(o.a.wg||'')||o.a.leve&&/Leve/.test(o.a.wp||'')),temF=n=>R.feat.some(x=>x.n==n),amb=temF('Especialista Ambidestro');
+ const btA=(a,n,fl)=>{const fx=(fl?a.mA:Math.min(0,a.mA))+(a.mb||0),dd=a.dd+(fx?(fx>0?'+':'−')+Math.abs(fx):'');return rl('d20',a.hit,'Ataque '+sg(a.hit),a.n+', '+n).replace('<button','<button data-atk="1"')+rl('fx',dd.replace('−','-'),`Dano ${dd} ${a.tp}`,a.n+', '+n)};
+ if(lev.length&&(lev.length>1||lev[0].a.q>1)){lev.forEach(({a})=>{const nick=a.nt.some(t=>/Maestria: Ágil/.test(t)),fl=!!R.bon.duas;
+  it.push({k:'lev:'+a.n,g:'atk',n:'Ataque extra: '+a.n,s:(nick?'Ágil: parte da Ação':'propriedade Leve')+' · '+a.dd+(fl?'+mod.':''),c:nick?'a':'b',
+   det:()=>`<p class="cnt">Quando você usa a ação Atacar com uma arma Leve, pode fazer um ataque a mais com <b>outra</b> arma Leve. ${nick?'Esta arma tem a maestria <b>Ágil</b>: esse ataque extra entra na própria ação Atacar, uma vez por turno, e sua Ação Bônus fica livre.':'Ele gasta sua <b>Ação Bônus</b>.'} ${fl?'Com Combate com Duas Armas, você soma o modificador de atributo ao dano.':'O modificador de atributo não entra no dano (a não ser que seja negativo).'}</p><div class="rlb">${btA(a,'ataque extra',fl)}</div>`})})}
+ if(amb&&lev.length)us.filter(({a})=>!/distância/.test(a.wg||'')&&!/Duas Mãos/.test(a.wp||'')).forEach(({a})=>it.push({k:'amb:'+a.n,g:'atk',n:'Ambidestro: '+a.n,s:'Especialista Ambidestro · '+a.dd,c:'b',
+  det:()=>`<p class="cnt">Com o talento <b>Especialista Ambidestro</b>: depois de atacar com uma arma Leve na ação Atacar, você pode fazer mais um ataque com Ação Bônus usando outra arma corpo a corpo sem a propriedade Duas Mãos. O modificador de atributo não entra no dano (a não ser que seja negativo).</p><div class="rlb">${btA(a,'ataque do Especialista Ambidestro',0)}</div>`}));
+ // características que gastam Ação Bônus ou Reação (sem usos contados)
+ try{itensC(f).filter(x=>!x.mc&&!x.rs.length&&(x.ba||x.re)).forEach(x=>{const c=x.ba?'b':'r',t=tirH(String(x.t||'')),dsr=/Ataque Desarmado|golpe desarmado/i.test(t)?LA.findIndex(a=>a.n=='Ataque Desarmado'):-1,ard=/^Ação Ardilosa/.test(x.n);
+  it.push({k:'car:'+x.k,g:'hab',n:x.n,s:CUS[c][0]+(x.g?' · '+x.g:''),c,det:()=>`<p class="cnt">${dadoTx(esc(t.length>520?t.slice(0,520)+'…':t),x.n)}</p>${dsr>=0?`<div class="rlb">${rl('atk',dsr,'Ataque '+sg(LA[dsr].hit),'Ataque Desarmado, ataque','hit')}${altD(LA[dsr]).map((o,j)=>rl('dano',dsr+':'+j,o[1],'Ataque Desarmado, dano')).join('')}</div>`:''}
+   ${ard?`<div class="bar"><button class="btn" data-baa="b">Correr</button><button class="btn" data-baa="b">Desengajar</button><button class="btn" data-baa="b">Esconder</button></div><div class="rlb">${rl('p','Furtividade','Furtividade '+sg(R.per['Furtividade'].v),'Furtividade')}</div>`:`<div class="bar"><button class="btn" data-baa="${c}">Usar (${CUS[c][0]})</button></div>`}`})})}catch(e){console.error(e)}
  ACOES.forEach(([n,c,t,ps])=>it.push({k:'aco:'+n,g:'acao',n,s:CUS[c][0],c,det:()=>`<p class="cnt">${esc(t)}</p>${ps?`<div class="rlb">${ps.map(p=>rl('p',p,p+' '+sg(R.per[p].v),p)).join('')}</div>`:''}<div class="bar"><button class="btn" data-baa="${c}">Marcar ${CUS[c][0]} como gasta</button></div>`}));
  return it}
-const FILS=[['tudo','Tudo'],['atk','Ataques'],['mag','Magias'],['hab','Habilidades'],['acao','Ações']];
+const FILS=[['tudo','Tudo'],['atk','Ataques'],['mag','Magias'],['hab','Habilidades'],['b','Ação Bônus'],['r','Reações'],['acao','Ações comuns']];
+const nAtk=()=>1+(R.feat.some(x=>x.n=='Três Ataques Extras')?3:R.feat.some(x=>x.n=='Dois Ataques Extras')?2:R.feat.some(x=>/^Ataque Extra/.test(x.n))?1:0);
 function barraH(){const f=F();if(!f||S.tab!='ficha'||S.q||!R||!R.c)return'';const tu=turno(f),its=baItens(f),sel=its.find(x=>x.k==BA.sel);
  const pips=(k,t,u)=>Array.from({length:t},(_,i)=>`<i class="${i>=t-u?'u':''}"></i>`).join('');
  const esp=R.esp.map((t,i)=>t?`<button class="bsl" data-bax="eg${i}" aria-label="Espaços de ${i}º círculo: ${t-gasto(f,'eg'+i,t)} de ${t} livres"><b>${i}º</b>${pips('eg'+i,t,gasto(f,'eg'+i,t))}</button>`:'').join('');
  const eco=['a','b','r'].map(c=>`<button class="eco e${c}${tu[c]?' g':''}" data-bae="${c}" aria-pressed="${!!tu[c]}" aria-label="${CUS[c][0]} ${tu[c]?'gasta':'livre'}"><i></i><span>${CUS[c][0]}</span></button>`).join('');
- const vis=its.filter(x=>BA.fil=='tudo'?x.g!='acao':x.g==BA.fil);
+ const vis=its.filter(x=>BA.fil=='tudo'?x.g!='acao':BA.fil=='b'||BA.fil=='r'?x.c==BA.fil:x.g==BA.fil);
  return`<div class="acbi"><div class="acht"><button class="btn acbt" data-batg="1" aria-expanded="${BA.ab}">${BA.ab?'▼':'▲'} Ações</button><div class="ecos">${eco}</div>${BA.ab?`<button class="btn acnt" data-banova="1">Novo turno</button>`:''}</div>
- ${BA.ab?`<div class="acrs">${esp}<span class="ades">Deslocamento <b>${String(R.des.v).replace('.',',')} m</b></span></div>
- <div class="acfl" role="tablist">${FILS.map(([k,t])=>`<button role="tab" data-baf="${k}" aria-selected="${BA.fil==k}">${t}</button>`).join('')}</div>
- ${sel?`<div class="acd"><div class="acdt"><b>${esc(sel.n)}</b>${sel.c?`<span class="cu c${sel.c}">${CUS[sel.c][0]}</span>`:''}<button class="x" data-bas="" aria-label="Fechar">×</button></div>${sel.det()}</div>`:''}
+ ${BA.ab?`<div class="acrs">${esp}<span class="ades">Deslocamento <b>${String(R.des.v).replace('.',',')} m</b> · Ataques por Ação <b>${nAtk()}</b></span></div>
+ <div class="acfl" role="tablist">${FILS.filter(([k])=>k=='tudo'||its.some(x=>k=='b'||k=='r'?x.c==k:x.g==k)).map(([k,t])=>`<button role="tab" data-baf="${k}" aria-selected="${BA.fil==k}">${t}</button>`).join('')}</div>
+ ${sel?`<div class="acd" data-tu="${sel.c||''}"><div class="acdt"><b>${esc(sel.n)}</b>${sel.c?`<span class="cu c${sel.c}">${CUS[sel.c][0]}</span>`:''}<button class="x" data-bas="" aria-label="Fechar">×</button></div>${sel.det()}</div>`:''}
  <div class="acg">${vis.map(x=>`<button class="act g-${x.g}${x.off?' off':''}${BA.sel==x.k?' on':''}" data-bas="${esc(x.k)}">${x.c?`<span class="cu c${x.c}" aria-label="${CUS[x.c][0]}">${CUS[x.c][1]}</span>`:''}<b>${esc(x.n)}</b><small>${esc(x.s)}</small>${x.pts?`<span class="pps">${pips('',x.pts[1],x.pts[1]-x.pts[0])}</span>`:''}</button>`).join('')||'<p class="cnt">Nada aqui.</p>'}</div>`:''}</div>`}
 function pintaBar(){let el=document.getElementById('acb');if(!el){el=document.createElement('div');el.id='acb';el.setAttribute('role','region');el.setAttribute('aria-label','Barra de ações');document.body.append(el)}
  let h='';try{h=barraH()}catch(e){console.error(e)}const y=el.querySelector('.acg')?.scrollTop||0;el.innerHTML=h;el.hidden=!h;document.body.classList.toggle('tembar',!!h);
@@ -3488,7 +3639,7 @@ document.addEventListener('click',e=>{const el=document.getElementById('acb');if
  if(d.bam!=null&&d.bac!=null){const m=MAGIAS.find(x=>x.id==d.bam);if(d.bac){const r=R.rec.find(x=>x.id==d.bac),t=r?r.q:R.esp[+d.bac.slice(2)],g=gasto(f,d.bac,t);if(g>=t)return;f.v[d.bac]=String(g+1)}
   marcaT(f,m&&custo(m.t));salva(f);return draw()}
  if(d.verIt){const x=document.querySelector(`.it[data-id="${d.verIt}"]`);if(x){const q=x.closest('[data-pn]');if(q)mostraFa(q.dataset.pn);x.open=true;x.scrollIntoView({block:'center'})}return}
- if(b.classList.contains('rl')&&d.r=='atk'){marcaT(f,'a');setTimeout(pintaBar,0)}});
+ if(b.classList.contains('rl')&&(d.r=='atk'||d.atk)){const c=b.closest('.acd');marcaT(f,c?c.dataset.tu||'a':'a');setTimeout(pintaBar,0)}});
 
 const inp=(f,k,l,o='')=>`<label ${o.includes('g2')?'class="g2"':''}>${l}<input class="fi" id="f-${k}" data-k="${k}" value="${esc(f.v[k])}" autocomplete="off"${o.includes('n')?' inputmode="numeric"':''}></label>`;
 const chk=(f,k,l)=>`<label class="ck"><input type="checkbox" id="f-${k}" data-k="${k}"${f.v[k]?' checked':''}>${l}</label>`;
