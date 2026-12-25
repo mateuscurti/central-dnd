@@ -2982,6 +2982,10 @@ async function escoa(){if(rodando||!col)return;rodando=true;
 const VZ=x=>x===undefined||x===null||x==='',ARR=['atk','mag','eq'],sj=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k)=>(o[k]=v[k],o),{}):v),igual=(a,b)=>sj(a||[])==sj(b||[]);
 const limpaV=v=>Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>/^[a-z0-9-]{1,30}$/.test(k)&&!VZ(x)&&['string','boolean','number'].includes(typeof x)).map(([k,x])=>[k,x===true?true:String(x)]));
 const corpoF=f=>clone({v:limpaV(f.v),atk:f.atk||[],mag:f.mag||[],eq:f.eq||[]});
+// tira entradas repetidas (iguais em tudo) das listas da ficha
+const dedupL=L=>{const z=new Set;return(L||[]).filter(x=>{const k=sj(x);if(z.has(k))return false;z.add(k);return true})},dedupF=o=>{for(const a of ARR)o[a]=dedupL(o[a]);return o};
+// marca de versão em cada gravação: o banco recusa gravação de site antigo (que duplicava itens)
+const CVs=()=>'3:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // junta a ficha daqui com a que chegou: o que mudou aqui desde a última sincronia vale; o resto vem de lá
 function junta(b,r,l){const v={};for(const k of new Set([...Object.keys(l.v),...Object.keys(r.v)])){const x=l.v[k]!==b.v[k]?l.v[k]:r.v[k];if(!VZ(x))v[k]=x}const o={v};
  for(const a of ARR)o[a]=igual(l[a],b[a])?r[a]:igual(r[a],b[a])?l[a]:juntaL(a,b[a],r[a],l[a]);return o}
@@ -2990,9 +2994,14 @@ const chL=(a,x)=>a=='eq'?JSON.stringify([x.id||'',x.n||'',x.dm||0]):a=='mag'?Str
 function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l],vis=new Set;for(const x of r){const k=chL(a,x);if(vis.has(k))continue;vis.add(k);const falta=n(r,k)-n(b,k)-Math.max(0,n(l,k)-n(b,k));if(falta>0)o.push(...r.filter(y=>chL(a,y)==k).slice(-falta))}return o}
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
-async function escoaM(){if(rodM||!DB||NV!='ok')return;rodM=true;
+// versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
+const VER='1798227524';let VELHO=false;
+function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
+async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
+setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
+async function escoaM(){if(rodM||!DB||NV!='ok'||VELHO)return;rodM=true;
  for(let i;(i=Object.keys(filaM)[0]);){delete filaM[i];const f=pegaF(i);if(!f||!f.camp)continue;const l=corpoF(f),b=BASE[i];nuvemM='indo';estado();
-  try{if(!b||!MS[i]){if(FS[i]){await DB.doc(MP(f.camp,i)).set({...l,id:i,dono:EU.id,camp:f.camp,at:f.at});BASE[i]=l}}else{const d=difere(b,l);if(d){await DB.doc(MP(f.camp,i)).update({...d,at:f.at});BASE[i]=l}}nuvemM='ok'}
+  try{if(!b||!MS[i]){if(FS[i]){await DB.doc(MP(f.camp,i)).set({...l,id:i,dono:EU.id,camp:f.camp,at:f.at,cv:CVs()});BASE[i]=l}}else{const d=difere(b,l);if(d){await DB.doc(MP(f.camp,i)).update({...d,at:f.at,cv:CVs()});BASE[i]=l}}nuvemM='ok'}
   catch(e){nuvemM='erro';if(e&&e.code=='unavailable'){filaM[i]=1;setTimeout(escoaM,4000)}else if(e&&e.code=='invalid_argument'&&b)delete BASE[i];break}}
  rodM=false;estado()}
 let tm,tmM;function salva(f){f.at=Math.max(Date.now(),f.at+1);const meu=FS[f.id]===f;if(meu)hNota(f);if(meu)gravaLocal();estado();
@@ -3010,9 +3019,9 @@ function recebeMesa(s){let m=false,cache=s.metadata.fromCache;const vi={};
  for(const d of s.docs){const x=d.data();if(!x||typeof x.v!='object')continue;const i=d.id,r=corpoF(x),pend=d.metadata&&d.metadata.hasPendingWrites;vi[i]=1;
   MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};if(pend)continue;
   let f=FS[i];if(f&&f.del){if(!cache)DB.doc(MP(x.camp,i)).delete().catch(()=>{});continue}
-  if(x.dono==EU.id){if(!f){f=FS[i]={id:i,at:MS[i].at,camp:MS[i].camp,...clone(r)};BASE[i]=r;m=true;continue}if(cache)continue}
-  else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...clone(r)};BASE[i]=r;m=true;continue}}
-  const l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=junta(b,r,l);BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(difere(r,n)&&!filaM[i]){filaM[i]=1;setTimeout(escoaM,50)}}
+  if(x.dono==EU.id){if(!f){f=FS[i]={id:i,at:MS[i].at,camp:MS[i].camp,...dedupF(clone(r))};BASE[i]=r;m=true;if(!cache&&!igual(corpoF(f),r)){filaM[i]=1;setTimeout(escoaM,50)}continue}if(cache)continue}
+  else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...dedupF(clone(r))};BASE[i]=r;m=true;if(!cache&&!igual(corpoF(OS[i]),r)){filaM[i]=1;setTimeout(escoaM,50)}continue}}
+  const l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=dedupF(junta(b,r,l));BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(difere(r,n)&&!filaM[i]){filaM[i]=1;setTimeout(escoaM,50)}}
  if(!cache)for(const i of new Set([...Object.keys(MS),...Object.keys(BASE)]))if(!vi[i]){if(FS[i]&&FS[i].camp&&!BASE[i])continue;const t=MS[i]||BASE[i];delete MS[i];delete OS[i];delete BASE[i];if(t&&FS[i]&&FS[i].camp&&!filaM[i]){delete FS[i].camp;salva(FS[i])}m=true}
  if(!cache&&!Object.keys(filaM).length&&!rodM)nuvemM='ok';
  lsg(BV+':'+EU.id,Object.fromEntries(Object.entries(BASE).filter(([i])=>FS[i])));gravaLocal();mexeu()}
