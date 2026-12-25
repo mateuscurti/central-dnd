@@ -2978,14 +2978,14 @@ async function escoa(){if(rodando||!col)return;rodando=true;
   try{await col.doc(i).set(clone(FS[i]));nuvem='ok'}
   catch(e){nuvem=e&&e.code=='invalid_argument'?'':'erro';if(e&&['invalid_argument','revoked','not_granted'].includes(e.code))col=null;break}}
  rodando=false;estado()}
-const VZ=x=>x===undefined||x===null||x==='',ARR=['atk','mag','eq'],igual=(a,b)=>JSON.stringify(a||[])==JSON.stringify(b||[]);
+const VZ=x=>x===undefined||x===null||x==='',ARR=['atk','mag','eq'],sj=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k)=>(o[k]=v[k],o),{}):v),igual=(a,b)=>sj(a||[])==sj(b||[]);
 const limpaV=v=>Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>/^[a-z0-9-]{1,30}$/.test(k)&&!VZ(x)&&['string','boolean','number'].includes(typeof x)).map(([k,x])=>[k,x===true?true:String(x)]));
 const corpoF=f=>clone({v:limpaV(f.v),atk:f.atk||[],mag:f.mag||[],eq:f.eq||[]});
 // junta a ficha daqui com a que chegou: o que mudou aqui desde a última sincronia vale; o resto vem de lá
 function junta(b,r,l){const v={};for(const k of new Set([...Object.keys(l.v),...Object.keys(r.v)])){const x=l.v[k]!==b.v[k]?l.v[k]:r.v[k];if(!VZ(x))v[k]=x}const o={v};
  for(const a of ARR)o[a]=igual(l[a],b[a])?r[a]:igual(r[a],b[a])?l[a]:juntaL(a,b[a],r[a],l[a]);return o}
 // os dois lados mexeram na lista: fica a daqui e entra só o que foi ACRESCENTADO do outro lado (item editado não conta como novo)
-const chL=(a,x)=>a=='eq'?JSON.stringify([x.id||'',x.n||'',x.dm||0]):a=='mag'?String(x.id||JSON.stringify(x)):JSON.stringify(x[0]??x);
+const chL=(a,x)=>a=='eq'?JSON.stringify([x.id||'',x.n||'',x.dm||0]):a=='mag'?String(x.id||sj(x)):sj(x[0]??x);
 function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l],vis=new Set;for(const x of r){const k=chL(a,x);if(vis.has(k))continue;vis.add(k);const falta=n(r,k)-n(b,k)-Math.max(0,n(l,k)-n(b,k));if(falta>0)o.push(...r.filter(y=>chL(a,y)==k).slice(-falta))}return o}
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
