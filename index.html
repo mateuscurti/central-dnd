@@ -2967,12 +2967,16 @@ const nomeF=f=>f.v.nome||'Sem nome';
 const EK='central-eu',BV='central-base',lsj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},lsg=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},clone=x=>JSON.parse(JSON.stringify(x));
 const logado=()=>!!(EU.nome&&EU.id&&['ok','busca','lento','caiu'].includes(NV));
 let EU=lsj(EK,{}),NV='busca',DB=null,col=null,fila={},filaM={},rodando=false,nuvem='',nuvemM='',velhoC=false;
-const CP_={},JG={},MS={},OS={},CB={},MZ={},PVW={},PVS={};let BASE={};
+const CP_={},JG={},MS={},OS={},CB={},MZ={},PVW={},PVS={},ERRM={},CVK={};let BASE={};
+// quem pode gravar uma ficha da campanha: o dono e o mestre (ou o criador) da campanha. É a mesma regra do banco.
+const podeG=f=>!!f&&(FS[f.id]===f||!!EU.id&&(f.dono==EU.id||!!(f.camp&&CP_[f.camp]&&(CP_[f.camp].mestre==EU.id||CP_[f.camp].dono==EU.id))));
+// desfaz a mudança local numa ficha que esta conta não pode gravar
+function voltaF(f){const b=BASE[f.id];if(b){for(const a of ARR)f[a]=clone(b[a]);f.v=clone(b.v)}ERRM[f.id]={n:9,msg:'Só o dono da ficha e o mestre da campanha podem mudar esta ficha. A mudança foi desfeita.'};setTimeout(draw,0)}
 // cada login tem a sua gaveta neste navegador. Fichas feitas antes de existir login vão para o primeiro que entrar
 function gaveta(id){FK=FV+':'+id;BASE=lsj(BV+':'+id,null)||lsj(BV,{});FS=ler();const a=lsj(FV,null);if(a)for(const i in a)if(boa(a[i])&&(!FS[i]||a[i].at>FS[i].at))FS[i]=a[i];gravaLocal();if(local&&a)try{localStorage.removeItem(FV);localStorage.removeItem(BV)}catch{}}
 const pegaF=i=>FS[i]&&!FS[i].del?FS[i]:OS[i]||PVW[i]||null;
 const msgs={'':'Salvo neste navegador',ok:'Salvo neste navegador e na sua conta',indo:'Salvando na sua conta…',erro:'Salvo neste navegador. A cópia na sua conta falhou.'},msgM={'':'Salvo aqui. Esperando conexão com a campanha.',ok:'Salvo na campanha',indo:'Salvando na campanha…',erro:'Não salvou na campanha. Nova tentativa na próxima mudança.'};
-const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&f.camp?msgM[nuvemM]:local?msgs[nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
+const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f))?'Não salva: só para ver':f&&f.camp?(ERRM[f.id]&&nuvemM!='indo'?ERRM[f.id].msg:msgM[nuvemM]):local?msgs[nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
 function gravaLocal(){try{const d=ler();for(const i in d)if(!FS[i]||d[i].at>FS[i].at)FS[i]=d[i];if(Object.keys(FS).length)localStorage.setItem(FK,JSON.stringify(FS));else localStorage.getItem(FK);local=true}catch{local=false}}
 async function escoa(){if(rodando||!col)return;rodando=true;
  for(let i;(i=Object.keys(fila)[0]);){delete fila[i];nuvem='indo';estado();
@@ -2987,7 +2991,10 @@ const dedupL=L=>{const z=new Set;return(L||[]).filter(x=>{const k=sj(x);if(z.has
 // marca de versão em cada gravação: o banco recusa gravação de site antigo (que duplicava itens)
 const CVs=()=>'3:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // junta a ficha daqui com a que chegou: o que mudou aqui desde a última sincronia vale; o resto vem de lá
-function junta(b,r,l){const v={};for(const k of new Set([...Object.keys(l.v),...Object.keys(r.v)])){const x=l.v[k]!==b.v[k]?l.v[k]:r.v[k];if(!VZ(x))v[k]=x}const o={v};
+// vida, temporários, espaços de magia, Dados de Vida e usos gastos: se os dois lados mudaram, soma as duas mudanças (dano de dois lados ao mesmo tempo conta duas vezes)
+const CONT=k=>/^(pv|pvtemp|dvg|eg\d|u-[a-z0-9-]+)$/.test(k),nnC=x=>{if(VZ(x))return null;const n=REG.nu(x);return Number.isFinite(n)?n:NaN};
+function somaC(k,b,r,l,mx){const z=k=='pv'?(mx>0?mx:NaN):0,B=nnC(b)??z,R=nnC(r)??z,L=nnC(l)??z;if(![B,R,L].every(Number.isFinite))return l;let x=Math.max(0,R+(L-B));if(k=='pv'&&mx>0)x=Math.min(mx,x);return String(x)}
+function junta(b,r,l,mx){const v={};for(const k of new Set([...Object.keys(l.v),...Object.keys(r.v)])){const x=l.v[k]!==b.v[k]?(r.v[k]!==b.v[k]&&CONT(k)?somaC(k,b.v[k],r.v[k],l.v[k],mx):l.v[k]):r.v[k];if(!VZ(x))v[k]=x}const o={v};
  for(const a of ARR)o[a]=igual(l[a],b[a])?r[a]:igual(r[a],b[a])?l[a]:juntaL(a,b[a],r[a],l[a]);return o}
 // os dois lados mexeram na lista: fica a daqui e entra só o que foi ACRESCENTADO do outro lado (item editado não conta como novo)
 const chL=(a,x)=>a=='eq'?JSON.stringify([x.id||'',x.n||'',x.dm||0]):a=='mag'?String(x.id||sj(x)):sj(x[0]??x);
@@ -2995,16 +3002,29 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l]
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798227524';let VELHO=false;
+const VER='1798347041';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
-async function escoaM(){if(rodM||!DB||NV!='ok'||VELHO)return;rodM=true;
- for(let i;(i=Object.keys(filaM)[0]);){delete filaM[i];const f=pegaF(i);if(!f||!f.camp)continue;const l=corpoF(f),b=BASE[i];nuvemM='indo';estado();
-  try{if(!b||!MS[i]){if(FS[i]){await DB.doc(MP(f.camp,i)).set({...l,id:i,dono:EU.id,camp:f.camp,at:f.at,cv:CVs()});BASE[i]=l}}else{const d=difere(b,l);if(d){await DB.doc(MP(f.camp,i)).update({...d,at:f.at,cv:CVs()});BASE[i]=l}}nuvemM='ok'}
-  catch(e){nuvemM='erro';if(e&&e.code=='unavailable'){filaM[i]=1;setTimeout(escoaM,4000)}else if(e&&e.code=='invalid_argument'&&b)delete BASE[i];break}}
- rodM=false;estado()}
-let tm,tmM;function salva(f){f.at=Math.max(Date.now(),f.at+1);const meu=FS[f.id]===f;if(meu)hNota(f);if(meu)gravaLocal();estado();
+const mxF=f=>{try{return vidaF(f).mx}catch{return 0}};
+// junta a versão que está no banco com a daqui (quando outra pessoa gravou antes)
+function chegou(f,x){const i=f.id,r=corpoF(x),l=corpoF(f),b=BASE[i]||r,n=dedupF(junta(b,r,l,mxF(f)));CVK[i]=String(x.cv||'');MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};BASE[i]=r;if(!igual(n,l)){Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;if(FS[i]===f){hBase(f);gravaLocal()}mexeu()}}
+async function escoaM(){if(rodM||!DB||NV!='ok'||VELHO)return;rodM=true;let pausa=0;
+ for(let i;(i=Object.keys(filaM)[0]);){delete filaM[i];const f=pegaF(i);if(!f||!f.camp)continue;
+  if(!podeG(f)){voltaF(f);continue}
+  nuvemM='indo';estado();let ok=false,e0=null;
+  for(let t=0;t<4&&!ok;t++){const l=corpoF(f),b=BASE[i],p=MP(f.camp,i),cv=CVs();
+   try{if(!b||!MS[i]){if(FS[i]){await DB.doc(p).set({...l,id:i,dono:EU.id,camp:f.camp,at:f.at,cv,cva:CVK[i]||''});BASE[i]=l;CVK[i]=cv}}
+    else{const d=difere(b,l);if(d){await DB.doc(p).update({...d,at:f.at,cv,cva:CVK[i]||''});BASE[i]=l;CVK[i]=cv}}ok=true}
+   catch(e){e0=e;if(!e||e.code!='invalid_argument'||t==3)break;
+    // o banco recusou: quase sempre é porque outra pessoa gravou nesta ficha um instante antes. Pega a versão nova, junta e tenta de novo.
+    try{const x=await DB.doc(p).get();if(x&&typeof x.v=='object')chegou(f,x);else if(FS[i]){delete BASE[i];delete MS[i];delete CVK[i]}else break}catch(e2){e0=e2;break}}}
+  if(ok){delete ERRM[i];nuvemM='ok'}
+  else{const u=e0&&['unavailable','resource_exhausted','deadline_exceeded'].includes(e0.code),q=((ERRM[i]||{}).n||0)+1;nuvemM='erro';
+   ERRM[i]={n:q,msg:u?'Sem conexão com a campanha. Salvo aqui; tento de novo sozinho.':'Não salvou na campanha: o banco recusou a gravação. Faça a mudança de novo; se continuar, recarregue a página.'};
+   if(u){filaM[i]=1;pausa=Math.min(60000,4000*2**Math.min(4,q-1));break}}}
+ rodM=false;estado();if(pausa)setTimeout(escoaM,pausa)}
+let tm,tmM;function salva(f){const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();estado();
  if(f.camp&&!f.del){filaM[f.id]=1;clearTimeout(tmM);tmM=setTimeout(escoaM,350)}else if(meu){fila[f.id]=1;clearTimeout(tm);tm=setTimeout(escoa,900)}}
 addEventListener('pagehide',()=>{escoa();escoaM()});
 addEventListener('storage',e=>{if(e.key==FK)recebe(Object.values(ler()))});
@@ -3017,11 +3037,11 @@ function recebe(l,nv){let m=false;for(const f of l)if(boa(f)&&(!FS[f.id]||f.at>F
  if(m){gravaLocal();mexeu()}}
 function recebeMesa(s){let m=false,cache=s.metadata.fromCache;const vi={};
  for(const d of s.docs){const x=d.data();if(!x||typeof x.v!='object')continue;const i=d.id,r=corpoF(x),pend=d.metadata&&d.metadata.hasPendingWrites;vi[i]=1;
-  MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};if(pend)continue;
+  MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};if(pend)continue;CVK[i]=String(x.cv||'');
   let f=FS[i];if(f&&f.del){if(!cache)DB.doc(MP(x.camp,i)).delete().catch(()=>{});continue}
   if(x.dono==EU.id){if(!f){f=FS[i]={id:i,at:MS[i].at,camp:MS[i].camp,...dedupF(clone(r))};BASE[i]=r;m=true;if(!cache&&!igual(corpoF(f),r)){filaM[i]=1;setTimeout(escoaM,50)}continue}if(cache)continue}
-  else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...dedupF(clone(r))};BASE[i]=r;m=true;if(!cache&&!igual(corpoF(OS[i]),r)){filaM[i]=1;setTimeout(escoaM,50)}continue}}
-  const l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=dedupF(junta(b,r,l));BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(difere(r,n)&&!filaM[i]){filaM[i]=1;setTimeout(escoaM,50)}}
+  else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...dedupF(clone(r))};BASE[i]=r;m=true;if(!cache&&podeG(OS[i])&&!igual(corpoF(OS[i]),r)){filaM[i]=1;setTimeout(escoaM,50)}continue}}
+  const pg=x.dono==EU.id||podeG(f),l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=pg?dedupF(junta(b,r,l,mxF(f))):dedupF(clone(r));if(!pg&&ERRM[i]&&ERRM[i].n<9)delete ERRM[i];BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(pg&&difere(r,n)&&!filaM[i]&&!(ERRM[i]&&ERRM[i].n>=2)){filaM[i]=1;setTimeout(escoaM,50)}}
  if(!cache)for(const i of new Set([...Object.keys(MS),...Object.keys(BASE)]))if(!vi[i]){if(FS[i]&&FS[i].camp&&!BASE[i])continue;const t=MS[i]||BASE[i];delete MS[i];delete OS[i];delete BASE[i];if(t&&FS[i]&&FS[i].camp&&!filaM[i]){delete FS[i].camp;salva(FS[i])}m=true}
  if(!cache&&!Object.keys(filaM).length&&!rodM)nuvemM='ok';
  lsg(BV+':'+EU.id,Object.fromEntries(Object.entries(BASE).filter(([i])=>FS[i])));gravaLocal();mexeu()}
@@ -3282,13 +3302,13 @@ ${c.g.length?`<ul class="his pal-l">${c.g.map(t=>`<li>⚠ ${esc(t)}</li>`).join(
  ${donos.map(u=>{const l=fs.filter(f=>f.dono==u).sort((a,b)=>nomeF(a).localeCompare(nomeF(b),'pt'));return`<h3>${esc(u==EU.id?(EU.nome||'Você')+' (você)':nomeJ(u))}</h3>${l.map(card).join('')||'<p class="cnt">Nenhuma ficha.</p>'}`}).join('')}`}
 
 // painel: abrir a ficha de qualquer pessoa na tela de ficha, só para ver
-const soVer=f=>!!f&&PVW[f.id]===f;
+const soVer=f=>!!f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-paabre]');if(!b||!ehAdm())return;const id=b.dataset.paabre;
  const f=FS[id]&&!FS[id].del?FS[id]:OS[id];if(!f||!FS[id]&&!(f.camp&&ehM(f.camp))){const x=paFichas().find(y=>y.id==id);if(!x)return;PVS[id]=clone(x);PVW[id]=clone(x)}
  vaiT('ficha',{ficha:id})});
 {const tF0=telaFicha;telaFicha=function(){const f=F(),h=tF0();if(!soVer(f))return h;
- return`<div class="sover" role="note"><b>Só para ver.</b> Esta ficha é de ${esc(nomeJ(f.dono))}. Você pode olhar tudo, mas nenhuma mudança fica salva. <button class="btn" data-pavolta="1">Voltar ao Painel</button></div>`+h.replace(/(<[^>]*class="[^"]*"[^>]*>)(Salvo neste navegador[^<]*|Salvando na sua conta…)(<)/,'$1Não salva: só para ver$3')}}
-{const sv0=salva;salva=function(f){if(soVer(f)){PVW[f.id]=clone(PVS[f.id]);V.sover=1;setTimeout(draw,0);return}return sv0(f)}}
+ return`<div class="sover" role="note"><b>Só para ver.</b> Esta ficha é de ${esc(nomeJ(f.dono))}. Você pode olhar tudo, mas nenhuma mudança fica salva. <button class="btn" data-pavolta="1">Voltar ao Painel</button></div>`+h.replace(/(<[^>]*class="[^"]*"[^>]*>)(Salvo neste navegador[^<]*|Salvando na sua conta…|Salvo na campanha|Salvando na campanha…|Não salvou na campanha[^<]*|Sem conexão com a campanha[^<]*|Só o dono da ficha[^<]*|Não salva: só para ver)(<)/,'$1Não salva: só para ver$3')}}
+{const sv0=salva;salva=function(f){if(soVer(f)){if(PVW[f.id]===f)PVW[f.id]=clone(PVS[f.id]);else{voltaF(f);delete ERRM[f.id]}V.sover=1;setTimeout(draw,0);return}return sv0(f)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pavolta]'))vaiT('painel')});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-paok]');if(!b||!ehAdm())return;OPC.ok[b.dataset.paok]=Date.now();gravaCfg();redes()});
