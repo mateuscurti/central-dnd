@@ -2968,8 +2968,8 @@ const EK='central-eu',BV='central-base',lsj=(k,d)=>{try{return JSON.parse(localS
 const logado=()=>!!(EU.nome&&EU.id&&['ok','busca','lento','caiu'].includes(NV));
 let EU=lsj(EK,{}),NV='busca',DB=null,col=null,fila={},filaM={},rodando=false,nuvem='',nuvemM='',velhoC=false;
 const CP_={},JG={},MS={},OS={},CB={},MZ={},PVW={},PVS={},ERRM={},CVK={};let BASE={};
-// quem pode gravar uma ficha da campanha: o dono e o mestre (ou o criador) da campanha. É a mesma regra do banco.
-const podeG=f=>!!f&&(FS[f.id]===f||!!EU.id&&(f.dono==EU.id||!!(f.camp&&CP_[f.camp]&&(CP_[f.camp].mestre==EU.id||CP_[f.camp].dono==EU.id))));
+// quem pode gravar uma ficha da campanha: o dono, o mestre (ou o criador) da campanha e o dono do site. É a mesma regra do banco.
+const podeG=f=>!!f&&(FS[f.id]===f||!!EU.id&&(f.dono==EU.id||EU.id==='GJR0hI74tIYfbWqNv57JC03F4fD3'&&!!f.camp&&OS[f.id]===f||!!(f.camp&&CP_[f.camp]&&(CP_[f.camp].mestre==EU.id||CP_[f.camp].dono==EU.id))));
 // desfaz a mudança local numa ficha que esta conta não pode gravar
 function voltaF(f){const b=BASE[f.id];if(b){for(const a of ARR)f[a]=clone(b[a]);f.v=clone(b.v)}ERRM[f.id]={n:9,msg:'Só o dono da ficha e o mestre da campanha podem mudar esta ficha. A mudança foi desfeita.'};setTimeout(draw,0)}
 // cada login tem a sua gaveta neste navegador. Fichas feitas antes de existir login vão para o primeiro que entrar
@@ -3002,7 +3002,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l]
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798347041';let VELHO=false;
+const VER='1798350206';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -3304,7 +3304,7 @@ ${c.g.length?`<ul class="his pal-l">${c.g.map(t=>`<li>⚠ ${esc(t)}</li>`).join(
 // painel: abrir a ficha de qualquer pessoa na tela de ficha, só para ver
 const soVer=f=>!!f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-paabre]');if(!b||!ehAdm())return;const id=b.dataset.paabre;
- const f=FS[id]&&!FS[id].del?FS[id]:OS[id];if(!f||!FS[id]&&!(f.camp&&ehM(f.camp))){const x=paFichas().find(y=>y.id==id);if(!x)return;PVS[id]=clone(x);PVW[id]=clone(x)}
+ const f=FS[id]&&!FS[id].del?FS[id]:OS[id];if(!f||!FS[id]&&!(OS[id]===f&&podeG(f))){const x=paFichas().find(y=>y.id==id);if(!x)return;PVS[id]=clone(x);PVW[id]=clone(x)}
  vaiT('ficha',{ficha:id})});
 {const tF0=telaFicha;telaFicha=function(){const f=F(),h=tF0();if(!soVer(f))return h;
  return`<div class="sover" role="note"><b>Só para ver.</b> Esta ficha é de ${esc(nomeJ(f.dono))}. Você pode olhar tudo, mas nenhuma mudança fica salva. <button class="btn" data-pavolta="1">Voltar ao Painel</button></div>`+h.replace(/(<[^>]*class="[^"]*"[^>]*>)(Salvo neste navegador[^<]*|Salvando na sua conta…|Salvo na campanha|Salvando na campanha…|Não salvou na campanha[^<]*|Sem conexão com a campanha[^<]*|Só o dono da ficha[^<]*|Não salva: só para ver)(<)/,'$1Não salva: só para ver$3')}}

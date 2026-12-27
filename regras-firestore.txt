@@ -76,7 +76,7 @@ service cloud.firestore {
       allow create: if dentro() && request.resource.data.dono == eu() && request.resource.data.camp == c && naCamp()
         && request.resource.data.get('cv', '').matches('3:.*');
       allow update: if dentro() && request.resource.data.dono == resource.data.dono && request.resource.data.camp == c
-        && (resource.data.dono == eu() || manda(c))
+        && (resource.data.dono == eu() || manda(c) || donoSite())
         && request.resource.data.get('cv', '').matches('3:.*') && request.resource.data.get('cv', '') != resource.data.get('cv', '')
         && request.resource.data.get('cva', '') == resource.data.get('cv', '');
       allow delete: if dentro() && (resource == null || resource.data.dono == eu() || manda(c));
