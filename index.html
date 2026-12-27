@@ -2394,11 +2394,11 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
  // 1. atributos: valor digitado + antecedente + talentos + nível 20
  R.at={};AB.forEach((x,i)=>{const b=nu(v['at'+i]);R.at[x]={b,v:b??10,f:[['Valor digitado',b??10]]}});
  const sobe=(x,n,src,teto)=>{const o=R.at[x],g=Math.max(0,Math.min(n,teto-o.v));o.v+=g;o.f.push([src+(g<n?' (limite '+teto+')':''),g])};
- if(a&&a.at.length==6){const NA6=a.at.map(k=>({v:k,t:NA[k]}));const r=E('ant',`Atributos de ${a.n}`,1,[{v:'21',t:'+2 em um atributo e +1 em outro'},{v:'111',t:'+1 em três atributos'},{v:'ja',t:'Já somei nos valores que digitei',d:'A ficha não soma nada'}],'Antecedente: '+a.n)[0];
+ if(a&&a.at.length==6){const NA6=a.at.map(k=>({v:k,t:NA[k]}));const r=E('ant',`Atributos de ${a.n}`,1,[{v:'21',t:'+2 em um atributo e +1 em outro'},{v:'111',t:'+1 em três atributos'},{v:'ja',t:'Já somei nos valores que digitei',d:'A ficha não soma nada, e a conferência da compra de pontos não vai bater'}],'Antecedente: '+a.n)[0];
   if(r=='21'){const d=E('ant-2','+2 em',1,NA6,'Antecedente: '+a.n)[0];if(d){sobe(d,2,'Antecedente',20);const u=E('ant-1','+1 em',1,NA6.filter(o=>o.v!=d),'Antecedente: '+a.n)[0];if(u)sobe(u,1,'Antecedente',20)}}
   else if(r=='111')E('ant-3','+1 em três atributos',3,NA6,'Antecedente: '+a.n).forEach(q=>sobe(q,1,'Antecedente',20))}
  else if(a){const[x,y,z]=a.at,par=[];for(const i of a.at)for(const j of a.at)if(i!=j)par.push({v:i+'2'+j+'1',t:`+2 em ${NA[i]} e +1 em ${NA[j]}`});
-  const r=E('ant',`Atributos de ${a.n}`,1,[...par,{v:'tres',t:`+1 em ${NA[x]}, ${NA[y]} e ${NA[z]}`},{v:'ja',t:'Já somei nos valores que digitei',d:'A ficha não soma nada'}],'Antecedente: '+a.n)[0];
+  const r=E('ant',`Atributos de ${a.n}`,1,[...par,{v:'tres',t:`+1 em ${NA[x]}, ${NA[y]} e ${NA[z]}`},{v:'ja',t:'Já somei nos valores que digitei',d:'A ficha não soma nada, e a conferência da compra de pontos não vai bater'}],'Antecedente: '+a.n)[0];
   if(r=='tres')a.at.forEach(q=>sobe(q,1,'Antecedente',20));else if(r&&r!='ja'){sobe(r.slice(0,3),2,'Antecedente',20);sobe(r.slice(4,7),1,'Antecedente',20)}}
  // conjuração da classe
  const terc=sid&&TERC[sid];R.cj=k&&k.cj||terc&&terc[0]||'';R.lista=terc?terc[1]:c&&c.n;
@@ -3002,7 +3002,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l]
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798350206';let VELHO=false;
+const VER='1798353168';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -3692,7 +3692,8 @@ const tile=(k,l,v,s='')=>`<button class="tl" data-conta="${k}" id="t-c-${k}"><sp
 const ANTIGO={ca:'CA',iniciativa:'Iniciativa',desloc:'Deslocamento',prof:'Proficiência',passiva:'Percepção Passiva',pvmax:'PV máximos',tamanho:'Tamanho',dv:'Dados de Vida',conj:'Atributo de conjuração',cd:'CD de magia',atm:'Ataque mágico'};
 const velhos=f=>Object.keys(f.v).filter(k=>ANTIGO[k]||/^(mod|sv|et)\d$/.test(k)||/^b-(?!aj-)/.test(k)||/^svp\d$/.test(k));
 const CUSTO={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
-const metodo=f=>{const v=[0,1,2,3,4,5].map(i=>REG.nu(f.v['at'+i])),m=f.v.met||'',ch=v.every(x=>x!==null);
+const metodo=f=>{const r=metodo0(f);return(f.v['e-ant']=='ja'&&f.v.antecedente&&/^(pontos|padrao)$/.test(f.v.met||'')?'<b>Atenção:</b> você marcou que já somou o aumento do antecedente nestes valores, e por isso a conferência abaixo pode acusar erro. O certo é digitar os valores sem o aumento e escolher em “Atributos de '+esc(f.v.antecedente)+'” onde vão o +2 e o +1 (ou +1 em três). A ficha soma sozinha. ':'')+r};
+const metodo0=f=>{const v=[0,1,2,3,4,5].map(i=>REG.nu(f.v['at'+i])),m=f.v.met||'',ch=v.every(x=>x!==null);
  if(m=='pontos'){if(v.some(x=>x!==null&&!(x in CUSTO)))return'Na compra de pontos, cada valor vai de 8 a 15.';const g=v.reduce((a,x)=>a+(x===null?0:CUSTO[x]),0);return`${g} de 27 pontos gastos${g>27?'. Passou do limite.':g<27?`, sobram ${27-g}.`:'.'}`}
  if(m=='padrao')return ch&&[...v].sort((a,b)=>b-a).join()=='15,14,13,12,10,8'?'Conjunto padrão completo.':'Use cada um destes valores uma vez: 15, 14, 13, 12, 10 e 8.';
  return ch?'':'Digite os seis valores que vocês jogaram (4d6, somando os três maiores).'};
