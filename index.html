@@ -2908,8 +2908,17 @@ const cTx=t=>{const h=s=>lk(esc(s).replace(/&#60;(\/?)b&#62;/g,'<$1b>'));return 
 const cRar=i=>{const l=i.r.split('').map(k=>CR[k]);return l.length>1?l.slice(0,-1).join(', ')+' ou '+l[l.length-1]:l[0]};
 const opC=(id,lab,vals)=>`<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${vals.map(([v,t])=>`<option value="${v}"${CV[id]===v?' selected':''}>${t}</option>`).join('')}</select>`;
 const fCofre=()=>`<input id="cq" type="search" autocomplete="off" placeholder="Buscar item mágico" aria-label="Buscar item mágico" value="${esc(CV.cq||'')}">`+opC('cr','Toda raridade',Object.entries(CR))+opC('ct','Todo tipo',Object.entries(CT))+opC('cs','Todos os livros',Object.entries(CS_))+opC('ca','Sintonização',[['1','Exige Sintonização'],['0','Não exige']])+opC('ce','Evolução',[['ev','Evoluem prontos'],['e','Podem evoluir']]);
-const cItem=i=>{CP[i.id]=()=>`<div class="body"><dl>${[['Tipo',CT[i.t]+(i.s?': '+i.s:'')],['Raridade',cRar(i)],['Sintonização',i.a?i.a=='s'?'Exige':'Exige, '+i.a:'Não exige'],...(i.al?[['Também chamado',i.al]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${cTx(i.x)}${i.e?`<p><b>Pode evoluir</b> pelas regras do Arcana Unleashed: ${i.e==1?'evolução simples':i.e==2?'evolução complexa':'evolução simples ou complexa'}.</p>`:''}<div class="foot"><span><span class="tag">Ficha resumida</span> · ${CS_[i.src]}${i.p?', p. '+i.p+(i.src=='arc'?' do PDF':''):''}</span></div></div>`;
+const cItem=i=>{CP[i.id]=()=>`<div class="body"><dl>${[['Tipo',CT[i.t]+(i.s?': '+i.s:'')],['Raridade',cRar(i)],['Sintonização',i.a?i.a=='s'?'Exige':'Exige, '+i.a:'Não exige'],...(i.al?[['Também chamado',i.al]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${cTx(i.x)}${i.e?`<p><b>Pode evoluir</b> pelas regras do Arcana Unleashed: ${i.e==1?'evolução simples':i.e==2?'evolução complexa':'evolução simples ou complexa'}.</p>`:''}${darCamps().length?`<div class="bar"><button class="btn hot" data-dar="${i.id}">Dar a um jogador</button></div>`:''}<div class="foot"><span><span class="tag">Ficha resumida</span> · ${CS_[i.src]}${i.p?', p. '+i.p+(i.src=='arc'?' do PDF':''):''}</span></div></div>`;
  const ab=S.open.includes(i.id);return`<details id="${i.id}" class="nn"${ab?' open':''}><summary><span><b>${esc(i.n)}</b><i>${esc(i.en)}</i></span><span class="k"><span>${cRar(i)}</span><span class="s">${CT[i.t]}${i.a?' · sintoniza':''}${i.ev?' · evolui':''}</span></span></summary>${ab?CP[i.id]():''}</details>`};
+// ---------- dar item mágico do menu escondido a um jogador: só mestre (ou criador) da campanha e o dono do site ----------
+const ehDonoSite=()=>EU.id==='GJR0hI74tIYfbWqNv57JC03F4fD3';
+const darCamps=()=>EU.id?Object.keys(CP_).filter(c=>CP_[c]&&(ehDonoSite()||CP_[c].mestre==EU.id||CP_[c].dono==EU.id)):[];
+const darFichas=c=>{const v=new Map;for(const f of[...Object.values(FS),...Object.values(OS)])if(f&&!f.del&&f.camp==c&&podeG(f))v.set(f.id,f);return[...v.values()].sort((a,b)=>nomeF(a).localeCompare(nomeF(b)))};
+const txItem=i=>{const tb=p=>p.slice(1).split('§').map(l=>l.split('~').join(' | ')).join('\n');const t=String(i.x).split('¶').map(p=>p[0]=='§'?tb(p):p).join('\n\n').replace(/<\/?b>/g,'').replace(/\[\[|\]\]/g,'');
+ const cab=[CT[i.t]+(i.s?' ('+i.s+')':''),cRar(i),i.a?(i.a=='s'?'exige sintonização':'exige sintonização, '+i.a):''].filter(Boolean).join(', ');return(cab+'\n\n'+t).slice(0,2000)};
+function dlgDar(id){const i=CF.it.find(x=>x.id==id);if(!i)return;const dado={};
+ dr=()=>{const cs=darCamps();jan('Dar '+esc(i.n),`<p class="cnt">Toque no personagem que vai receber o item. Ele entra no Equipamento da ficha, com a descrição. A sintonização o jogador marca na ficha.</p>${cs.map(c=>{const l=darFichas(c);return`<h3>${esc(CP_[c].nome||'Campanha')}</h3>${l.length?l.map(f=>`<div class="op"><div class="opn"><b>${esc(nomeF(f))}</b><small>${esc(nomeJ(f.dono||EU.id))}</small></div><button class="btn mai" data-darf="${f.id}" id="dar-${f.id}">${dado[f.id]?'Entregue! Dar outro':'Dar'}</button></div>`).join(''):'<p class="cnt">Nenhuma ficha nesta campanha.</p>'}`}).join('')||'<p class="cnt">Você não é mestre de nenhuma campanha.</p>'}`);
+  dg.querySelectorAll('[data-darf]').forEach(b=>b.onclick=()=>{const f=pegaF(b.dataset.darf);if(!f||!podeG(f))return;const n=i.n.slice(0,120),j=f.eq.find(e=>!e.id&&e.n==n);if(j)j.q=String((REG.nu(j.q)||1)+1);else f.eq.push({id:'',n,q:'1',d:txItem(i)});salva(f);dado[f.id]=1;dr()})};dr()}
 function cofre(){const q=norm(CV.cq||'').trim().split(' ').filter(Boolean),a=CF.it.filter(i=>q.every(w=>i._t.includes(w))&&(!CV.cr||i.r.includes(CV.cr))&&(!CV.ct||i.t==CV.ct)&&(!CV.cs||i.src==CV.cs)&&(!CV.ca||!!i.a==(CV.ca=='1'))&&(!CV.ce||i[CV.ce])),
  nm=norm(CV.cq||'').trim();if(nm)a.sort((x,y)=>(norm(y.n+' '+y.en).includes(nm)?1:0)-(norm(x.n+' '+x.en).includes(nm)?1:0));
  const fil=q.length||CV.cr||CV.ct||CV.cs||CV.ca,rg=CF.rg.filter(x=>CV.ce?x.ev&&!fil:!fil);
@@ -3002,7 +3011,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l]
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798353168';let VELHO=false;
+const VER='1798386844';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -4211,7 +4220,8 @@ $('#out').addEventListener('change',e=>{if(e.target.dataset.ci||e.target.dataset
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)clicaMesa(b)});
 let conf;
 function clicaFicha(b){const d=b.dataset,f=F();
- if(d.poe){const a=alvo();if(!a){Object.assign(S,{tab:'ficha',q:'',ficha:''});$('#q').value='';draw();scrollTo(0,0);return}const q=acha(d.poe);if(q)poe(a,q);else poeEq(a,EQUIP.find(x=>x.id==d.poe));b.textContent='Na ficha: '+nomeF(a)}
+ if(d.dar)dlgDar(d.dar);
+ else if(d.poe){const a=alvo();if(!a){Object.assign(S,{tab:'ficha',q:'',ficha:''});$('#q').value='';draw();scrollTo(0,0);return}const q=acha(d.poe);if(q)poe(a,q);else poeEq(a,EQUIP.find(x=>x.id==d.poe));b.textContent='Na ficha: '+nomeF(a)}
  else if(d.abre)abre(d.abre);
  else if(b.id=='novaf'){const n=nova();salva(n);abre(n.id);$('#f-nome').focus()}
  else if(b.id=='novap'){const n=nova();n.v.nivel='1';salva(n);W=null;abre(n.id);wAbre('cria')}
