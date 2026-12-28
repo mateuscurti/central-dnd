@@ -60,10 +60,28 @@ nav button{flex:none;border:0;background:none;color:#e5cfe4;height:48px;padding:
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 @media(max-width:760px){header svg{width:190px;top:-52px;right:-30px}header .w{padding-top:84px}nav button{padding:0 11px}}
 .cf td{vertical-align:top}.cf table{margin:0 0 12px}.cf .tw{overflow-x:auto}.cf .body{max-width:80ch}#cq{flex:1 1 220px;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}.cf .ola{margin-top:18px}@media(max-width:600px){#cq{flex-basis:100%;grid-column:1/-1}}
+/* polimento visual 2026-12 */
+html{accent-color:var(--hot);caret-color:var(--hot)}
+::selection{background:color-mix(in srgb,var(--hot) 28%,transparent)}
+button,a,summary,label,select,input,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.porta b{text-wrap:balance}
+p,.cnt{text-wrap:pretty}
+.btn,.pj button,.porta,.fab{transition:background-color .15s ease-out,border-color .15s ease-out,filter .15s ease-out,transform .12s ease-out}
+@media(hover:hover){.btn:not(:disabled):hover,.pj button:hover{border-color:var(--mut)}.btn.hot:not(:disabled):hover,.porta:hover,.fab:hover{filter:brightness(1.1)}}
+.btn:not(:disabled):active,.pj button:active,.porta:active{transform:scale(.97)}
+.fab:active{transform:scale(.93)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+select.fi{background-color:var(--fill);color:var(--ink)}
+#dlg{overscroll-behavior:contain}
+body>footer{background:var(--fill);color:var(--mut);font-size:13.5px;line-height:1.5;padding-block:18px;border-top:1px solid var(--line)}
+body>footer a,body>footer b{color:var(--ink)}
+body>footer p{margin-bottom:6px}
+@media(max-width:600px){.jogo.jogo header .w{padding-top:12px}.jogo.jogo header h1{font-size:26px}.jogo.jogo header #q{height:40px;margin-top:8px}.jogo.jogo header svg{width:132px;top:-30px;right:-24px}}
+@media(max-width:600px){body:not(.jogo) header .w{padding-top:60px}body:not(.jogo) header svg{width:150px;top:-36px;right:-20px}body:not(.jogo) header h1{font-size:36px}body:not(.jogo) header p{font-size:15.5px;margin-bottom:14px}}
 </style>
 <header><svg viewBox="0 0 360 360" aria-hidden="true"><g fill="none" stroke="#7d3a86" stroke-width="3"><circle cx="180" cy="180" r="168"/><circle cx="180" cy="180" r="150"/><path d="M180 30 310 255H50ZM180 330 50 105H310Z"/></g><path id="iris" d="M62 180Q180 78 298 180Q180 282 62 180Z" fill="#fbeff8"/><path d="M62 180Q180 78 298 180Q180 112 62 180Z" fill="#d9b7d9"/><circle cx="180" cy="180" r="50" fill="#ff6a4a"/><path d="M180 130a50 50 0 0 1 0 100a70 70 0 0 0 0-100" fill="#c8321a"/><ellipse cx="180" cy="180" rx="11" ry="44" fill="#27102c"/><circle cx="164" cy="160" r="7" fill="#fff"/></svg>
 <div class="w"><h1>Central de D&amp;D 5.5</h1><p>Magias, classes, espécies, antecedentes, talentos e equipamento em um lugar só.</p>
-<input id="q" type="search" placeholder="Buscar em tudo: Danação, Elfo, Sortudo, Espada…" aria-label="Buscar em tudo" autocomplete="off">
+<input id="q" type="search" placeholder="Buscar magia, espécie, item…" aria-label="Buscar em tudo" autocomplete="off">
 <nav class="scroll" role="tablist" id="nav"></nav></div></header>
 <style>
 main{padding-block:22px 48px}
@@ -2977,7 +2995,11 @@ function draw(){
  if(S.tab=='ficha'){const f=F();if(f)try{migraF(f)}catch{}}
  const ec=ehComp();if(ec)S.comp=S.tab;document.body.classList.toggle('jogo',!ec&&!S.q);$('#nav').innerHTML=menu().map(([k,t])=>`<button role="tab" id="t-${k}" data-tab="${k}" aria-selected="${!S.q&&(S.tab==k||k=='compendio'&&ec)}">${t}</button>`).join('');
  $('#sub').hidden=!ec||!!S.q;$('#sub').innerHTML=ec?TABS.map(([k,t])=>`<button id="t-${k}" data-tab="${k}" aria-pressed="${S.tab==k||k=='classe'&&S.tab=='invocacoes'}">${t}${k=='salvos'&&fav.length?' '+fav.length:''}</button>`).join(''):'';guarda();
- $('#flt').innerHTML=filtros();$('#out').setAttribute('aria-live',!ec&&!S.q?'off':'polite');$('#out').innerHTML=lista();estado();pinta();$('#out .fab2 [aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+ $('#flt').innerHTML=filtros();$('#out').setAttribute('aria-live',!ec&&!S.q?'off':'polite');$('#out').innerHTML=lista();estado();pinta();$('#out .fab2 [aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'center'});telaLig()}
+// mantém a tela do celular acesa com uma ficha ou campanha aberta (a mesa joga sem tocar no celular o tempo todo)
+let WL=null,WLp=null;const querLig=()=>document.visibilityState=='visible'&&!S.q&&!ehComp()&&(S.tab=='ficha'&&!!F()||S.tab=='campanhas'&&!!S.camp);
+function telaLig(){if(!navigator.wakeLock||WLp)return;const q=querLig();if(q&&!WL)WLp=navigator.wakeLock.request('screen').then(w=>{WL=w;w.addEventListener('release',()=>{if(WL===w)WL=null})}).catch(()=>{}).finally(()=>{WLp=null;if(!querLig()&&WL)telaLig()});else if(!q&&WL){const w=WL;WL=null;w.release().catch(()=>{})}}
+document.addEventListener('visibilitychange',telaLig);
 // ---------- Ficha: guarda as escolhas da pessoa; quem calcula é o motor em regras.js ----------
 const FV='central-fichas';let FK=FV;try{const i=JSON.parse(localStorage.getItem('central-eu')||'{}').id;if(i)FK=FV+':'+i}catch{}
 const ATR=['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'];
@@ -3030,7 +3052,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l]
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798474331';let VELHO=false;
+const VER='1798475064';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -3131,7 +3153,7 @@ function vant(t,x,a){const f=F(),v=[],d=[],dica=[],id=R.c&&R.c.id,L=R.L,sid=R.s&
  return{m:v.length&&!d.length?1:d.length&&!v.length?-1:0,v,d,dica}}
 const tira1=c=>{const h=[r1(20)];if(c.sorte&&h[0]==1)h.push(r1(20));return h};
 function conta20(c){const v=c.d.map(ult),i=c.m&&v.length>1?(c.m>0?v[1]>v[0]:v[1]<v[0])?1:0:0,nat=v[i],b=Math.max(nat,c.min||0);return{i,nat,b,tot:b+somaF(c.f),crit:c.atk&&nat>=(c.crit||20),erro:c.atk&&nat==1}}
-function poeR(c){RC=c;RA=true;c.h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});RH.unshift(c);if(RH.length>30)RH.pop();c.novo=1;pinta();c.novo=0}
+function poeR(c){RC=c;RA=true;try{navigator.vibrate&&navigator.vibrate(15)}catch{}c.h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});RH.unshift(c);if(RH.length>30)RH.pop();c.novo=1;pinta();c.novo=0}
 function joga20(n,f,o={}){const t=o.t?vant(o.t,o.x,o.a):{m:0,v:[],d:[],dica:[]},c={k:'d',n,f:f.slice(),m:t.m,v:t.v,ds:t.d,dica:t.dica,...o,d:[]};delete c.a;if(o.t&&R.exa)c.f.push(['Exaustão',-2*R.exa]);c.sorte=!!(o.t&&R.e&&R.e.n=='Pequenino');c.d.push(tira1(c));if(c.m)c.d.push(tira1(c));poeR(c)}
 const jogaG=g=>({...g,r:Array.from({length:g.q},()=>r1(g.l))});
 function jogaD(n,s,o={}){const p=lerD(s,o.mod,o.cir);if(!p.g.length&&!p.n)return;poeR({k:'x',n,g:p.g.map(jogaG),fx:p.n,tp:o.tp??semD(s),crit:!!o.crit,podeCrit:!!o.atk,ex:(o.ex||[]).map(e=>({...e,on:false})),...(o.ac?{ac:o.ac}:{})});if(o.crit)pinta()}
