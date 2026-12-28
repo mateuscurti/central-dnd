@@ -94,10 +94,23 @@ service cloud.firestore {
     // Tokens: todos da campanha veem; o mestre faz tudo; o dono do personagem só move o seu
     match /campanhas/{c}/tokens/{t} {
       allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
-      allow create, delete: if dentro() && (manda(c) || donoSite());
+      allow create: if dentro() && (manda(c) || donoSite()
+        || (campanha(c).get('mem', {}).get(eu(), false) == true
+            && request.resource.data.keys().hasOnly(['m', 'x', 'y', 'n', 'f', 'dono', 'cb', 'cor', 't', 'at'])
+            && request.resource.data.dono == eu() && request.resource.data.cb == ''
+            && request.resource.data.f is string && request.resource.data.f != ''
+            && get(/databases/$(database)/documents/campanhas/$(c)/fichas/$(request.resource.data.f)).data.dono == eu()));
+      allow delete: if dentro() && (manda(c) || donoSite() || resource.data.dono == eu());
       allow update: if dentro() && (manda(c) || donoSite()
         || (resource.data.dono == eu() && campanha(c).get('mem', {}).get(eu(), false) == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['x', 'y', 'at'])));
+    }
+    // Sinal no mapa: cada um grava só o próprio; quem está na campanha vê
+    match /campanhas/{c}/pings/{u} {
+      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
+      allow write: if dentro() && u == eu() && campanha(c).get('mem', {}).get(eu(), false) == true
+        && request.resource.data.keys().hasOnly(['m', 'x', 'y', 'at', 'n', 'cor'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40;
     }
     // Tokens escondidos: só o mestre vê
     match /campanhas/{c}/tokoc/{t} {
