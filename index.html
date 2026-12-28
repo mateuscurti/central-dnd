@@ -3151,7 +3151,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[],vis
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798496862';let VELHO=false;
+const VER='1798499811';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -3174,7 +3174,11 @@ async function escoaM(){if(rodM||!DB||NV!='ok'||VELHO)return;rodM=true;let pausa
    ERRM[i]={n:q,msg:u?'Sem conexão com a campanha. Salvo aqui; tento de novo sozinho.':'Não salvou na campanha: o banco recusou a gravação. Faça a mudança de novo; se continuar, recarregue a página.'};
    if(u){filaM[i]=1;pausa=Math.min(60000,4000*2**Math.min(4,q-1));break}}}
  rodM=false;estado();if(pausa)setTimeout(escoaM,pausa)}
-let tm,tmM;function salva(f){const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();estado();
+// gastar um uso de Canção da Lâmina ou de Fúria liga o efeito na ficha sozinho
+const AUTOEF={'u-cancao-da-lamina':'ef-lamina','u-furia':'ef-furia'},AUL={};
+function baseEf(f){if(f&&f.v&&!AUL[f.id])AUL[f.id]=Object.fromEntries(Object.keys(AUTOEF).map(k=>[k,+f.v[k]||0]))}
+function autoEf(f){if(!f||!f.v||!AUL[f.id])return;const o=AUL[f.id];for(const[k,e]of Object.entries(AUTOEF)){const n=+f.v[k]||0;if(n>o[k])f.v[e]=true;o[k]=n}}
+let tm,tmM;function salva(f){autoEf(f);const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();estado();
  if(f.camp&&!f.del){filaM[f.id]=1;clearTimeout(tmM);tmM=setTimeout(escoaM,350)}else if(meu){fila[f.id]=1;clearTimeout(tm);tm=setTimeout(escoa,900)}}
 addEventListener('pagehide',()=>{escoa();escoaM()});
 addEventListener('storage',e=>{if(e.key==FK)recebe(Object.values(ler()))});
@@ -4195,7 +4199,7 @@ function baItens(f){const it=[],tx={};try{itensC(f).forEach(x=>tx[x.n]=x)}catch{
 const FILS=[['tudo','Tudo'],['atk','Ataques'],['mag','Magias'],['hab','Habilidades'],['b','Ação Bônus'],['r','Reações'],['acao','Ações comuns']];
 const nAtkP=()=>{const v=R.invs||[];return v.includes('inv-lamina-sedenta')?(v.includes('inv-lamina-devoradora')?3:2):0},nAtkA=a=>a&&a.pac?Math.max(nAtk(),nAtkP()):nAtk();
 const nAtk=()=>1+(R.feat.some(x=>x.n=='Três Ataques Extras')?3:R.feat.some(x=>x.n=='Dois Ataques Extras')?2:R.feat.some(x=>/^Ataque Extra/.test(x.n))?1:0);
-function barraH(){const f=F(),naMp=S.tab=='campanhas'&&S.cv=='mapa'&&S.camp&&MV&&MV.fs&&MV.c==S.camp&&!mpManda(S.camp)&&f&&f.camp==S.camp&&FS[f.id];if(naMp)R=REG.calc(f);if(!f||S.tab!='ficha'&&!naMp||S.q||!R||!R.c)return'';const tu=turno(f),its=baItens(f),sel=its.find(x=>x.k==BA.sel);
+function barraH(){baseEf(F());const f=F(),naMp=S.tab=='campanhas'&&S.cv=='mapa'&&S.camp&&MV&&MV.fs&&MV.c==S.camp&&!mpManda(S.camp)&&f&&f.camp==S.camp&&FS[f.id];if(naMp)R=REG.calc(f);if(!f||S.tab!='ficha'&&!naMp||S.q||!R||!R.c)return'';const tu=turno(f),its=baItens(f),sel=its.find(x=>x.k==BA.sel);
  const pips=(k,t,u)=>Array.from({length:t},(_,i)=>`<i class="${i>=t-u?'u':''}"></i>`).join('');
  const esp=R.esp.map((t,i)=>t?`<button class="bsl" data-bax="eg${i}" aria-label="Espaços de ${i}º círculo: ${t-gasto(f,'eg'+i,t)} de ${t} livres"><b>${i}º</b>${pips('eg'+i,t,gasto(f,'eg'+i,t))}</button>`:'').join('');
  const eco=['a','b','r'].map(c=>`<button class="eco e${c}${tu[c]?' g':''}" data-bae="${c}" aria-pressed="${!!tu[c]}" aria-label="${CUS[c][0]} ${tu[c]?'gasta':'livre'}"><i></i><span>${CUS[c][0]}</span></button>`).join('');
@@ -4351,7 +4355,7 @@ function equipF(f){const l=f.eq.map((i,k)=>({i,k,x:EQUIP.find(x=>x.id==i.id)}));
 let aviso=null;
 function telaFicha(){const f=F();
  if(!f){const l=vivas();return`<h2 style="margin-top:4px">Suas fichas</h2><div class="cards">${l.map(x=>cartaoF(x,`data-abre="${x.id}"`)).join('')}</div>${l.length?'':'<p class="cnt">Escolha classe, nível, espécie e antecedente, e a ficha calcula o resto pelas regras do livro. Ela salva sozinha.</p>'}<div class="bar"><button class="btn hot" id="novap">Criar passo a passo</button><button class="btn" id="novaf">Ficha em branco</button></div>${colar}`}
- f.eq||=[];R=REG.calc(f);RF=f.id;for(const[k,x]of[['classe',R.c],['especie',R.e],['antecedente',R.a],['subclasse',R.s]])if(x&&f.v[k]!=x.n)f.v[k]=x.n;const v=f.v,c=R.c,m=R.at,livro=x=>FONTES[x.src],old=velhos(f),pvx=R.pv?R.pva:0,pv=VZ(v.pv)?pvx:REG.nu(v.pv)??0,tmp=REG.nu(v.pvtemp)||0;
+ f.eq||=[];baseEf(f);R=REG.calc(f);RF=f.id;for(const[k,x]of[['classe',R.c],['especie',R.e],['antecedente',R.a],['subclasse',R.s]])if(x&&f.v[k]!=x.n)f.v[k]=x.n;const v=f.v,c=R.c,m=R.at,livro=x=>FONTES[x.src],old=velhos(f),pvx=R.pv?R.pva:0,pv=VZ(v.pv)?pvx:REG.nu(v.pv)??0,tmp=REG.nu(v.pvtemp)||0;
  if(FAi!=f.id){FAi=f.id;FA=c?'comb':'ed';V.fq=V.fo=V.fm=V.mgx=''}const temM=R.cj||R.mg.length||f.mag.length||V.mgx;if(FA=='mag'&&!temM)FA='comb';
  const sub=R.subs.length?sel(f,'subclasse','Subclasse',Object.keys(FONTES).flatMap(s=>pt2(R.subs.filter(x=>x.src==s)).map(x=>({v:x.n,g:livro(x)}))),{vz:R.L<3?'A partir do nível 3':'Escolha',off:R.L<3,g2:1}):`<label class="g2">Subclasse<select class="fi" disabled><option>Escolha a classe antes</option></select></label>`;
  const LG=a=>Object.keys(FONTES).flatMap(s=>pt2(a.filter(x=>x.src==s)).map(x=>({v:x.n,g:livro(x)})));
@@ -4427,7 +4431,7 @@ function golpe(v,mx,q,n){let pv=VZ(v.pv)?mx:REG.nu(v.pv)||0,t=REG.nu(v.pvtemp)||
  if(q=='temp'){if(n>t)t=n;m=n<t?`Ficam os ${t} temporários que você já tinha. Eles não somam.`:`${t} PV temporários.`}
  if(pv==mx)delete v.pv;else v.pv=String(pv);if(t)v.pvtemp=String(t);else delete v.pvtemp;return m}
 function pvMuda(q){const f=F(),e=$('#qt'),n=Math.abs(REG.nu(e.value)||0);if(!n)return e.focus();const antes=JSON.stringify(f.v),m=golpe(f.v,R.pva,q,n);aviso={id:f.id,t:m,v:antes};salva(f);redes();$('#qt').focus({preventScroll:true})}
-function descansa(q){const f=F(),antes=JSON.stringify(f.v),v=f.v,L=q=='L',zero=k=>delete v[k];
+function descansa(q){const f=F(),antes=JSON.stringify(f.v),v=f.v,L=q=='L',zero=k=>delete v[k];for(const k of Object.keys(v))if(/^ef-/.test(k))zero(k);
  for(const r of R.rec)if(L||r.r=='C')zero(r.id);else if(r.r=='U'){const g=gasto(f,r.id,r.q)-1;if(g>0)v[r.id]=String(g);else zero(r.id)}
  if(L||R.pacto)for(let i=1;i<10;i++)zero('eg'+i);let x=REG.nu(v.exa)||0;if(x&&(L||R.c.id=='guardiao'&&R.L>=10)){x--;if(x)v.exa=String(x);else zero('exa')}
  if(L){const a=R.pvj.filter(x=>!x.l);if(a.length)v.pvmj=JSON.stringify(a);else zero('pvmj')}if(L){['pv','pvtemp','dvg','ms1','ms2','ms3','mf1','mf2','mf3'].forEach(zero);if(R.e&&R.e.n=='Humano')v.insp=true}
