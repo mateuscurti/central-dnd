@@ -3030,7 +3030,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[...l]
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798474066';let VELHO=false;
+const VER='1798474331';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -3652,8 +3652,8 @@ const mpFim=()=>{if(MV&&!MV.ptr.size&&MV.pend){MV.pend=0;redes()}};
 function mpZoom(k,sx,sy){if(!MV)return;sx??=MV.W/2;sy??=MV.H/2;const ns=Math.max(.05,Math.min(8,MV.s*k));MV.tx=sx-(sx-MV.tx)*ns/MV.s;MV.ty=sy-(sy-MV.ty)*ns/MV.s;MV.s=ns;MV.fit=true;mpPinta()}
 function mpSolta(t,dr){const c=MV.c,x=MPS[c][MV.m],cs=mpCel(x),n=+t.t||1,cols=+x.cols||20,lin=mpLin(x);
  let gx=Math.round((dr.wx-n*cs/2-(+x.ox||0)*cs/10)/cs),gy=Math.round((dr.wy-n*cs/2-(+x.oy||0)*cs/10)/cs);gx=Math.max(-1,Math.min(cols,gx));gy=Math.max(-1,Math.min(lin,gy));
- if(gx==t.x&&gy==t.y)return;const col=t.oc?TKO:TKS,o=col[c]&&col[c][t.id];if(o){o.x=gx;o.y=gy;o.at=Date.now()}
- DB.doc('campanhas/'+c+'/'+(t.oc?'tokoc':'tokens')+'/'+t.id).update({x:gx,y:gy,at:Date.now()}).catch(()=>{V.mpmsg='Não consegui mover o token. Confira a internet.';redes()})}
+ if(gx==t.x&&gy==t.y)return;const col=t.oc?TKO:TKS,o=col[c]&&col[c][t.id],vx=t.x,vy=t.y;if(o){o.x=gx;o.y=gy;o.at=Date.now()}
+ DB.doc('campanhas/'+c+'/'+(t.oc?'tokoc':'tokens')+'/'+t.id).update({x:gx,y:gy,at:Date.now()}).catch(()=>{if(o){o.x=vx;o.y=vy}V.mpmsg='Não consegui mover o token. Confira a internet.';redes()})}
 
 // ---------- botões ----------
 const mpId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
