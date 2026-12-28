@@ -2946,7 +2946,7 @@ const quem=carrega.then(({U,au})=>new Promise(ok=>{let pri=true;U.onAuthStateCha
 const sair2=()=>{poe({});location.reload()};
 const faz=({D,db})=>{const doc=p=>{const r=D.doc(db,p);return{set:d=>D.setDoc(r,enc(d)).catch(ruim),update:d=>D.setDoc(r,enc(d),{merge:true}).catch(ruim),delete:()=>D.deleteDoc(r).catch(ruim),get:()=>D.getDoc(r).then(x=>x.exists()?dec(x.data()):null).catch(ruim),
   // lê e grava de uma vez só: se outra pessoa gravou no meio, o banco refaz a conta com a versão nova
-  tx:f=>D.runTransaction(db,async t=>{const s=await t.get(r),cur=s.exists()?dec(s.data()):null,out=f(cur);if(out===undefined)return cur;if(out===null){t.delete(r);return null}t.set(r,enc(out));return out}).catch(ruim)}};
+  tx:typeof D.runTransaction!='function'?undefined:f=>D.runTransaction(db,async t=>{const s=await t.get(r),cur=s.exists()?dec(s.data()):null,out=f(cur);if(out===undefined)return cur;if(out===null){t.delete(r);return null}t.set(r,enc(out));return out}).catch(ruim)}};
  const li=s=>({metadata:s.metadata,docs:s.docs.map(d=>({id:d.id,metadata:d.metadata,data:()=>dec(d.data())}))});
  return{doc,collection:p=>({doc:i=>doc(p+'/'+i),onSnapshot:(f,e)=>D.onSnapshot(D.collection(db,p),s=>f(li(s)),e)}),query:(p,k,v)=>({onSnapshot:(f,e)=>D.onSnapshot(D.query(D.collection(db,p),D.where(k,'==',v)),s=>f(li(s)),e)})}};
 window.claude={use:async n=>{let u;try{u=await quem}catch{return null}if(!u){if(le().id)sair2();return null}return n=='db'?faz(await carrega):n=='user'?{id:async()=>u.uid,can:async()=>true}:null}};
@@ -3151,7 +3151,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[],vis
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798491436';let VELHO=false;
+const VER='1798492304';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -3216,7 +3216,8 @@ async function poeDoc(p,d){const q=PQ[p]||={};q.d=d===null?null:clone(d);if(q.r)
    else if(/^combates\//.test(p)||!DB.doc(p).tx){await DB.doc(p).set(x);SB[p]=clone(x)}
    else{const b=SB[p];let res;try{res=clone(await DB.doc(p).tx(cur=>fixaD(p,junta3(b,cur,x))))}catch(e){
     // documento que ainda não existe (campanha nova): o banco não deixa ler antes de criar, então cria direto
-    if(!e||e.code!='invalid_argument'||b!==undefined)throw e;await DB.doc(p).set(x);res=clone(x)}SB[p]=res;if(!igual(res,x)){noMem(p,x,res);if(q.d)q.d=fixaD(p,junta3(x,res,q.d));mexeu()}}
+    // e, por segurança, se o banco recusar a leitura por qualquer outro motivo, grava do jeito antigo em vez de travar
+    if(!e||e.code!='invalid_argument')throw e;await DB.doc(p).set(x);res=clone(x)}SB[p]=res;if(!igual(res,x)){noMem(p,x,res);if(q.d)q.d=fixaD(p,junta3(x,res,q.d));mexeu()}}
    falhou='';q.n=0}
   catch(e){const rede=!e||!e.code||['unavailable','resource_exhausted','deadline_exceeded','aborted','failed_precondition','unknown','internal','cancelled'].includes(e.code);
    falhou=e&&e.code=='invalid_argument'?'Sua conta não tem permissão para gravar nesta página.':'A última mudança ainda não foi salva. O site continua tentando sozinho; confira a internet.';
