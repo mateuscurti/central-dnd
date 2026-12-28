@@ -81,6 +81,28 @@ service cloud.firestore {
         && request.resource.data.get('cva', '') == resource.data.get('cv', '');
       allow delete: if dentro() && (resource == null || resource.data.dono == eu() || manda(c));
     }
+    // Mapa da campanha: o mestre cria, muda e apaga; quem está na campanha vê
+    match /campanhas/{c}/mapas/{m} {
+      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
+      allow write: if dentro() && (manda(c) || donoSite());
+    }
+    match /campanhas/{c}/mapimg/{m} {
+      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
+      allow create, update: if dentro() && (manda(c) || donoSite()) && request.resource.data.d is string && request.resource.data.d.size() < 1000000;
+      allow delete: if dentro() && (manda(c) || donoSite());
+    }
+    // Tokens: todos da campanha veem; o mestre faz tudo; o dono do personagem só move o seu
+    match /campanhas/{c}/tokens/{t} {
+      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
+      allow create, delete: if dentro() && (manda(c) || donoSite());
+      allow update: if dentro() && (manda(c) || donoSite()
+        || (resource.data.dono == eu() && campanha(c).get('mem', {}).get(eu(), false) == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['x', 'y', 'at'])));
+    }
+    // Tokens escondidos: só o mestre vê
+    match /campanhas/{c}/tokoc/{t} {
+      allow read, write: if dentro() && (manda(c) || donoSite());
+    }
     // Lugar antigo das fichas de campanha: fechado (só o dono apaga o que sobrou)
     match /mesa/{f} {
       allow delete: if dentro() && (resource == null || resource.data.dono == eu());
