@@ -112,6 +112,25 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['m', 'x', 'y', 'at', 'n', 'cor'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 40;
     }
+    // Caderno da campanha: todos da campanha leem; cada um cria o seu; o autor e o mestre mudam e apagam
+    match /campanhas/{c}/nsess/{s} {
+      function naCampN() { return campanha(c).get('mem', {}).get(eu(), false) == true; }
+      function okN() { return request.resource.data.keys().hasOnly(['t', 'por', 'at']) && request.resource.data.t is string && request.resource.data.t.size() <= 80; }
+      allow read: if dentro() && (naCampN() || donoSite());
+      allow create: if dentro() && (naCampN() || manda(c)) && request.resource.data.por == eu() && okN();
+      allow update: if dentro() && (naCampN() || manda(c)) && request.resource.data.por == resource.data.por && okN();
+      allow delete: if dentro() && (resource == null || resource.data.por == eu() || manda(c));
+    }
+    match /campanhas/{c}/postits/{p} {
+      function naCampP() { return campanha(c).get('mem', {}).get(eu(), false) == true; }
+      function okP() { return request.resource.data.keys().hasOnly(['s', 't', 'x', 'por', 'at']) && request.resource.data.s is string
+        && request.resource.data.t is string && request.resource.data.t.size() <= 120
+        && request.resource.data.x is string && request.resource.data.x.size() <= 8000; }
+      allow read: if dentro() && (naCampP() || donoSite());
+      allow create: if dentro() && (naCampP() || manda(c)) && request.resource.data.por == eu() && okP();
+      allow update: if dentro() && (naCampP() || manda(c)) && (resource.data.por == eu() || manda(c)) && request.resource.data.por == resource.data.por && okP();
+      allow delete: if dentro() && (resource == null || resource.data.por == eu() || manda(c));
+    }
     // Tokens escondidos: só o mestre vê
     match /campanhas/{c}/tokoc/{t} {
       allow read, write: if dentro() && (manda(c) || donoSite());
