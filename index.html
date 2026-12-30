@@ -3153,16 +3153,18 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[],vis
  for(const x of r){const k=chL(a,x);if(vis.has(k))continue;vis.add(k);const falta=n(r,k)-n(b,k)-Math.max(0,n(l,k)-n(b,k));if(falta>0)o.push(...r.filter(y=>chL(a,y)==k).slice(-falta))}return o}
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
-// versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798598410';let VELHO=false;
-function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
-async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
-setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
+// versão do site: se publicarem uma nova, um aviso com botão; nada recarrega sozinho no meio do jogo
+const VER='1798598410';
+// versão já avisada: não insiste depois de "Depois", nem se o servidor ainda entregar o arquivo antigo depois de recarregar
+let AVV='';try{AVV=sessionStorage.getItem('central-ver')||''}catch{}
+function avisaVer(t){AVV=t;$('#velho')?.remove();const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button> <button class="btn">Depois</button>';const[ja,dep]=d.querySelectorAll('button');ja.onclick=()=>{try{sessionStorage.setItem('central-ver',t)}catch{}location.reload()};dep.onclick=()=>d.remove();document.body.append(d)}
+async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER&&t!=AVV)avisaVer(t)}catch{}}
+setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});
 const mxF=f=>{try{return vidaF(f).mx}catch{return 0}};
 // junta a versão que está no banco com a daqui (quando outra pessoa gravou antes)
 const SAT={};
 function chegou(f,x){const i=f.id;if(SAT[i]&&(+x.at||0)<SAT[i])return;SAT[i]=Math.max(SAT[i]||0,+x.at||0);const r=corpoF(x),l=corpoF(f),b=BASE[i]||r,n=dedupF(junta(b,r,l,mxF(f)));CVK[i]=String(x.cv||'');MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};BASE[i]=r;if(!igual(n,l)){Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;if(FS[i]===f){hBase(f);gravaLocal()}mexeu()}}
-async function escoaM(){if(rodM||!DB||NV!='ok'||VELHO)return;rodM=true;let pausa=0;
+async function escoaM(){if(rodM||!DB||NV!='ok')return;rodM=true;let pausa=0;
  for(let i;(i=Object.keys(filaM)[0]);){delete filaM[i];const f=pegaF(i);if(!f||!f.camp)continue;
   if(!podeG(f)){voltaF(f);continue}
   nuvemM='indo';estado();let ok=false,e0=null;

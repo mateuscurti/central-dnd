@@ -116,3 +116,23 @@ test('I7: a imagem escolhida para o mapa continua lá quando a tela se refaz', a
   await p.click('main [data-m=mpcria]');
   await expect.poll(async () => (await admin.lista(`campanhas/${camp}/mapas`)).length).toBe(1);
 });
+
+test('I9: versão nova só avisa; a página não recarrega sozinha e a ficha continua gravando', async ({ browser }) => {
+  const j = await conta('ana');
+  await mesa(j);
+  const p = await entra(browser, j);
+  await abreFicha(p, j.ficha.v.nome, 'eq');
+  await p.route('**/version.txt*', r => r.fulfill({ body: '9999999999' }));
+  await p.evaluate(() => { window.mesma = true; });
+  const aviso = p.locator('#velho'), confere = () => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await confere();
+  await expect(aviso).toBeVisible();
+  await digita(p, '#f-mpo', '50');
+  expect((await assentada(j.caminho, j.ficha)).v.mpo).toBe('50');
+  expect(await p.evaluate(() => window.mesma), 'não recarregou').toBe(true);
+  // o servidor ainda entrega o arquivo antigo: recarrega uma vez e não insiste
+  await Promise.all([p.waitForEvent('load'), aviso.getByText('Atualizar agora').click()]);
+  await Promise.all([p.waitForResponse('**/version.txt*'), confere()]);
+  await p.waitForTimeout(300);
+  await expect(aviso).toHaveCount(0);
+});
