@@ -1,6 +1,6 @@
 // Junta de fichas: duas pessoas, ou dois aparelhos, mexendo na mesma ficha.
 const { test, expect } = require('@playwright/test');
-const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, mestreAbre, digita, usaSiteNovo } = require('./apoio');
+const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo } = require('./apoio');
 
 // jogador e mestre com a mesma ficha aberta, na mesma aba
 async function doisNaFicha(browser, aba, { extra, antigo } = {}) {
@@ -252,18 +252,131 @@ test.describe('C4: moedas, XP e quantidade somam as duas mudanças', () => {
   });
 });
 
-// Em cada teste daqui, só a conferência depois de test.fail() pode falhar.
-// Se o preparo quebrar, ou se o bug for corrigido, o teste fica vermelho.
-test.describe('Bug conhecido (falha esperada)', () => {
-  test('C5: ficha fora de campanha em dois aparelhos: as duas mudanças ficam', async ({ browser }) => {
-    const j = await conta('ana'), f = fichaTeste('Solta'), caminho = `data/users/${j.uid}/${f.id}`;
+test.describe('C5: ficha fora de campanha em vários aparelhos', () => {
+  // n aparelhos da mesma pessoa com a mesma ficha solta aberta em Itens
+  async function solta(browser, n, extra = {}, antigos = []) {
+    const j = await conta('ana'), f = fichaTeste('Solta', extra), caminho = `data/users/${j.uid}/${f.id}`;
     await admin.poe(caminho, f);
-    const [a, b] = await Promise.all([entra(browser, j), entra(browser, j)]);
-    await Promise.all([a, b].map(p => abreFicha(p, 'Solta', 'eq')));
+    const ps = await Promise.all(Array.from({ length: n }, (_, i) => entra(browser, j, antigos.includes(i))));
+    await Promise.all(ps.map(p => abreFicha(p, 'Solta', 'eq')));
+    return { j, f, caminho, ps };
+  }
+  const abreDeNovo = async (c, aba) => { const p = await c.newPage(); await p.goto('http://localhost:5000/'); await abreFicha(p, 'Solta', aba); return p; };
+
+  test('dois aparelhos mudam campos diferentes: as duas mudanças ficam, no banco e nas telas', async ({ browser }) => {
+    const { f, caminho, ps: [a, b] } = await solta(browser, 2);
     await Promise.all([digita(a, '#f-mpo', '50'), digita(b, '#f-mpp', '9')]);
-    const { v } = await assentada(caminho, f);
-    expect(v.mpo == '50' || v.mpp == '9', 'pelo menos uma das mudanças chegou').toBe(true);
-    test.fail(true, 'C5');
-    expect({ mpo: v.mpo, mpp: v.mpp }).toEqual({ mpo: '50', mpp: '9' });
+    expect((await assentada(caminho, f)).v).toMatchObject({ mpo: '50', mpp: '9' });
+    for (const p of [a, b]) { await expect(p.locator('#f-mpo')).toHaveValue('50'); await expect(p.locator('#f-mpp')).toHaveValue('9'); }
+  });
+
+  test('dois aparelhos mudam o mesmo ouro, o mesmo item e criam itens iguais: tudo conta', async ({ browser }) => {
+    const { f, caminho, ps } = await solta(browser, 2, { eq: ANTIGA.eq, atk: ANTIGA.atk });
+    await Promise.all(ps.map(p => p.locator('details:has(#eq-0-q) > summary').click()));
+    await Promise.all(ps.map((p, i) => digita(p, '#f-mpo', ['8', '113'][i])));
+    const um = await assentada(caminho, f);
+    expect(um.v.mpo).toBe('108');
+    await Promise.all(ps.map((p, i) => digita(p, '#eq-0-q', ['1', '7'][i])));
+    const dois = await assentada(caminho, um);
+    expect(dois.eq[0].q).toBe('6');
+    await Promise.all(ps.map(p => novoItem(p, 'Tocha de teste')));
+    const tres = await assentada(caminho, dois);
+    expect(tres.eq.filter(e => e.n == 'Tocha de teste')).toHaveLength(4);
+    comIds({ ...tres, atk: [], mag: [] });
+    expect(tres.atk.map(x => x.slice(0, 4))).toEqual(ANTIGA.atk);
+  });
+
+  test('sem internet, fechado e reaberto: junta com o outro aparelho e nada conta duas vezes', async ({ browser }) => {
+    const { f, caminho, ps: [a, b] } = await solta(browser, 2), c = a.context();
+    await c.setOffline(true);
+    await digita(a, '#f-mpo', '8');
+    await novoItem(a, 'Sem internet');
+    await a.close();
+    await digita(b, '#f-mpo', '113');
+    const antes = await assentada(caminho, f);
+    expect(antes.v.mpo).toBe('113');
+    await c.setOffline(false);
+    const a2 = await abreDeNovo(c, 'eq'), depois = await assentada(caminho, antes);
+    expect(depois.v.mpo).toBe('108');
+    expect(total(depois, 'Sem internet')).toBe(1);
+    await a2.reload();
+    await abreFicha(a2, 'Solta', 'eq');
+    await digita(a2, '#f-mpp', '1');
+    expect((await assentada(caminho, depois)).v).toMatchObject({ mpo: '108', mpp: '1' });
+  });
+
+  test('sem internet com o site aberto: ao voltar a conexão, grava sozinho', async ({ browser }) => {
+    const { f, caminho, ps: [a, b] } = await solta(browser, 2);
+    await a.context().setOffline(true);
+    await digita(a, '#f-mpo', '8');
+    await digita(b, '#f-mpo', '113');
+    const antes = await assentada(caminho, f);
+    await a.context().setOffline(false);
+    expect((await assentada(caminho, antes)).v.mpo).toBe('108');
+  });
+
+  test('outro aparelho com o site antigo: ninguém perde nada e os ids continuam', async ({ browser }) => {
+    const { f, caminho, ps: [novo, velho] } = await solta(browser, 2, { eq: ANTIGA.eq }, [1]);
+    await novoItem(novo, 'Do novo');
+    await assentada(caminho, f);
+    await Promise.all([digita(novo, '#f-mpo', '50').then(() => novoItem(novo, 'Outro do novo')), digita(velho, '#f-mpp', '9')]);
+    await expect.poll(async () => { const x = await admin.le(caminho); return [x.v.mpo, x.v.mpp, x.eq.length]; }, { timeout: 20000 }).toEqual(['50', '9', 5]);
+    comIds({ ...await admin.le(caminho), atk: [], mag: [] });
+    await expect(velho.locator('#f-mpo')).toHaveValue('50');
+  });
+
+  test('site antigo sem internet volta e grava por cima: o aparelho novo devolve o que foi apagado', async ({ browser }) => {
+    const { f, caminho, ps: [novo, velho] } = await solta(browser, 2, {}, [1]), c = novo.context();
+    await velho.context().setOffline(true);
+    await digita(velho, '#f-mpp', '9');
+    let antes = f;
+    for (const v of ['20', '30', '40']) { await digita(novo, '#f-mpo', v); antes = await assentada(caminho, antes); }
+    await novoItem(novo, 'Do novo');
+    antes = await assentada(caminho, antes);
+    await novo.close();
+    await velho.context().setOffline(false);
+    const porCima = await assentada(caminho, antes);
+    expect(porCima.v, 'o site antigo gravou por cima').toMatchObject({ mpo: '13', mpp: '9' });
+    await abreDeNovo(c, 'eq');
+    const f2 = await assentada(caminho, porCima);
+    expect(f2.v).toMatchObject({ mpo: '40', mpp: '9' });
+    expect(total(f2, 'Do novo')).toBe(1);
+  });
+
+  test('ficha que sai da campanha com dois aparelhos abertos: o ouro não dobra', async ({ browser }) => {
+    const j = await conta('ana'), m = await mesa(j), conta1 = `data/users/${j.uid}/${j.ficha.id}`;
+    const [a, b] = await Promise.all([entra(browser, j), entra(browser, j)]);
+    await Promise.all([a, b].map(p => abreFicha(p, j.ficha.v.nome, 'eq')));
+    await digita(a, '#f-mpo', '777');
+    await assentada(j.caminho, j.ficha);
+    await abreCampanha(a, 'pers');
+    await confirma(a, 'saiC', m.camp);
+    await expect.poll(async () => { const x = await admin.le(conta1); return x && !x.camp && x.v.mpo; }, { timeout: 20000 }).toBe('777');
+    const fora = await admin.le(conta1);
+    await abreFicha(a, j.ficha.v.nome, 'eq');
+    await digita(a, '#f-mpo', '700');
+    expect((await assentada(conta1, fora)).v.mpo).toBe('700');
+    await abreFicha(b, j.ficha.v.nome, 'eq');
+    await expect(b.locator('#f-mpo')).toHaveValue('700');
+  });
+
+  test('ficha apagada em um aparelho some do outro', async ({ browser }) => {
+    const { caminho, ps: [a, b] } = await solta(browser, 2);
+    await a.click('#fa-pers');
+    await a.click('#apaga');
+    await a.click('#apaga'); // confirma
+    await expect.poll(async () => (await admin.le(caminho)).del).toBe(true);
+    await expect(b.locator('main button', { hasText: 'Solta' })).toHaveCount(0);
+  });
+
+  test('7 aparelhos ao mesmo tempo na mesma ficha: todas as mudanças contam', async ({ browser }) => {
+    test.setTimeout(120000);
+    const { caminho, ps } = await solta(browser, 7, { v: { ...fichaTeste('Solta').v, mpo: '100' } });
+    await Promise.all(ps.map(async (p, i) => {
+      await p.evaluate(() => { const c = document.querySelector('#f-mpo'); c.value = c.value - 1; c.dispatchEvent(new Event('input', { bubbles: true })); });
+      await novoItem(p, 'Item ' + i);
+    }));
+    await expect.poll(async () => { const x = await admin.le(caminho); return [x.v.mpo, x.eq.length]; }, { timeout: 60000 }).toEqual(['93', 8]);
+    for (const p of ps) await expect(p.locator('#f-mpo')).toHaveValue('93');
   });
 });
