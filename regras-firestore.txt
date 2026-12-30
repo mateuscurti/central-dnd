@@ -5,7 +5,7 @@ service cloud.firestore {
     function dentro() { return request.auth != null; }
     function campanha(c) { return get(/databases/$(database)/documents/campanhas/$(c)).data; }
     function manda(c) { return campanha(c).mestre == eu() || campanha(c).dono == eu(); }
-    // Dono do site (conta Curti): lê as fichas de todos e o histórico, no Painel
+    // Dono do site (conta Curti): lê as fichas de todos e o histórico, no Painel. Dentro de uma campanha, vale o papel que ele tem nela
     function donoSite() { return eu() == 'GJR0hI74tIYfbWqNv57JC03F4fD3'; }
     // Quem o dono do site marcou como mestre abre o Livro dos Monstros
     function mestreLivro() { return donoSite() || get(/databases/$(database)/documents/config/mestres).data.get('mem', {}).get(eu(), false) == true; }
@@ -66,7 +66,7 @@ service cloud.firestore {
     // cada um grava só as próprias rolagens; quem está na campanha lê as de todos
     match /campanhas/{c}/rolagens/{u} {
       function naCampR() { return campanha(c).get('mem', {}).get(eu(), false) == true; }
-      allow read: if dentro() && (naCampR() || donoSite());
+      allow read: if dentro() && naCampR();
       allow create, update: if dentro() && u == eu() && naCampR() && request.resource.data.keys().hasOnly(['l', 'at']) && request.resource.data.l is list && request.resource.data.l.size() <= 10;
       allow delete: if dentro() && (u == eu() || manda(c));
     }
@@ -83,31 +83,31 @@ service cloud.firestore {
     }
     // Mapa da campanha: o mestre cria, muda e apaga; quem está na campanha vê
     match /campanhas/{c}/mapas/{m} {
-      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
-      allow write: if dentro() && (manda(c) || donoSite());
+      allow read: if dentro() && campanha(c).get('mem', {}).get(eu(), false) == true;
+      allow write: if dentro() && manda(c);
     }
     match /campanhas/{c}/mapimg/{m} {
-      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
-      allow create, update: if dentro() && (manda(c) || donoSite()) && request.resource.data.d is string && request.resource.data.d.size() < 1000000;
-      allow delete: if dentro() && (manda(c) || donoSite());
+      allow read: if dentro() && campanha(c).get('mem', {}).get(eu(), false) == true;
+      allow create, update: if dentro() && manda(c) && request.resource.data.d is string && request.resource.data.d.size() < 1000000;
+      allow delete: if dentro() && manda(c);
     }
     // Tokens: todos da campanha veem; o mestre faz tudo; o dono do personagem só move o seu
     match /campanhas/{c}/tokens/{t} {
-      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
-      allow create: if dentro() && (manda(c) || donoSite()
+      allow read: if dentro() && campanha(c).get('mem', {}).get(eu(), false) == true;
+      allow create: if dentro() && (manda(c)
         || (campanha(c).get('mem', {}).get(eu(), false) == true
             && request.resource.data.keys().hasOnly(['m', 'x', 'y', 'n', 'f', 'dono', 'cb', 'cor', 't', 'at'])
             && request.resource.data.dono == eu() && request.resource.data.cb == ''
             && request.resource.data.f is string && request.resource.data.f != ''
             && get(/databases/$(database)/documents/campanhas/$(c)/fichas/$(request.resource.data.f)).data.dono == eu()));
-      allow delete: if dentro() && (manda(c) || donoSite() || resource.data.dono == eu());
-      allow update: if dentro() && (manda(c) || donoSite()
+      allow delete: if dentro() && (manda(c) || resource.data.dono == eu());
+      allow update: if dentro() && (manda(c)
         || (resource.data.dono == eu() && campanha(c).get('mem', {}).get(eu(), false) == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['x', 'y', 'at'])));
     }
     // Sinal no mapa: cada um grava só o próprio; quem está na campanha vê
     match /campanhas/{c}/pings/{u} {
-      allow read: if dentro() && (campanha(c).get('mem', {}).get(eu(), false) == true || donoSite());
+      allow read: if dentro() && campanha(c).get('mem', {}).get(eu(), false) == true;
       allow write: if dentro() && u == eu() && campanha(c).get('mem', {}).get(eu(), false) == true
         && request.resource.data.keys().hasOnly(['m', 'x', 'y', 'at', 'n', 'cor'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 40;
@@ -116,7 +116,7 @@ service cloud.firestore {
     match /campanhas/{c}/nsess/{s} {
       function naCampN() { return campanha(c).get('mem', {}).get(eu(), false) == true; }
       function okN() { return request.resource.data.keys().hasOnly(['t', 'por', 'at']) && request.resource.data.t is string && request.resource.data.t.size() <= 80; }
-      allow read: if dentro() && (naCampN() || donoSite());
+      allow read: if dentro() && naCampN();
       allow create: if dentro() && (naCampN() || manda(c)) && request.resource.data.por == eu() && okN();
       allow update: if dentro() && (naCampN() || manda(c)) && request.resource.data.por == resource.data.por && okN();
       allow delete: if dentro() && (resource == null || resource.data.por == eu() || manda(c));
@@ -126,14 +126,14 @@ service cloud.firestore {
       function okP() { return request.resource.data.keys().hasOnly(['s', 't', 'x', 'por', 'at']) && request.resource.data.s is string
         && request.resource.data.t is string && request.resource.data.t.size() <= 120
         && request.resource.data.x is string && request.resource.data.x.size() <= 8000; }
-      allow read: if dentro() && (naCampP() || donoSite());
+      allow read: if dentro() && naCampP();
       allow create: if dentro() && (naCampP() || manda(c)) && request.resource.data.por == eu() && okP();
       allow update: if dentro() && (naCampP() || manda(c)) && (resource.data.por == eu() || manda(c)) && request.resource.data.por == resource.data.por && okP();
       allow delete: if dentro() && (resource == null || resource.data.por == eu() || manda(c));
     }
     // Tokens escondidos: só o mestre vê
     match /campanhas/{c}/tokoc/{t} {
-      allow read, write: if dentro() && (manda(c) || donoSite());
+      allow read, write: if dentro() && manda(c);
     }
     // Lugar antigo das fichas de campanha: fechado (só o dono apaga o que sobrou)
     match /mesa/{f} {

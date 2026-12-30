@@ -85,17 +85,16 @@ test.describe('Funciona hoje', () => {
     expect(await d.podeGravar(p.ficha, versao(ana.ficha))).toBe(OK);
     expect(await d.podeGravar(p.conta, { v: {} }), 'ficha fora de campanha').toBe(NAO);
   });
-});
 
-test.describe('Bug conhecido (falha esperada)', () => {
-  const dono = { uid: DONO_SITE };
-
-  for (const [k, oque] of [['mapaOculto', 'mapa não mostrado'], ['imgOculta', 'imagem de mapa não mostrado'], ['tokenOculto', 'token escondido']])
-    test(`C8: dono do site como jogador não lê ${oque}`, async () => {
-      const { p } = await mesaCheia({ ...dono, nome: 'dono' }), r = await banco(DONO_SITE).podeLer(p[k]);
-      test.fail(true, 'C8');
-      expect(r).toBe(NAO);
-    });
+  test('C8: na campanha, o dono do site só tem o papel que tem nela', async () => {
+    const quais = ['camp', 'mapa', 'mapaOculto', 'imgOculta', 'token', 'tokenOculto', 'nota'], d = banco(DONO_SITE);
+    const dentro = await mesaCheia({ uid: DONO_SITE, nome: 'dono' }), fora = await mesaCheia();
+    // o mapa não mostrado ainda é lido por qualquer jogador (I4); aqui o que importa é ele não ter nada a mais
+    expect(await leituras(d, dentro.p, quais)).toEqual(await leituras(banco(dentro.bia.uid), dentro.p, quais));
+    expect(await d.podeLer(dentro.p.tokenOculto)).toBe(NAO);
+    expect(await d.podeGravar(dentro.p.mapa, await admin.le(dentro.p.mapa))).toBe(NAO);
+    expect(await leituras(d, fora.p, quais.slice(1))).toEqual(todas(quais.slice(1), NAO));
+  });
 
   test('C8: na tela, o dono do site como jogador vê o mesmo que os outros jogadores', async ({ browser }) => {
     const d = await conta('dono', DONO_SITE), { ana, mestre } = await mesaCheia(d);
@@ -107,11 +106,14 @@ test.describe('Bug conhecido (falha esperada)', () => {
     await painel(pm).click();
     // conta em vez de conferir se está visível: com fonte larga, os botões espremem o nome até largura zero
     await expect(pm.getByText('Mapa oculto'), 'está na lista do mestre').toHaveCount(1);
-    await expect(painel(pa), 'a jogadora não tem o painel').toHaveCount(0);
-    test.fail(true, 'C8');
-    await expect(painel(pd)).toHaveCount(0);
+    for (const p of [pa, pd]) {
+      await expect(painel(p)).toHaveCount(0);
+      await expect(p.locator('[data-batg]'), 'a barra de ações aparece').toBeVisible();
+    }
   });
+});
 
+test.describe('Bug conhecido (falha esperada)', () => {
   for (const [k, oque] of [['combate', 'o combate de uma mesa que não é dele'], ['jogador', 'o nome de jogadores que não conhece']])
     test(`I4: estranho não lê ${oque}`, async () => {
       const { p } = await mesaCheia(), r = await banco('estranho').podeLer(p[k]);

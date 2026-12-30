@@ -3036,9 +3036,8 @@ const opC=(id,lab,vals)=>`<select id="${id}" aria-label="${lab}"><option value="
 const fCofre=()=>`<input id="cq" type="search" autocomplete="off" placeholder="Buscar item mágico" aria-label="Buscar item mágico" value="${esc(CV.cq||'')}">`+opC('cr','Toda raridade',Object.entries(CR))+opC('ct','Todo tipo',Object.entries(CT))+opC('cs','Todos os livros',Object.entries(CS_))+opC('ca','Sintonização',[['1','Exige Sintonização'],['0','Não exige']])+opC('ce','Evolução',[['ev','Evoluem prontos'],['e','Podem evoluir']]);
 const cItem=i=>{CP[i.id]=()=>`<div class="body"><dl>${[['Tipo',CT[i.t]+(i.s?': '+i.s:'')],['Raridade',cRar(i)],['Sintonização',i.a?i.a=='s'?'Exige':'Exige, '+i.a:'Não exige'],...(i.al?[['Também chamado',i.al]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${cTx(i.x)}${i.e?`<p><b>Pode evoluir</b> pelas regras do Arcana Unleashed: ${i.e==1?'evolução simples':i.e==2?'evolução complexa':'evolução simples ou complexa'}.</p>`:''}${darCamps().length?`<div class="bar"><button class="btn hot" data-dar="${i.id}">Dar a um jogador</button></div>`:''}<div class="foot"><span><span class="tag">Ficha resumida</span> · ${CS_[i.src]}${i.p?', p. '+i.p+(i.src=='arc'?' do PDF':''):''}</span></div></div>`;
  const ab=S.open.includes(i.id);return`<details id="${i.id}" class="nn"${ab?' open':''}><summary><span><b>${esc(i.n)}</b><i>${esc(i.en)}</i></span><span class="k"><span>${cRar(i)}</span><span class="s">${CT[i.t]}${i.a?' · sintoniza':''}${i.ev?' · evolui':''}</span></span></summary>${ab?CP[i.id]():''}</details>`};
-// ---------- dar item mágico do menu escondido a um jogador: só mestre (ou criador) da campanha e o dono do site ----------
-const ehDonoSite=()=>EU.id==='GJR0hI74tIYfbWqNv57JC03F4fD3';
-const darCamps=()=>EU.id?Object.keys(CP_).filter(c=>CP_[c]&&(ehDonoSite()||CP_[c].mestre==EU.id||CP_[c].dono==EU.id)):[];
+// ---------- dar item mágico do menu escondido a um jogador: só o mestre (ou o criador) da campanha ----------
+const darCamps=()=>EU.id?Object.keys(CP_).filter(mpManda):[];
 const darFichas=c=>{const v=new Map;for(const f of[...Object.values(FS),...Object.values(OS)])if(f&&!f.del&&f.camp==c&&podeG(f))v.set(f.id,f);return[...v.values()].sort((a,b)=>nomeF(a).localeCompare(nomeF(b)))};
 const txItem=i=>{const tb=p=>p.slice(1).split('§').map(l=>l.split('~').join(' | ')).join('\n');const t=String(i.x).split('¶').map(p=>p[0]=='§'?tb(p):p).join('\n\n').replace(/<\/?b>/g,'').replace(/\[\[|\]\]/g,'');
  const cab=[CT[i.t]+(i.s?' ('+i.s+')':''),cRar(i),i.a?(i.a=='s'?'exige sintonização':'exige sintonização, '+i.a):''].filter(Boolean).join(', ');return(cab+'\n\n'+t).slice(0,2000)};
@@ -3837,8 +3836,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!$('#out').contains(t
 // campanhas/{c}/tokoc/{t}   tokens escondidos: só o mestre lê
 const MPS={},MPU={},TKS={},TKO={},TKU={},MIMG={},MIMGP={};
 let MV=null;
-const MADM='GJR0hI74tIYfbWqNv57JC03F4fD3';
-const mpManda=c=>!!(CP_[c]&&EU.id&&(CP_[c].mestre==EU.id||CP_[c].dono==EU.id||EU.id===MADM));
+const mpManda=c=>!!(CP_[c]&&EU.id&&(CP_[c].mestre==EU.id||CP_[c].dono==EU.id));
 const mpLista=c=>Object.entries(MPS[c]||{}).map(([id,x])=>({id,...x})).sort((a,b)=>(b.at||0)-(a.at||0));
 const mpAtivo=c=>{let r=null;for(const x of mpLista(c))if((+x.on||0)>0&&(!r||x.on>r.on))r=x;return r};
 const mpVendo=c=>{if(mpManda(c)&&MV&&MV.c==c&&MV.m&&MPS[c]&&MPS[c][MV.m])return{id:MV.m,...MPS[c][MV.m]};return mpAtivo(c)};
