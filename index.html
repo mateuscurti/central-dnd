@@ -3122,11 +3122,11 @@ const podeG=f=>!!f&&(FS[f.id]===f||!!EU.id&&(f.dono==EU.id||EU.id==='GJR0hI74tIY
 // desfaz a mudança local numa ficha que esta conta não pode gravar
 function voltaF(f){const b=BASE[f.id];if(b){for(const a of ARR)f[a]=clone(b[a]);f.v=clone(b.v)}ERRM[f.id]={n:9,msg:'Só o dono da ficha e o mestre da campanha podem mudar esta ficha. A mudança foi desfeita.'};setTimeout(draw,0)}
 // cada login tem a sua gaveta neste navegador. Fichas feitas antes de existir login vão para o primeiro que entrar
-function gaveta(id){FK=FV+':'+id;BASE=lsj(BV+':'+id,null)||lsj(BV,{});FS=ler();const a=lsj(FV,null);if(a)for(const i in a)if(boa(a[i])&&(!FS[i]||a[i].at>FS[i].at))FS[i]=a[i];gravaLocal();if(local&&a)try{localStorage.removeItem(FV);localStorage.removeItem(BV)}catch{}}
+function gaveta(id){FK=FV+':'+id;BASE=lsj(BV+':'+id,null)||lsj(BV,{});for(const i in BASE)BASE[i]=corpoF(BASE[i]);FS={};for(const d of[ler(),lsj(FV,{})])for(const i in d)if(d[i]&&(!FS[i]||d[i].at>FS[i].at))adota(i,d[i]);const a=lsj(FV,null);gravaLocal();if(local&&a)try{localStorage.removeItem(FV);localStorage.removeItem(BV)}catch{}}
 const pegaF=i=>FS[i]&&!FS[i].del?FS[i]:OS[i]||PVW[i]||null;
 const msgs={'':'Salvo neste navegador',ok:'Salvo neste navegador e na sua conta',indo:'Salvando na sua conta…',erro:'Salvo neste navegador. A cópia na sua conta falhou.'},msgM={'':'Salvo aqui. Esperando conexão com a campanha.',ok:'Salvo na campanha',indo:'Salvando na campanha…',erro:'Não salvou na campanha. Nova tentativa na próxima mudança.'};
 const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f))?'Não salva: só para ver':f&&f.camp?(ERRM[f.id]&&nuvemM!='indo'?ERRM[f.id].msg:msgM[filaM[f.id]&&DB&&NV=='ok'?'indo':nuvemM]):local?msgs[fila[f.id]&&col?'indo':nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
-function gravaLocal(){try{const d=ler();for(const i in d)if(!FS[i]||d[i].at>FS[i].at)FS[i]=d[i];if(Object.keys(FS).length)localStorage.setItem(FK,JSON.stringify(FS));else localStorage.getItem(FK);local=true}catch{local=false}}
+function gravaLocal(){try{const d=ler();for(const i in d)if(d[i]&&(!FS[i]||d[i].at>FS[i].at))adota(i,d[i]);if(Object.keys(FS).length)localStorage.setItem(FK,JSON.stringify(FS));else localStorage.getItem(FK);local=true}catch{local=false}}
 async function escoa(){if(rodando||!col)return;rodando=true;
  for(let i;(i=Object.keys(fila)[0]);){delete fila[i];nuvem='indo';estado();
   try{await col.doc(i).set(clone(FS[i]));nuvem='ok'}
@@ -3134,9 +3134,19 @@ async function escoa(){if(rodando||!col)return;rodando=true;
  rodando=false;estado()}
 const VZ=x=>x===undefined||x===null||x==='',ARR=['atk','mag','eq'],sj=x=>JSON.stringify(x,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,k)=>(o[k]=v[k],o),{}):v),igual=(a,b)=>sj(a||[])==sj(b||[]);
 const limpaV=v=>Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>/^[a-z0-9-]{1,30}$/.test(k)&&!VZ(x)&&['string','boolean','number'].includes(typeof x)).map(([k,x])=>[k,x===true?true:String(x)]));
-const corpoF=f=>clone({v:limpaV(f.v),atk:f.atk||[],mag:f.mag||[],eq:f.eq||[]});
-// tira entradas repetidas (iguais em tudo) das listas da ficha
-const dedupL=L=>{const z=new Set;return(L||[]).filter(x=>{const k=sj(x);if(z.has(k))return false;z.add(k);return true})},dedupF=o=>{for(const a of ARR)o[a]=dedupL(o[a]);return o};
+const temA=r=>r.slice(0,4).some(Boolean);
+const corpoF=f=>clone({v:limpaV(f.v),atk:ids('atk',f.atk),mag:ids('mag',f.mag),eq:ids('eq',f.eq)});
+// cada item, ataque e magia tem um id: campo k (no ataque, que é uma lista, a 5ª posição)
+const kDe=x=>Array.isArray(x)?x[4]:x&&x.k,poeK=(x,k)=>{if(Array.isArray(x)){while(x.length<4)x.push('');x[4]=k}else x.k=k;return x};
+const chL=(a,x)=>a=='eq'?JSON.stringify([x.id||'',x.n||'',x.dm||0]):a=='mag'?String(x.id||x.n||''):String(x[0]??'');
+// dá id a quem não tem (ficha antiga ou site antigo). Sai só do conteúdo da lista: aparelhos diferentes chegam ao mesmo id. Iguais ganham -0, -1, -2…
+function ids(a,L){L=clone(L||[]);const us=new Set(L.map(kDe).filter(Boolean)),v=new Map;return L.filter(x=>{let k=kDe(x);
+ if(k&&v.has(k)){if(v.get(k)==sj(x))return false;k=''}
+ if(!k){let h=5381,n=0;for(const c of chL(a,x))h=(h*33^c.codePointAt(0))>>>0;while(us.has(k=h.toString(36)+'-'+n))n++;us.add(k);poeK(x,k)}v.set(k,sj(x));return true})}
+// o que a pessoa acabou de criar aqui ganha id sorteado; magia não, porque a mesma magia posta em dois aparelhos é uma só
+function marca(f){for(const a of['atk','eq'])for(const x of f[a]||[])if(!kDe(x))poeK(x,Date.now().toString(36)+Math.random().toString(36).slice(2,7));f.mag=ids('mag',f.mag)}
+// põe na memória uma ficha guardada neste navegador
+function adota(i,d){if(!d.del)for(const a of ARR)d[a]=ids(a,d[a]);FS[i]=d}
 // marca de versão em cada gravação: o banco recusa gravação de site antigo (que duplicava itens)
 const CVs=()=>'3:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // junta a ficha daqui com a que chegou: o que mudou aqui desde a última sincronia vale; o resto vem de lá
@@ -3144,13 +3154,13 @@ const CVs=()=>'3:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 const CONT=k=>/^(pv|pvtemp|dvg|eg\d|u-[a-z0-9-]+)$/.test(k),nnC=x=>{if(VZ(x))return null;const n=REG.nu(x);return Number.isFinite(n)?n:NaN};
 function somaC(k,b,r,l,mx){const z=k=='pv'?(mx>0?mx:NaN):0,B=nnC(b)??z,R=nnC(r)??z,L=nnC(l)??z;if(![B,R,L].every(Number.isFinite))return l;let x=Math.max(0,R+(L-B));if(k=='pv'&&mx>0)x=Math.min(mx,x);return String(x)}
 function junta(b,r,l,mx){const v={};for(const k of new Set([...Object.keys(l.v),...Object.keys(r.v)])){const x=l.v[k]!==b.v[k]?(r.v[k]!==b.v[k]&&CONT(k)?somaC(k,b.v[k],r.v[k],l.v[k],mx):l.v[k]):r.v[k];if(!VZ(x))v[k]=x}const o={v};
- for(const a of ARR)o[a]=igual(l[a],b[a])?r[a]:igual(r[a],b[a])?l[a]:juntaL(a,b[a],r[a],l[a]);return o}
-// os dois lados mexeram na lista: fica a daqui e entra só o que foi ACRESCENTADO do outro lado (item editado não conta como novo)
-const chL=(a,x)=>a=='eq'?JSON.stringify([x.id||'',x.n||'',x.dm||0]):a=='mag'?String(x.id||sj(x)):sj(x[0]??x);
-function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[],vis=new Set,ub=new Map,ur=new Map,pega=(L,k,u)=>{const i=u.get(k)||0;u.set(k,i+1);return L.filter(x=>chL(a,x)==k)[i]};
- // cada item daqui: se só o outro lado mexeu nele, vale o de lá; se o outro lado tirou e aqui ficou igual, sai
- for(const x of l){const k=chL(a,x),bx=pega(b,k,ub),rx=pega(r,k,ur),ig=bx!==undefined&&sj(x)==sj(bx);if(ig&&rx===undefined)continue;o.push(ig&&rx!==undefined&&sj(rx)!=sj(bx)?rx:x)}
- for(const x of r){const k=chL(a,x);if(vis.has(k))continue;vis.add(k);const falta=n(r,k)-n(b,k)-Math.max(0,n(l,k)-n(b,k));if(falta>0)o.push(...r.filter(y=>chL(a,y)==k).slice(-falta))}return o}
+ for(const a of ARR)o[a]=igual(l[a],b[a])?r[a]:igual(r[a],b[a])?l[a]:juntaL(b[a],r[a],l[a]);return o}
+// os dois lados mexeram na lista: compara só pelo id. O que é novo de um lado entra; o que um lado tirou e o outro não mudou, sai
+function juntaL(b,r,l){const de=L=>new Map(L.map(x=>[kDe(x),x])),B=de(b),R=de(r),L=de(l),o=[];
+ for(const[k,x]of L){const bx=B.get(k),rx=R.get(k);if(bx&&!rx&&sj(x)==sj(bx))continue;o.push(bx&&rx?juntaI(bx,rx,x):x)}
+ for(const[k,x]of R)if(!L.has(k)&&!B.has(k))o.push(x);return o}
+// os dois mudaram o mesmo item: junta campo por campo
+function juntaI(b,r,l){const o=Array.isArray(l)?[]:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const x=sj(l[k])===sj(b[k])?r[k]:l[k];if(x!==undefined)o[k]=x}return o}
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, um aviso com botão; nada recarrega sozinho no meio do jogo
@@ -3163,7 +3173,7 @@ setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('v
 const mxF=f=>{try{return vidaF(f).mx}catch{return 0}};
 // junta a versão que está no banco com a daqui (quando outra pessoa gravou antes)
 const SAT={};
-function chegou(f,x){const i=f.id;if(SAT[i]&&(+x.at||0)<SAT[i])return;SAT[i]=Math.max(SAT[i]||0,+x.at||0);const r=corpoF(x),l=corpoF(f),b=BASE[i]||r,n=dedupF(junta(b,r,l,mxF(f)));CVK[i]=String(x.cv||'');MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};BASE[i]=r;if(!igual(n,l)){Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;if(FS[i]===f){hBase(f);gravaLocal()}mexeu()}}
+function chegou(f,x){const i=f.id;if(SAT[i]&&(+x.at||0)<SAT[i])return;SAT[i]=Math.max(SAT[i]||0,+x.at||0);const r=corpoF(x),l=corpoF(f),b=BASE[i]||r,n=junta(b,r,l,mxF(f));CVK[i]=String(x.cv||'');MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};BASE[i]=r;if(!igual(n,l)){Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;if(FS[i]===f){hBase(f);gravaLocal()}mexeu()}}
 async function escoaM(){if(rodM||!DB||NV!='ok')return;rodM=true;let pausa=0;
  for(let i;(i=Object.keys(filaM)[0]);){delete filaM[i];const f=pegaF(i);if(!f||!f.camp)continue;
   if(!podeG(f)){voltaF(f);continue}
@@ -3183,7 +3193,7 @@ async function escoaM(){if(rodM||!DB||NV!='ok')return;rodM=true;let pausa=0;
 const AUTOEF={'u-cancao-da-lamina':'ef-lamina','u-furia':'ef-furia'},AUL={};
 function baseEf(f){if(f&&f.v&&!AUL[f.id])AUL[f.id]=Object.fromEntries(Object.keys(AUTOEF).map(k=>[k,+f.v[k]||0]))}
 function autoEf(f){if(!f||!f.v||!AUL[f.id])return;const o=AUL[f.id];for(const[k,e]of Object.entries(AUTOEF)){const n=+f.v[k]||0;if(n>o[k])f.v[e]=true;o[k]=n}}
-let tm,tmM;function salva(f){autoEf(f);const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();
+let tm,tmM;function salva(f){autoEf(f);if(!f.del)marca(f);const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();
  if(f.camp&&!f.del){filaM[f.id]=1;clearTimeout(tmM);tmM=setTimeout(escoaM,350)}else if(meu){fila[f.id]=1;clearTimeout(tm);tm=setTimeout(escoa,900)}estado()}
 addEventListener('pagehide',()=>{escoa();escoaM()});
 addEventListener('storage',e=>{if(e.key==FK)recebe(Object.values(ler()))});
@@ -3192,15 +3202,15 @@ const boa=f=>f&&typeof f=='object'&&typeof f.id=='string'&&Number.isFinite(f.at)
 function mexeu(){if(S.q&&!dg.open||!['ficha','campanhas','inicio','painel'].includes(S.tab))return;const a=document.activeElement;if(dg.open){velhoC=true;return}
  if(a&&$('#out').contains(a)&&(a.tagName=='SELECT'||/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)&&!a.dataset.k&&!a.dataset.u)){velhoC=true;return}velhoC=false;redes()}
 document.addEventListener('focusout',()=>{if(velhoC)setTimeout(()=>velhoC&&mexeu(),60)});
-function recebe(l,nv){let m=false;for(const f of l)if(boa(f)&&(!FS[f.id]||f.at>FS[f.id].at)&&!(nv&&FS[f.id]&&FS[f.id].camp&&!f.del)){FS[f.id]=clone(f);hBase(FS[f.id]);m=true}
+function recebe(l,nv){let m=false;for(const f of l)if(boa(f)&&(!FS[f.id]||f.at>FS[f.id].at)&&!(nv&&FS[f.id]&&FS[f.id].camp&&!f.del)){adota(f.id,clone(f));hBase(FS[f.id]);m=true}
  if(m){gravaLocal();mexeu()}}
 function recebeMesa(s){let m=false,cache=s.metadata.fromCache;const vi={};
  for(const d of s.docs){const x=d.data();if(!x||typeof x.v!='object')continue;const i=d.id,r=corpoF(x),pend=d.metadata&&d.metadata.hasPendingWrites;vi[i]=1;if(!pend&&SAT[i]&&(+x.at||0)<SAT[i])continue;if(!pend)SAT[i]=Math.max(SAT[i]||0,+x.at||0);
   MS[i]={id:i,dono:String(x.dono||''),camp:String(x.camp||''),at:+x.at||0};if(pend)continue;CVK[i]=String(x.cv||'');
   let f=FS[i];if(f&&f.del){if(!cache)DB.doc(MP(x.camp,i)).delete().catch(()=>{});continue}
-  if(x.dono==EU.id){if(!f){f=FS[i]={id:i,at:MS[i].at,camp:MS[i].camp,...dedupF(clone(r))};BASE[i]=r;m=true;if(!cache&&!igual(corpoF(f),r)){filaM[i]=1;setTimeout(escoaM,50)}continue}if(cache)continue}
-  else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...dedupF(clone(r))};BASE[i]=r;m=true;if(!cache&&podeG(OS[i])&&!igual(corpoF(OS[i]),r)){filaM[i]=1;setTimeout(escoaM,50)}continue}}
-  const pg=x.dono==EU.id||podeG(f),l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=pg?dedupF(junta(b,r,l,mxF(f))):dedupF(clone(r));if(!pg&&ERRM[i]&&ERRM[i].n<9)delete ERRM[i];BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(pg&&difere(r,n)&&!filaM[i]&&!(ERRM[i]&&ERRM[i].n>=2)){filaM[i]=1;setTimeout(escoaM,50)}}
+  if(x.dono==EU.id){if(!f){FS[i]={id:i,at:MS[i].at,camp:MS[i].camp,...clone(r)};BASE[i]=r;m=true;continue}if(cache)continue}
+  else{f=OS[i];if(!f){OS[i]={id:i,at:MS[i].at,camp:MS[i].camp,dono:MS[i].dono,...clone(r)};BASE[i]=r;m=true;continue}}
+  const pg=x.dono==EU.id||podeG(f),l=corpoF(f),b=BASE[i]||(f.at>MS[i].at?r:l),n=pg?junta(b,r,l,mxF(f)):clone(r);if(!pg&&ERRM[i]&&ERRM[i].n<9)delete ERRM[i];BASE[i]=r;f.camp=MS[i].camp;if(!igual(n,l)){const ant=clone(f.v);Object.assign(f,clone(n));f.at=Math.max(f.at,MS[i].at)+1;m=true;if(x.dono==EU.id)hBase(f);else try{gastoVivo(f,ant)}catch{}}if(pg&&difere(r,n)&&!filaM[i]&&!(ERRM[i]&&ERRM[i].n>=2)){filaM[i]=1;setTimeout(escoaM,50)}}
  if(!cache)for(const i of new Set([...Object.keys(MS),...Object.keys(BASE)]))if(!vi[i]){if(FS[i]&&FS[i].camp&&!BASE[i])continue;const t=MS[i]||BASE[i];delete MS[i];delete OS[i];delete BASE[i];if(t&&FS[i]&&FS[i].camp&&!filaM[i]){delete FS[i].camp;salva(FS[i])}m=true}
  if(!cache&&!Object.keys(filaM).length&&!rodM)nuvemM='ok';
  lsg(BV+':'+EU.id,Object.fromEntries(Object.entries(BASE).filter(([i])=>FS[i])));gravaLocal();mexeu()}
@@ -3537,7 +3547,7 @@ const espCurto=f=>{const R=cal(f);if(!R.c)return'';const l=[];R.esp.forEach((t,i
 // --- histórico: cada mudança na construção da ficha fica registrada para o dono do site ---
 const XH=/^(img|cor|mold|tit|pv|pvtemp|inir|insp|exa|dvg|mor|arcana|notas|aparencia|historia|eg\d|ms\d|mf\d|u-.*)$/;
 const eqH=i=>{const x=EQUIP.find(y=>y.id==i.id),b=REG.nu(i.b)||0;return(i.n||x?.n||'Item')+(b?' +'+b:'')+(i.s?' (sintonizado)':'')+(i.dm?' (do mestre)':'')+(i.d?' — '+String(i.d).slice(0,80):'')};
-const snapH=f=>({v:Object.fromEntries(Object.entries(f.v||{}).filter(([k,x])=>!XH.test(k)&&!VZ(x)).map(([k,x])=>[k,String(x)])),mag:(f.mag||[]).map(g=>(acha(g.id)?.n||g.n||g.id)+(g.x?' (fora do limite)':'')).sort(),eq:(f.eq||[]).map(eqH).sort(),atk:(f.atk||[]).filter(r=>r.some(Boolean)).map(r=>r.filter(Boolean).join(' | ')).sort()});
+const snapH=f=>({v:Object.fromEntries(Object.entries(f.v||{}).filter(([k,x])=>!XH.test(k)&&!VZ(x)).map(([k,x])=>[k,String(x)])),mag:(f.mag||[]).map(g=>(acha(g.id)?.n||g.n||g.id)+(g.x?' (fora do limite)':'')).sort(),eq:(f.eq||[]).map(eqH).sort(),atk:(f.atk||[]).filter(r=>temA(r)).map(r=>r.slice(0,4).filter(Boolean).join(' | ')).sort()});
 const perH=s=>PER.find(p=>slug(p[0])==s)?.[0]||s;
 const ROTH={nivel:'Nível',classe:'Classe',subclasse:'Subclasse',especie:'Espécie',antecedente:'Antecedente',alinhamento:'Alinhamento',nome:'Nome',met:'Jeito de gerar os atributos',pvm:'Jeito de calcular a vida',pvr:'Vida: soma dos dados',pvmj:'Ajustes na vida máxima',xp:'XP',itens:'Itens anotados à mão',eqini:'Equipamento inicial','aj-sv':'Ajuste manual em todas as salvaguardas','aj-ca':'Ajuste manual na CA','aj-ini':'Ajuste manual na Iniciativa','aj-des':'Ajuste manual no Deslocamento','aj-pas':'Ajuste manual na Percepção Passiva','aj-pv':'Ajuste manual nos PV máximos','aj-cd':'Ajuste manual na CD de magia','aj-atm':'Ajuste manual no ataque mágico'};
 function rotH(k,R){let m;if(ROTH[k])return ROTH[k];if(m=/^at(\d)$/.exec(k))return ATR[m[1]]+' (valor base)';if(m=/^aj-at(\d)$/.exec(k))return'Ajuste manual em '+ATR[m[1]];
@@ -3576,7 +3586,7 @@ function confereF(f){const R=REG.calc(f),v=f.v,g=[],i=[];if(!R.c){i.push('Ficha 
  (R.pvj||[]).forEach(x=>i.push(`Vida máxima ${x.n>0?'+':''}${x.n} agora: ${x.t||'sem motivo escrito'}.`));
  f.eq.forEach(it=>{const x=EQUIP.find(y=>y.id==it.id),n=it.n||x?.n||'Item',b=REG.nu(it.b)||0;if(b)g.push(`${n} com bônus mágico +${b}${it.dm?' (o item veio do mestre)':''}.`);if(!x&&!it.dm)g.push(`Item escrito à mão: ${n}${it.d?' — '+String(it.d).slice(0,90):''}.`);else if(it.dm&&!b)i.push(`${n} veio do mestre.`)});
  if(v.itens&&String(v.itens).trim())i.push('Itens anotados em texto: '+String(v.itens).trim().slice(0,200)+'.');
- const ak=(f.atk||[]).filter(r=>r.some(Boolean));if(ak.length)g.push('Ataques escritos à mão: '+ak.map(r=>[r[0],r[1]&&'('+r[1]+')',r[2]].filter(Boolean).join(' ')).join('; ')+'.');
+ const ak=(f.atk||[]).filter(r=>temA(r));if(ak.length)g.push('Ataques escritos à mão: '+ak.map(r=>[r[0],r[1]&&'('+r[1]+')',r[2]].filter(Boolean).join(' ')).join('; ')+'.');
  const xp=REG.nu(v.xp);if(xp>0){let n=1;while(n<20&&xp>=XPNI[n])n++;if(R.L>n)g.push(`Nível ${R.L}, mas ${xp} de XP só dá o nível ${n}.`)}
  return{g,i}}
 
@@ -4167,7 +4177,7 @@ function montaD(f){const v=f.v,c=R.c,m=R.at,L=[];const sec=(t,l)=>{l=l.filter(x=
  const mor=[1,2,3].some(i=>v['ms'+i]||v['mf'+i]);
  sec('Estado',c?[{b:'Dados de Vida',s:`${R.L}d${R.dv}, ${gasto(f,'dvg',R.L)} gasto${gasto(f,'dvg',R.L)==1?'':'s'}`},v.insp&&{b:'Inspiração Heroica',s:'sim'},R.exa&&{b:'Exaustão',s:`nível ${R.exa}`},mor&&{b:'Contra a morte',s:`${[1,2,3].filter(i=>v['ms'+i]).length} sucesso(s), ${[1,2,3].filter(i=>v['mf'+i]).length} falha(s)`},R.pvj.length&&{b:'Vida máxima',s:`normal ${R.pv.v}, agora ${pvx} (${R.pvj.map(x=>sg(x.n)+(x.t?' '+x.t:'')).join(', ')})`}]:[]);
  // ataques
- if(c)sec('Ataques',[...listaA().map(a=>({b:a.n,s:[a.cd?`CD ${a.cd} ${a.sv||''}`.trim():'ataque '+sg(a.hit),a.d,...altD(a).filter(o=>o[0]!='Dano').map(o=>`${o[0]}: ${o[1]}`)].filter(Boolean).join(' · '),d:a.nt.filter(x=>!/^(com as duas mãos|segunda lâmina|mordida):/.test(x)).join('. ')})),...(f.atk||[]).filter(r=>r.some(Boolean)).map(r=>({b:r[0]||'Ataque',s:[r[1],r[2]].filter(Boolean).join(' · '),d:r[3]||''}))]);
+ if(c)sec('Ataques',[...listaA().map(a=>({b:a.n,s:[a.cd?`CD ${a.cd} ${a.sv||''}`.trim():'ataque '+sg(a.hit),a.d,...altD(a).filter(o=>o[0]!='Dano').map(o=>`${o[0]}: ${o[1]}`)].filter(Boolean).join(' · '),d:a.nt.filter(x=>!/^(com as duas mãos|segunda lâmina|mordida):/.test(x)).join('. ')})),...(f.atk||[]).filter(r=>temA(r)).map(r=>({b:r[0]||'Ataque',s:[r[1],r[2]].filter(Boolean).join(' · '),d:r[3]||''}))]);
  // usos
  sec('Usos',R.rec.map(r=>{const g=gasto(f,r.id,r.q);return{b:r.n.replace(/^Sem espaço: (.*)$/,'$1 sem gastar espaço'),s:`restam ${r.q-g} de ${r.q} · ${REST[r.r]}${r.d?' · '+String(r.d).replace(/<[^>]+>/g,''):''}`}}));
  // magias
@@ -4480,7 +4490,7 @@ function telaFicha(){const f=F();
 <div class="pvd"><span>Dados de Vida: marque os gastos</span><div class="pvdl">${caixas('dvg',R.L,gasto(f,'dvg',R.L),'Dado de Vida gasto')}${rl('dv','',`1d${R.dv}${m.CON.m?' '+sg(m.CON.m):''}`,'Dado de Vida')}</div></div>
 <div class="bar"><button class="btn" data-desc="C">Descanso Curto</button><button class="btn" data-desc="L">Descanso Longo</button></div>${aviso&&aviso.id==f.id?`<p class="avd" role="status">${aviso.t} ${aviso.v?'<button class="lk" id="desfaz">Desfazer</button>':''}</p>`:''}</div>
 ${!pv||mor?`<div class="bar mor"><b>Contra a morte</b>${[['ms','Sucessos'],['mf','Falhas']].map(([k,t])=>`<span><span>${t}</span>${[1,2,3].map(i=>`<input type="checkbox" id="f-${k}${i}" data-k="${k}${i}" aria-label="${t}, ${i} de 3"${v[k+i]?' checked':''}>`).join('')}</span>`).join('')}${rl('mor','','Rolar','Salvaguarda contra morte')}</div>`:''}
-<h2>Ataques</h2>${(()=>{const n=nAtk(),np=nAtkP(),x=[...R.feat].reverse().find(y=>/Ataques? Extras?$|^Ataque Extra/.test(y.n));return np>n?`<p class="atx"><b>${np} ataques</b> em cada ação Atacar com a arma do pacto (${np>2?'Lâmina Devoradora':'Lâmina Sedenta'}). Com outras armas, ${n>1?n+' ataques':'1 ataque'}.</p>`:n>1?`<p class="atx"><b>${n} ataques</b> em cada ação Atacar${x?` (${esc(x.n)})`:''}. Role um de cada vez; pode trocar de arma entre eles${R.s&&R.s.id=='cantor-da-lamina'?'. Um deles pode virar um truque':''}.</p>`:''})()}<div class="atq">${rowsAtk()}</div><div id="atks">${f.atk.some(r=>r.some(Boolean))||FO.has('atkm')?listaAtk(f):''}</div><button class="btn" id="maisa">Adicionar ataque à mão</button>
+<h2>Ataques</h2>${(()=>{const n=nAtk(),np=nAtkP(),x=[...R.feat].reverse().find(y=>/Ataques? Extras?$|^Ataque Extra/.test(y.n));return np>n?`<p class="atx"><b>${np} ataques</b> em cada ação Atacar com a arma do pacto (${np>2?'Lâmina Devoradora':'Lâmina Sedenta'}). Com outras armas, ${n>1?n+' ataques':'1 ataque'}.</p>`:n>1?`<p class="atx"><b>${n} ataques</b> em cada ação Atacar${x?` (${esc(x.n)})`:''}. Role um de cada vez; pode trocar de arma entre eles${R.s&&R.s.id=='cantor-da-lamina'?'. Um deles pode virar um truque':''}.</p>`:''})()}<div class="atq">${rowsAtk()}</div><div id="atks">${f.atk.some(r=>temA(r))||FO.has('atkm')?listaAtk(f):''}</div><button class="btn" id="maisa">Adicionar ataque à mão</button>
 ${R.rec.length?`<h2 id="s-rec">Usos</h2><div class="rcs">${R.rec.map(r=>`<div><span><b>${r.n.replace(/^Sem espaço: (.*)$/,'$1 sem gastar espaço')}</b> ${usoD(r)}<small>${r.src==r.n||r.n.includes(r.src)?'':r.src+', '}${REST[r.r]}</small></span>${usoH(r,f)}</div>`).join('')}</div>`:''}
 <h2>Estado</h2><div class="bar" style="gap:4px 22px">${chk(f,'insp','Inspiração Heroica')}${R.podeArcana?chk(f,'arcana','Armadura Arcana ativa'):''}</div>
 <details class="efs it" data-it="efs"${FO.has('efs')||EFON(f)?' open':''}><summary><b>Efeitos ativos</b><span>${EFON(f)?n(EFON(f),'ativo','ativos'):'Bênção, Velocidade, Fúria…'}</span></summary><p class="cnt">Marque o que está valendo agora. A ficha soma sozinha na CA e nas rolagens. Desmarque quando acabar.</p><div class="bar" style="gap:4px 22px">${EFL(f).map(([k,l])=>chk(f,'ef-'+k,l)).join('')}</div></details>

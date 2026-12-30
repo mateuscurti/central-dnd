@@ -1,7 +1,10 @@
 // Tudo aqui aponta para o emulador (127.0.0.1) e para um projeto "demo-", que o Firebase nunca liga a um projeto real.
+const { execFileSync } = require('child_process');
 const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), PROJETO = 'demo-central', SITE = 'http://localhost:5000/';
 const BANCO = `http://127.0.0.1:8080/v1/projects/${PROJETO}/databases/(default)/documents/`;
+// o site como era antes dos ids nas fichas: quem ainda está com ele aberto não pode estragar nada
+const siteAntigo = () => execFileSync('git', ['show', '79bff31:index.html'], { cwd: RAIZ, maxBuffer: 1e8 });
 const SENHA = 'senha-de-teste';
 const DONO_SITE = /donoSite\(\) \{ return eu\(\) == '(\w+)'/.exec(fs.readFileSync(path.join(RAIZ, 'regras-firestore.txt'), 'utf8'))[1];
 
@@ -9,13 +12,14 @@ let n = 0;
 const novoId = p => p + Date.now().toString(36) + process.pid.toString(36) + n++;
 
 // ---------- banco ----------
-const paraRest = v => v === null ? { nullValue: null } : Array.isArray(v) ? { arrayValue: { values: v.map(paraRest) } }
+// lista dentro de lista (os ataques) vai embrulhada em {"~": […]}, como o site faz
+const paraRest = v => v === null ? { nullValue: null } : Array.isArray(v) ? { arrayValue: { values: v.map(x => paraRest(Array.isArray(x) ? { '~': x } : x)) } }
   : typeof v == 'object' ? { mapValue: { fields: campos(v) } } : typeof v == 'number' ? { doubleValue: v }
   : typeof v == 'boolean' ? { booleanValue: v } : { stringValue: v };
 const campos = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, paraRest(v)]));
 const deRest = v => {
   const [tipo, x] = Object.entries(v)[0];
-  return tipo == 'mapValue' ? deCampos(x.fields) : tipo == 'arrayValue' ? (x.values || []).map(deRest) : tipo == 'integerValue' ? +x : x;
+  return tipo == 'mapValue' ? (x.fields && x.fields['~'] ? deRest(x.fields['~']) : deCampos(x.fields)) : tipo == 'arrayValue' ? (x.values || []).map(deRest) : tipo == 'integerValue' ? +x : x;
 };
 const deCampos = (c = {}) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, deRest(v)]));
 
@@ -96,7 +100,7 @@ export const getFirestore=a=>{const x=g(a);c(x,'127.0.0.1',8080);return x}`,
 const js = body => ({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body });
 
 // Um aparelho novo: abre o site da pasta do repositório, sem servidor e sem internet
-async function aparelho(browser) {
+async function aparelho(browser, antigo) {
   const c = await browser.newContext();
   await c.route(() => true, r => {
     const url = new URL(r.request().url());
@@ -109,14 +113,15 @@ async function aparelho(browser) {
       if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${PROJETO}'}`));
       // só o necessário: o cofre e o livro do mestre nem são abertos
       const arq = { '/': 'index.html', '/version.txt': 'version.txt' }[url.pathname];
+      if (antigo && arq == 'index.html') return r.fulfill({ contentType: 'text/html', body: siteAntigo() });
       return arq ? r.fulfill({ path: path.join(RAIZ, arq), contentType: arq == 'index.html' ? 'text/html' : 'text/plain' }) : r.fulfill({ status: 404 });
     }
     return r.abort();
   });
   return c;
 }
-async function entra(browser, quem) {
-  const c = await aparelho(browser), p = await c.newPage();
+async function entra(browser, quem, antigo) {
+  const c = await aparelho(browser, antigo), p = await c.newPage();
   p.on('dialog', d => d.accept());
   await p.goto(SITE);
   await p.fill('#u-nome', quem.nome);
