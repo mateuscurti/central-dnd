@@ -14,8 +14,16 @@ Abra `central-prototipo.html` com dois cliques. É um arquivo só, sem internet,
 
 Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 
-**Teclado:** `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa.
+## Segunda versão: nível 11
+
+**Combate.** Os cílios de baixo mostram só as fixadas (até 6), em 2 cliques. O resto fica nos grupos. Grupo pequeno troca os cílios; grupo grande, como Magias, abre a pupila e lista por círculo. Digitar qualquer letra já procura. Toque no olho de um aliado para jogar com ele.
+
+**Ficha.** Frente, Magias, Características e Mochila. O botão `Editar ficha` fica dentro da pupila: atributos, perícias, talentos, nome e a subida de nível, com `Desfazer`. PV, CA, CD, salvaguardas e espaços saem de `src/conta.js`, conferidos com `REG.calc` da central.
+
+**Mapa.** `Preparar mapa` é o lado do mestre: troca a imagem, acerta a grade e risca salas, paredes e portas, que fazem a sombra. A imagem não sai do aparelho e some ao recarregar.
+
+**Teclado:** letras abrem a busca de ações no combate, `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa.
 
 **Mexer:** edite `src/` e rode `python3 prototipo/montar.py`. `?dado=20` força o resultado do dado.
 
-**Créditos:** magias do SRD 5.2.1, de Wizards of the Coast LLC (https://www.dndbeyond.com/srd), licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode), traduzidas e adaptadas. Fontes Rakkas e Alegreya Sans, licença OFL. Desenhos feitos para o site.
+**Créditos:** magias do SRD 5.2.1, de Wizards of the Coast LLC (https://www.dndbeyond.com/srd), licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode), traduzidas e adaptadas. Características e talentos são os resumos que a própria central já usa. Fontes Rakkas e Alegreya Sans, licença OFL. Desenhos feitos para o site.

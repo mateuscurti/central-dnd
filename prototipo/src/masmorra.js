@@ -1,14 +1,14 @@
 /* Masmorra de exemplo, desenhada à mão em código: rocha hachurada, piso claro, e só aparece o que alguém do grupo enxerga. */
 const Masmorra=(()=>{
-const COL=35,LIN=22,K=48;
+let COL=35,LIN=22,fixa=true,nome='Poço do Sino',img=null;const K=48,g={ox:0,oy:0};
 const salas=[[2,8,7,6],[13,1,9,4],[26,6,7,9],[9,17,15,4],[2,17,4,3]],corr=[[9,10,5,2],[17,5,1,3],[21,10,5,2],[17,14,1,3],[6,18,3,1],[4,14,1,3]];
 const roda={x:17.5,y:11,r:4.1},poco={x:17.5,y:11,r:1.15};
 const pilares=[[28,8],[30,8],[28,12],[30,12]],agua=[12,18,9,2];
 const chao=new Uint8Array(COL*LIN),emRoda=new Uint8Array(COL*LIN),ix=(x,y)=>y*COL+x;
 [...salas,...corr].forEach(([x,y,w,h])=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)chao[ix(i,j)]=1});
 for(let j=0;j<LIN;j++)for(let i=0;i<COL;i++)if(Math.hypot(i+.5-roda.x,j+.5-roda.y)<roda.r-.15){if(!chao[ix(i,j)])emRoda[ix(i,j)]=1;chao[ix(i,j)]=1}
-const noChao=(x,y)=>x>=0&&y>=0&&x<COL&&y<LIN&&!!chao[ix(x,y)];
-const pisa=(x,y)=>noChao(x,y)&&!pilares.some(p=>p[0]==x&&p[1]==y)&&Math.hypot(x+.5-poco.x,y+.5-poco.y)>1.0;
+const noChao=(x,y)=>x>=0&&y>=0&&x<COL&&y<LIN&&(!fixa||!!chao[ix(x,y)]);
+const pisa=(x,y)=>noChao(x,y)&&!fixa||noChao(x,y)&&!pilares.some(p=>p[0]==x&&p[1]==y)&&Math.hypot(x+.5-poco.x,y+.5-poco.y)>1.0;
 /* paredes que seguram a visão */
 const seg=[];
 const dentroRoda=(x,y)=>Math.hypot(x-roda.x,y-roda.y)<roda.r;
@@ -18,10 +18,17 @@ const NA=72;for(let i=0;i<NA;i++){const a=i/NA*6.2832,b=(i+1)/NA*6.2832,m=(a+b)/
 /* junta trechos retos */
 for(let i=0;i<seg.length;i++)for(let j=0;j<seg.length;j++){const a=seg[i],b=seg[j];if(!a||!b||i==j)continue;if(a[2]==b[0]&&a[3]==b[1]&&(a[0]==a[2]&&b[0]==b[2]||a[1]==a[3]&&b[1]==b[3])){a[2]=b[2];a[3]=b[3];seg.splice(j,1);j=-1;if(j<i)i=Math.max(0,i-1)}}
 pilares.forEach(([x,y])=>{for(let i=0;i<8;i++){const a=i/8*6.2832,b=(i+1)/8*6.2832;seg.push([x+.5+Math.cos(a)*.34,y+.5+Math.sin(a)*.34,x+.5+Math.cos(b)*.34,y+.5+Math.sin(b)*.34])}});
+/* o que o mestre riscou manda na visão: parede tapa sempre, porta só fechada */
+let paredes=seg.map(s=>[...s]),portas=[];const refaz=()=>{seg.length=0;seg.push(...paredes,...portas.filter(p=>!p[4]))};
+const dist=(s,[x,y])=>{const a=s[2]-s[0],b=s[3]-s[1],t=Math.max(0,Math.min(1,((x-s[0])*a+(y-s[1])*b)/(a*a+b*b||1)));return Math.hypot(s[0]+a*t-x,s[1]+b*t-y)};
+const perto=(l,m,r)=>{let k=null;for(const s of l){const q=dist(s,m);if(q<r){r=q;k=s}}return k};
+const fazPorta=(w,[x,y])=>{const a=w[2]-w[0],b=w[3]-w[1],l=Math.hypot(a,b),ux=a/l,uy=b/l;paredes.splice(paredes.indexOf(w),1);if(l<=1.3){portas.push([...w,0]);return}const c=Math.max(.5,Math.min(l-.5,Math.floor((x-w[0])*ux+(y-w[1])*uy)+.5)),p=t=>[w[0]+ux*t,w[1]+uy*t];if(c>.55)paredes.push([w[0],w[1],...p(c-.5)]);if(c<l-.55)paredes.push([...p(c+.5),w[2],w[3]]);portas.push([...p(c-.5),...p(c+.5),0])};
+/* parede no meio do caminho também segura o passo */
+const cruza=(a,b)=>seg.some(s=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),A=[a[0]+.5,a[1]+.5],B=[b[0]+.5,b[1]+.5],C=[s[0],s[1]],D=[s[2],s[3]];return o(A,B,C)*o(A,B,D)<=0&&o(C,D,A)*o(C,D,B)<0});
 function visao(x,y,R){const an=[];for(const s of seg)for(const[a,b]of[[s[0],s[1]],[s[2],s[3]]]){if(Math.hypot(a-x,b-y)>R+1)continue;const t=Math.atan2(b-y,a-x);an.push(t-.0006,t,t+.0006)}for(let i=0;i<120;i++)an.push(-Math.PI+i/120*6.2832);an.sort((p,q)=>p-q);
  return an.map(t=>{const dx=Math.cos(t),dy=Math.sin(t);let m=R*(1+.012*Math.sin(t*17)+.012*Math.sin(t*9+1)),bate=0;for(const s of seg){const ex=s[2]-s[0],ey=s[3]-s[1],d=dx*ey-dy*ex;if(Math.abs(d)<1e-9)continue;const u=((s[0]-x)*ey-(s[1]-y)*ex)/d,v=((s[0]-x)*dy-(s[1]-y)*dx)/d;if(u>0&&u<m&&v>=-1e-6&&v<=1+1e-6){m=u;bate=1}}m+=bate*.42;return[x+dx*m,y+dy*m]})}
 const dentro=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
-function rota(a,b){if(!pisa(...b))return null;const de=new Map([[a+'',null]]),f=[a];while(f.length){const c=f.shift();if(c[0]==b[0]&&c[1]==b[1]){const r=[];let k=c;while(k){r.unshift(k);k=de.get(k+'')}return r}for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const n=[c[0]+p,c[1]+q];if(!pisa(...n)||de.has(n+''))continue;if(p&&q&&(!pisa(c[0]+p,c[1])||!pisa(c[0],c[1]+q)))continue;de.set(n+'',c);f.push(n)}}return null}
+function rota(a,b){if(!pisa(...b))return null;const de=new Map([[a+'',null]]),f=[a];while(f.length){const c=f.shift();if(c[0]==b[0]&&c[1]==b[1]){const r=[];let k=c;while(k){r.unshift(k);k=de.get(k+'')}return r}for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const n=[c[0]+p,c[1]+q];if(!pisa(...n)||de.has(n+'')||cruza(c,n))continue;if(p&&q&&(!pisa(c[0]+p,c[1])||!pisa(c[0],c[1]+q)))continue;de.set(n+'',c);f.push(n)}}return null}
 /* desenho */
 let sem=7;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647};
 function forma(c){c.beginPath();[...salas,...corr].forEach(([x,y,w,h])=>c.rect(x*K,y*K,w*K,h*K));c.moveTo((roda.x+roda.r)*K,roda.y*K);c.arc(roda.x*K,roda.y*K,roda.r*K,0,7)}
@@ -49,5 +56,11 @@ function folha(p){sem=7;const cv=document.createElement('canvas');cv.width=COL*K
  return cv}
 const CLARO={rocha:'#dcbfdc',risco:'#46175a',parede:'#19061f',piso:'#f3e6f1',sombra:'#b58dbd',grade:'#c3a0c9',agua:'#c5cdea',onda:'#4a5596',pedra:'#d3a9d0'};
 const ESCURO={rocha:'#19061f',risco:'#19061f',parede:'#8a4aa3',piso:'#2c0f38',sombra:'#3c184b',grade:'#4a205b',agua:'#26214a',onda:'#454182',pedra:'#46205a'};
-return{COL,LIN,K,pisa,visao,dentro,rota,folha,CLARO,ESCURO};
+/* imagem do mestre: uma folha clara e outra tingida de roxo, para o que já foi visto */
+function folhas(){if(!img)return[folha(CLARO),folha(ESCURO)];const cv=document.createElement('canvas');cv.width=COL*K;cv.height=LIN*K;const c=cv.getContext('2d'),e=img.width/COL;c.fillStyle='#19061f';c.fillRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='high';c.drawImage(img,g.ox*K/10,g.oy*K/10,cv.width,img.height/e*K);
+ const es=document.createElement('canvas');es.width=cv.width;es.height=cv.height;const d=es.getContext('2d');d.drawImage(cv,0,0);d.globalCompositeOperation='saturation';d.fillStyle='#777';d.fillRect(0,0,es.width,es.height);d.globalCompositeOperation='multiply';d.fillStyle='#5a2f74';d.fillRect(0,0,es.width,es.height);d.globalCompositeOperation='source-over';d.fillStyle='#19061f66';d.fillRect(0,0,es.width,es.height);return[cv,es]}
+const mede=()=>{LIN=Math.max(2,Math.min(80,Math.round(img.height/(img.width/COL))))};
+return{get COL(){return COL},get LIN(){return LIN},get nome(){return nome},get fixa(){return fixa},get paredes(){return paredes},get portas(){return portas},g,K,pisa,visao,dentro,rota,folhas,cruza,perto,fazPorta,refaz,poe(a,b){paredes=a;portas=b;refaz()},
+ imagem(im,n){img=im;nome=n;fixa=false;COL=20;g.ox=g.oy=0;mede();paredes=[];portas=[];refaz()},
+ ajusta(k,v){if(!img)return;if(k=='cols'){const de=COL;COL=Math.max(5,Math.min(60,COL+v));mede();const f=COL/de;for(const l of[paredes,portas])for(const s of l)for(let i=0;i<4;i++)s[i]*=f;refaz()}else g[k]=((g[k]+v+5)%10+10)%10-5}};
 })();

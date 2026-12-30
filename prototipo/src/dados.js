@@ -1,31 +1,27 @@
-/* Dados de exemplo. Nada aqui vem de campanha real. */
+/* Dados de exemplo. Nada aqui vem de campanha real. Três personagens de nível 11, cheios de propósito. */
 const GENTE={
- nara:{n:'Nara Voss',c:'Nara',cl:'Feiticeira, nível 5',pup:'fenda',iris:['#ff6a4a','#a31f1c','#ffc19a'],pv:32,max:32,ca:15,ini:'+2',des:'9 m',prof:3,
-  at:[['Força','FOR',8,-1],['Destreza','DES',14,2],['Constituição','CON',14,2],['Inteligência','INT',10,0],['Sabedoria','SAB',12,1],['Carisma','CAR',18,4]],sv:['CON','CAR'],
-  per:[['Arcanismo','INT',3,1],['Enganação','CAR',7,1],['Persuasão','CAR',7,1],['Percepção','SAB',4,1],['Furtividade','DES',2],['Intuição','SAB',1],['Acrobacia','DES',2],['Investigação','INT',0]],
-  esp:[4,3,2],cd:15,atm:7,atq:[['Raio de Fogo','+7','2d10 ígneo'],['Adaga','+5','1d4+2 perfurante']],mag:['raio-de-fogo','bola-de-fogo','passo-nebuloso','escudo-arcano','maos-flamejantes','relampago'],
-  usos:[['Pontos de Feitiçaria',5],['Feitiçaria Inata',2]],bolsa:['Adaga','Foco arcano','Poção de Cura','Corda, 15 m','Lampião'],voz:'Fala pouco e resolve no fogo.'},
- brann:{n:'Brann Teixo',c:'Brann',cl:'Guerreiro, nível 5',pup:'bode',iris:['#f0b13c','#8a4a12','#ffe6a6'],pv:49,max:49,ca:18,ini:'+1',des:'9 m',prof:3,
-  at:[['Força','FOR',18,4],['Destreza','DES',12,1],['Constituição','CON',16,3],['Inteligência','INT',10,0],['Sabedoria','SAB',12,1],['Carisma','CAR',8,-1]],sv:['FOR','CON'],
-  per:[['Atletismo','FOR',7,1],['Intimidação','CAR',2,1],['Percepção','SAB',4,1],['Sobrevivência','SAB',4,1],['Acrobacia','DES',1],['Furtividade','DES',1],['Intuição','SAB',1],['História','INT',0]],
-  esp:[],cd:0,atm:0,atq:[['Espada longa','+7','1d8+4 cortante'],['Azagaia','+7','1d6+4 perfurante']],mag:[],
-  usos:[['Retomar o Fôlego',3],['Surto de Ação',1]],bolsa:['Espada longa','Escudo','Cota de malha','Azagaia, 4','Ração, 6 dias'],voz:'Vai na frente. Reclama depois.'},
- tessa:{n:'Tessa Lume',c:'Tessa',cl:'Clériga, nível 5',pup:'Encantamento',iris:['#47bfa6','#125a5a','#c9f2d6'],pv:38,max:38,ca:18,ini:'+0',des:'9 m',prof:3,
-  at:[['Força','FOR',14,2],['Destreza','DES',10,0],['Constituição','CON',14,2],['Inteligência','INT',10,0],['Sabedoria','SAB',18,4],['Carisma','CAR',12,1]],sv:['SAB','CAR'],
-  per:[['Medicina','SAB',7,1],['Religião','INT',3,1],['Intuição','SAB',7,1],['Persuasão','CAR',4,1],['Percepção','SAB',4],['Atletismo','FOR',2],['História','INT',0],['Furtividade','DES',0]],
-  esp:[4,3,2],cd:15,atm:7,atq:[['Chama Sagrada','CD 15','2d8 radiante'],['Maça','+5','1d6+2 contundente']],mag:['curar-ferimentos','luz-do-dia','teia'],
-  usos:[['Canalizar Divindade',2]],bolsa:['Maça','Escudo','Símbolo sagrado','Kit de curandeiro','Vela, 10'],voz:'Cura todo mundo e cobra em pão de queijo.'},
- c1:{n:'Criatura 1',c:'Criatura 1',ini:'Ela joga em 12',mau:1,pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3'],pv:44,max:44,ca:14},
- c2:{n:'Criatura 2',c:'Criatura 2',mau:1,pup:'Transmutação',iris:['#8fae6b','#38522a','#dcebb8'],pv:27,max:27,ca:13}
+ nara:{n:'Nara Voss',c:'Nara',cla:'mago',clt:'Maga',sub:'evocador',subt:'Evocadora',esp:'Tiferino',espt:'Tiferina',ant:'Sábia',nv:11,pup:'fenda',iris:['#ff6a4a','#a31f1c','#ffc19a'],
+  at:{FOR:8,DES:14,CON:14,INT:20,SAB:12,CAR:10},per:{Arcanismo:2,História:1,Investigação:1,Percepção:1,Religião:1},des:'9 m',arm:{b:13,t:1},
+  tal:[{nv:1,n:'Iniciado em Magia'},{nv:4,n:'Conjurador Bélico',at:{INT:1}},{nv:8,n:'Aumento no Valor de Atributo',at:{INT:2}}],
+  armas:[{id:'adaga',n:'Adaga',at:'DES',d:[1,4],tipo:'perfurante',alc:'1,5 m ou 6 m'}],
+  fix:['raio-de-fogo','bola-de-fogo','desintegrar','celeridade','passo-nebuloso','escudo-arcano'],fixc:['Esculpir Magias','Evocação Potencializada','Recuperação Arcana'],
+  usos:[['Recuperação Arcana',1],['Queda Suave sem espaço',1]],
+  bolsa:[['Vestindo','Manto de Proteção','Sintonizado. +1 na CA e nas salvaguardas. Já entrou na conta.',1],['Vestindo','Varinha do Mago de Guerra +1','Sintonizada. +1 nos ataques com magia e ignora meia cobertura. Já entrou na conta.',1],['À mão','Adaga','1d4 perfurante. Acuidade, Leve, Arremesso (6/18 m).',2],['À mão','Poção de Cura Superior','Com uma Ação Bônus, você ou quem você tocar recupera 4d4 + 4 PV.',2],['Na mochila','Livro de Magias','Capa de couro, uma página queimada. Todas as suas magias estão aqui.',1],['Na mochila','Pó de diamante','Vale 300 PO. Guardado para uma emergência.',1],['Na mochila','Corda, 15 m','De seda. Aguenta o grupo inteiro.',1],['Na mochila','Kit de Erudito','Livro, tinta, caneta, pergaminhos e um saquinho de areia.',1]],moedas:'412 PO, 36 PP'},
+ brann:{n:'Brann Teixo',c:'Brann',cla:'guerreiro',clt:'Guerreiro',sub:'campeao',subt:'Campeão',esp:'Anão',espt:'Anão',ant:'Soldado',nv:11,pup:'bode',iris:['#f0b13c','#8a4a12','#ffe6a6'],
+  at:{FOR:20,DES:12,CON:16,INT:10,SAB:13,CAR:8},per:{Atletismo:1,Intimidação:1,Percepção:1,Sobrevivência:1},des:'9 m',arm:{b:18,t:0},
+  tal:[{nv:1,n:'Atacante Selvagem'},{nv:1,n:'Combate com Armas Grandes'},{nv:4,n:'Mestre em Armas Grandes',at:{FOR:1}},{nv:6,n:'Sentinela',at:{FOR:1}},{nv:7,n:'Defensivo'},{nv:8,n:'Resistente',at:{CON:1}}],
+  armas:[{id:'espada',n:'Espada Grande +1',at:'FOR',d:[2,6],m:1,pes:1,tipo:'cortante',alc:'1,5 m'},{id:'azagaia',n:'Azagaia',at:'FOR',d:[1,6],tipo:'perfurante',alc:'9 m, até 36 m'},{id:'soco',n:'Soco',at:'FOR',d:[0,0],b:1,tipo:'contundente',alc:'1,5 m'}],
+  fix:['espada','azagaia','recuperar-folego','surto','empurrar','correr'],fixc:['Mestre em Armas Grandes','Sentinela','Indomável','Crítico Aprimorado'],
+  usos:[['Recuperar Fôlego',4],['Surto de Ação',1],['Indomável',1],['Conhecimento de Pedras',4]],
+  bolsa:[['Vestindo','Armadura de Placas','CA 18. Pesada: Desvantagem em Furtividade.',1],['Vestindo','Botas de Escalar','Sintonizadas. Você anda em paredes, com as mãos livres.',1],['À mão','Espada Grande +1','2d6 cortante, com +1 no ataque e no dano. Pesada, Duas Mãos. Maestria: Raspão.',1],['À mão','Azagaia','1d6 perfurante. Arremesso (9/36 m). Maestria: Lentidão.',5],['À mão','Poção de Cura Superior','Com uma Ação Bônus, você ou quem você tocar recupera 4d4 + 4 PV.',3],['Na mochila','Barril pequeno de cerveja','Meio cheio. Não pergunte.',1],['Na mochila','Ração, 6 dias','Carne seca, queijo duro e pão mais duro ainda.',6],['Na mochila','Pé de cabra','Vantagem para forçar porta e tampa de caixão.',1]],moedas:'187 PO, 9 PC'},
+ tessa:{n:'Tessa Lume',c:'Tessa',cla:'clerigo',clt:'Clériga',sub:'dominio-da-vida',subt:'Domínio da Vida',esp:'Humano',espt:'Humana',ant:'Acólita',nv:11,pup:'Encantamento',iris:['#47bfa6','#125a5a','#c9f2d6'],
+  at:{FOR:14,DES:10,CON:14,INT:10,SAB:20,CAR:12},per:{Medicina:1,Religião:1,Intuição:1,Persuasão:1,Percepção:1},des:'9 m',arm:{b:18,t:0},
+  tal:[{nv:1,n:'Iniciado em Magia'},{nv:1,n:'Alerta'},{nv:4,n:'Conjurador Bélico',at:{SAB:1}},{nv:8,n:'Aumento no Valor de Atributo',at:{SAB:2}}],
+  armas:[{id:'maca',n:'Maça',at:'FOR',d:[1,6],tipo:'contundente',alc:'1,5 m'}],
+  fix:['chama-sagrada','guardioes-espirituais','coluna-de-chamas','curar-ferimentos','palavra-curativa','cura-completa'],fixc:['Preservar a Vida','Discípulo da Vida','Intervenção Divina'],
+  usos:[['Canalizar Divindade',3],['Intervenção Divina',1]],
+  bolsa:[['Vestindo','Cota de Malha','CA 16. Pesada: Desvantagem em Furtividade.',1],['Vestindo','Escudo','+2 na CA. O símbolo sagrado está pintado nele.',1],['À mão','Maça','1d6 contundente. Maestria: Drenar.',1],['À mão','Poção de Cura Superior','Com uma Ação Bônus, você ou quem você tocar recupera 4d4 + 4 PV.',1],['Na mochila','Diamante','Vale 300 PO. É para o Revivificar, não para vender.',2],['Na mochila','Kit de Curandeiro','Dez usos. Estabiliza sem precisar de teste.',1],['Na mochila','Vela','Uma por pessoa que ela já trouxe de volta.',10]],moedas:'95 PO, 40 PP'},
+ c1:{n:'Criatura 1',c:'Criatura 1',mau:1,pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3'],pv:109,max:140,ca:17},
+ c2:{n:'Criatura 2',c:'Criatura 2',mau:1,pup:'Transmutação',iris:['#8fae6b','#38522a','#dcebb8'],pv:92,max:92,ca:15}
 };
 const ORDEM=[['nara',18],['brann',15],['c1',12],['c2',9],['tessa',7]];
-/* mat: o que aparece dentro da pupila */
-const ACOES=[
- {id:'raio',n:'Raio de Fogo',t:'a',s:'Truque',v:'+7',mat:1,pup:'Evocação',atk:7,d:[2,10,0],tipo:'de dano ígneo',alv:1,x:'Uma faísca que atravessa a sala. O que pega fogo, pega.',det:'2d10 ígneo',alc:'36 m'},
- {id:'bola',n:'Bola de Fogo',t:'a',s:'3º círculo',esp:3,v:'CD 15',mat:1,pup:'cheia',cd:15,sv:'Destreza',d:[8,6,0],tipo:'de dano ígneo',alv:1,x:'Explode em 6 m de raio. Quem passa no teste leva metade.',det:'8d6 ígneo',alc:'45 m'},
- {id:'adaga',n:'Adaga',t:'a',s:'Corpo a corpo ou 6 m',v:'+5',mat:9,pup:'fenda',atk:5,d:[1,4,2],tipo:'de dano perfurante',alv:1,x:'Simples e sempre à mão. Dá para arremessar.',det:'1d4+2 perfurante',alc:'1,5 m'},
- {id:'esquivar',n:'Esquivar',t:'a',s:'Até seu próximo turno',v:'',mat:11,pup:'Ilusão',x:'Atacar você fica com desvantagem até o seu próximo turno.',det:'Eles atacam com desvantagem',feito:'Esquivando',log:'Nara está se esquivando.'},
- {id:'passo',n:'Passo Nebuloso',t:'b',s:'2º círculo',esp:2,v:'9 m',mat:4,pup:'Invocação',x:'Você some na névoa e aparece em um lugar que consiga ver.',det:'Teleporte de 9 m',feito:'Sumiu',log:'Nara sumiu na névoa e apareceu 9 m adiante.'},
- {id:'escudo',n:'Escudo Arcano',t:'r',s:'1º círculo',esp:1,v:'CA 20',mat:5,pup:'Abjuração',x:'+5 na CA quando alguém acerta você. Guarde para o turno deles.',det:'+5 na CA até seu próximo turno',reac:1}
-];
-const TIPO={a:['Ação','redonda','#ff6a4a'],b:['Bônus','Invocação','#f0b13c'],r:['Reação','Abjuração','#a99af5']};
