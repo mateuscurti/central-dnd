@@ -1,0 +1,160 @@
+// Tudo aqui aponta para o emulador (127.0.0.1) e para um projeto "demo-", que o Firebase nunca liga a um projeto real.
+const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
+const RAIZ = path.join(__dirname, '..'), PROJETO = 'demo-central', SITE = 'http://localhost:5000/';
+const BANCO = `http://127.0.0.1:8080/v1/projects/${PROJETO}/databases/(default)/documents/`;
+const SENHA = 'senha-de-teste';
+const DONO_SITE = /donoSite\(\) \{ return eu\(\) == '(\w+)'/.exec(fs.readFileSync(path.join(RAIZ, 'regras-firestore.txt'), 'utf8'))[1];
+
+let n = 0;
+const novoId = p => p + Date.now().toString(36) + process.pid.toString(36) + n++;
+
+// ---------- banco ----------
+const paraRest = v => v === null ? { nullValue: null } : Array.isArray(v) ? { arrayValue: { values: v.map(paraRest) } }
+  : typeof v == 'object' ? { mapValue: { fields: campos(v) } } : typeof v == 'number' ? { doubleValue: v }
+  : typeof v == 'boolean' ? { booleanValue: v } : { stringValue: v };
+const campos = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, paraRest(v)]));
+const deRest = v => {
+  const [tipo, x] = Object.entries(v)[0];
+  return tipo == 'mapValue' ? deCampos(x.fields) : tipo == 'arrayValue' ? (x.values || []).map(deRest) : tipo == 'integerValue' ? +x : x;
+};
+const deCampos = (c = {}) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, deRest(v)]));
+
+// uid: undefined = sem conta; ADMIN = ignora as regras (só o emulador aceita)
+const ADMIN = Symbol('admin');
+function banco(uid) {
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const token = uid === ADMIN ? 'owner' : uid && `${b64({ alg: 'none' })}.${b64({ sub: uid, user_id: uid, aud: PROJETO, iss: 'https://securetoken.google.com/' + PROJETO, iat: 0, exp: 9999999999 })}.`;
+  const pede = async (caminho, method = 'GET', doc) => {
+    const r = await fetch(BANCO + caminho, { method, headers: token ? { Authorization: 'Bearer ' + token } : {}, body: doc && JSON.stringify({ fields: campos(doc) }) });
+    if (![200, 403, 404].includes(r.status)) throw new Error(`${method} ${caminho}: ${r.status} ${await r.text()}`);
+    return { status: r.status, corpo: await r.json() };
+  };
+  return {
+    // códigos HTTP: 200 = deixou, 403 = as regras negaram
+    podeLer: async c => (await pede(c)).status,
+    podeGravar: async (c, doc) => (await pede(c, 'PATCH', doc)).status,
+    podeApagar: async c => (await pede(c, 'DELETE')).status,
+    le: async c => { const r = await pede(c); return r.status == 200 ? deCampos(r.corpo.fields) : null; },
+    lista: async c => ((await pede(c)).corpo.documents || []).map(d => deCampos(d.fields)),
+    poe: async (c, doc) => { const r = await pede(c, 'PATCH', doc); if (r.status != 200) throw new Error('não gravou ' + c); },
+  };
+}
+const admin = banco(ADMIN);
+
+// Espera a sincronia terminar: a ficha mudou depois de `antes` e ficou 2,5 s sem nenhuma gravação nova.
+async function assentada(caminho, antes) {
+  let at = antes.at, desde = 0, doc;
+  await expect.poll(async () => {
+    doc = await admin.le(caminho);
+    if (doc && doc.at !== at) { at = doc.at; desde = Date.now(); }
+    return !!desde && Date.now() - desde > 2500;
+  }, { timeout: 20000, message: 'a mudança não chegou ao banco: ' + caminho }).toBe(true);
+  return doc;
+}
+
+// ---------- dados fictícios ----------
+async function conta(nome, localId) {
+  nome = novoId(nome.toLowerCase());
+  const pede = (acao, corpo) => fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJETO}/accounts${acao}`, {
+    method: 'POST', headers: { Authorization: 'Bearer owner', 'content-type': 'application/json' }, body: JSON.stringify(corpo),
+  });
+  if (localId) await pede(':delete', { localId }); // sobra de uma rodada anterior, se o emulador ficou aberto
+  const r = await pede('', { email: nome + '@central-dnd.firebaseapp.com', password: SENHA, displayName: nome, ...(localId && { localId }) });
+  if (!r.ok) throw new Error('conta: ' + await r.text());
+  return { nome, uid: (await r.json()).localId };
+}
+const fichaTeste = (nome, extra = {}) => ({
+  id: novoId('f'), at: Date.now(), atk: [], mag: [], eq: [{ id: '', n: 'Corda de teste', q: '2' }],
+  v: { nivel: '3', nome, classe: 'Mago', especie: 'Humano', at0: '10', at1: '10', at2: '14', at3: '15', at4: '10', at5: '10', pv: '10', mpo: '13', xp: '900' }, ...extra,
+});
+const noCaminho = (camp, f) => `campanhas/${camp}/fichas/${f.id}`;
+
+// Campanha pronta: um mestre e jogadores, cada um já com uma ficha dentro
+async function mesa(...jogadores) {
+  const mestre = await conta('mestre'), camp = novoId('c'), cod = camp.slice(-6).toUpperCase(), gente = [mestre, ...jogadores];
+  await admin.poe('campanhas/' + camp, {
+    nome: 'Mesa de teste', mestre: mestre.uid, dono: mestre.uid, at: Date.now(), cod,
+    mem: Object.fromEntries(gente.map(g => [g.uid, true])), ent: Object.fromEntries(jogadores.map(j => [j.uid, cod])),
+  });
+  await admin.poe('codigos/' + cod, { camp });
+  for (const j of jogadores) {
+    j.ficha = fichaTeste('Herói ' + j.nome, { dono: j.uid, camp, cv: '3:inicio', cva: '' });
+    j.caminho = noCaminho(camp, j.ficha);
+    await admin.poe(j.caminho, j.ficha);
+  }
+  return { mestre, camp, cod };
+}
+
+// ---------- navegador ----------
+const SDK = 'https://www.gstatic.com/firebasejs/13.1.0/firebase-';
+const LIGA = {
+  auth: `export * from '${SDK}auth.js?puro';import{getAuth as g,connectAuthEmulator as c}from'${SDK}auth.js?puro';
+export const getAuth=a=>{const x=g(a);c(x,'http://127.0.0.1:9099',{disableWarnings:true});return x}`,
+  firestore: `export * from '${SDK}firestore.js?puro';import{getFirestore as g,connectFirestoreEmulator as c}from'${SDK}firestore.js?puro';
+export const getFirestore=a=>{const x=g(a);c(x,'127.0.0.1',8080);return x}`,
+};
+const js = body => ({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body });
+
+// Um aparelho novo: abre o site da pasta do repositório, sem servidor e sem internet
+async function aparelho(browser) {
+  const c = await browser.newContext();
+  await c.route(() => true, r => {
+    const url = new URL(r.request().url());
+    if (['127.0.0.1:8080', '127.0.0.1:9099'].includes(url.host)) return r.continue();
+    if (url.href.startsWith(SDK)) {
+      const parte = url.pathname.match(/firebase-(\w+)\.js$/)[1];
+      return r.fulfill(js(LIGA[parte] && !url.search ? LIGA[parte] : fs.readFileSync(path.join(__dirname, 'node_modules/firebase', `firebase-${parte}.js`), 'utf8')));
+    }
+    if (url.origin + '/' == SITE) {
+      if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${PROJETO}'}`));
+      // só o necessário: o cofre e o livro do mestre nem são abertos
+      const arq = { '/': 'index.html', '/version.txt': 'version.txt' }[url.pathname];
+      return arq ? r.fulfill({ path: path.join(RAIZ, arq), contentType: arq == 'index.html' ? 'text/html' : 'text/plain' }) : r.fulfill({ status: 404 });
+    }
+    return r.abort();
+  });
+  return c;
+}
+async function entra(browser, quem) {
+  const c = await aparelho(browser), p = await c.newPage();
+  p.on('dialog', d => d.accept());
+  await p.goto(SITE);
+  await p.fill('#u-nome', quem.nome);
+  await p.fill('#u-csn', SENHA);
+  await p.click('form[data-form=conta] .btn.hot');
+  await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible();
+  await expect(p.locator('#u-csn')).toHaveCount(0);
+  return p;
+}
+async function abreFicha(p, nome, aba) {
+  await p.click('#nav [data-tab=ficha]');
+  const volta = p.locator('#volta'), cartao = p.locator('main button', { hasText: nome }).first();
+  await expect(volta.or(cartao).first()).toBeVisible();
+  if (await volta.isVisible()) await volta.click();
+  await cartao.click();
+  await p.click('#fa-' + aba);
+}
+async function abreCampanha(p, aba) {
+  await p.click('#nav [data-tab=campanhas]');
+  const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator('#cv-' + aba);
+  await expect(cartao.or(abas).first()).toBeVisible();
+  if (!await abas.isVisible()) await cartao.click();
+  await abas.click();
+}
+// o mestre abre a ficha de um jogador pela campanha
+async function mestreAbre(p, ficha, aba) {
+  await abreCampanha(p, 'pers');
+  await p.locator(`[data-m=abreF][data-a="${ficha.id}"]`).first().dispatchEvent('click'); // fica dentro de um bloco recolhido
+  await p.click('#fa-' + aba);
+}
+async function digita(p, campo, valor) {
+  await p.fill(campo, valor);
+  await p.locator(campo).blur();
+}
+// botão que pede confirmação ("Tirar" → "Tirar mesmo")
+async function confirma(p, acao, alvo) {
+  await p.locator(`[data-m=conf][data-a="${acao}${alvo}"]`).first().dispatchEvent('click');
+  await p.locator(`[data-m=${acao}][data-a="${alvo}"]`).first().dispatchEvent('click');
+}
+
+module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma };

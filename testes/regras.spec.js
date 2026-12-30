@@ -1,0 +1,127 @@
+// Regras de acesso: quem lê e grava o quê. 200 = deixou, 403 = as regras negaram.
+const { test, expect } = require('@playwright/test');
+const { DONO_SITE, admin, banco, conta, mesa, novoId, entra, abreCampanha } = require('./apoio');
+const OK = 200, NAO = 403;
+
+// Mesa com duas jogadoras e um documento de cada tipo, todos de mentira
+async function mesaCheia(...extras) {
+  const ana = await conta('ana'), bia = await conta('bia'), m = await mesa(ana, bia, ...extras), c = 'campanhas/' + m.camp;
+  const p = {
+    camp: c, ficha: ana.caminho, conta: `data/users/${ana.uid}/${novoId('f')}`, doMestre: `data/users/${m.mestre.uid}/lists/mestre/${m.camp}`,
+    combate: 'combates/' + m.camp, jogador: 'jogadores/' + ana.uid, hist: 'hist/' + novoId('h'),
+    mapa: c + '/mapas/visivel', mapaOculto: c + '/mapas/oculto', imgOculta: c + '/mapimg/oculto', token: c + '/tokens/ana', tokenOculto: c + '/tokoc/t', nota: c + '/postits/n',
+  };
+  const mapa = { cols: 20, w: 100, h: 100, at: 1 };
+  await Promise.all(Object.entries({
+    conta: { v: { nome: 'Teste' } }, doMestre: { itens: [] }, combate: { on: true, ord: [] }, jogador: { nome: 'Ana' }, hist: { dono: ana.uid },
+    mapa: { ...mapa, n: 'Mapa visível', on: 1 }, mapaOculto: { ...mapa, n: 'Mapa oculto', on: 0 }, imgOculta: { d: 'data:,' },
+    token: { m: 'visivel', x: 1, y: 1, n: 'Ana', f: ana.ficha.id, dono: ana.uid, cb: '', cor: '#444', t: 1, at: 1 },
+    tokenOculto: { m: 'visivel', x: 2, y: 2, n: 'Criatura oculta', f: '', dono: '', cb: '', cor: '#444', t: 1, at: 1 },
+    nota: { s: 's', t: 'Nota', x: 'texto', por: ana.uid, at: 1 },
+  }).map(([k, doc]) => admin.poe(p[k], doc)));
+  return { ...m, ana, bia, p };
+}
+const leituras = async (quem, p, quais) => Object.fromEntries(await Promise.all(quais.map(async k => [k, await quem.podeLer(p[k])])));
+const todas = (quais, r) => Object.fromEntries(quais.map(k => [k, r]));
+// próxima versão válida da ficha, como o site grava
+const versao = (f, muda = {}) => ({ ...f, ...muda, cv: '3:' + novoId('v'), cva: f.cv });
+
+test.describe('Funciona hoje', () => {
+  test('sem conta: não lê nada', async () => {
+    const { p } = await mesaCheia(), quais = Object.keys(p);
+    expect(await leituras(banco(), p, quais)).toEqual(todas(quais, NAO));
+  });
+
+  test('estranho: não lê a campanha nem as fichas, e não grava nelas', async () => {
+    const { p, ana } = await mesaCheia(), x = banco('estranho');
+    const quais = ['camp', 'ficha', 'conta', 'doMestre', 'hist', 'mapa', 'mapaOculto', 'imgOculta', 'token', 'tokenOculto', 'nota'];
+    expect(await leituras(x, p, quais)).toEqual(todas(quais, NAO));
+    expect(await x.podeGravar(p.ficha, versao(ana.ficha))).toBe(NAO);
+    expect(await x.podeGravar(p.combate, { on: false })).toBe(NAO);
+    expect(await x.podeApagar(p.camp)).toBe(NAO);
+  });
+
+  test('entrar na campanha: só com o código certo', async () => {
+    const { p, cod } = await mesaCheia(), x = banco('novato'), camp = await admin.le(p.camp);
+    const com = c => ({ ...camp, mem: { ...camp.mem, novato: true }, ent: { ...camp.ent, novato: c } });
+    expect(await x.podeGravar(p.camp, com('ERRADO'))).toBe(NAO);
+    expect(await x.podeGravar(p.camp, com(cod))).toBe(OK);
+    expect(await x.podeLer(p.ficha)).toBe(OK);
+  });
+
+  test('jogador: lê a campanha, muda só o que é seu e não vê token escondido', async () => {
+    const { p, ana, bia } = await mesaCheia(), a = banco(ana.uid), b = banco(bia.uid), token = await admin.le(p.token);
+    expect(await leituras(b, p, ['camp', 'mapa', 'token', 'nota', 'combate'])).toEqual(todas(['camp', 'mapa', 'token', 'nota', 'combate'], OK));
+    expect(await leituras(b, p, ['tokenOculto', 'doMestre', 'conta', 'hist'])).toEqual(todas(['tokenOculto', 'doMestre', 'conta', 'hist'], NAO));
+    expect(await b.podeGravar(p.ficha, versao(ana.ficha))).toBe(NAO);
+    expect(await b.podeApagar(p.ficha)).toBe(NAO);
+    expect(await b.podeGravar(p.token, { ...token, x: 9 })).toBe(NAO);
+    expect(await b.podeGravar(p.combate, { on: false })).toBe(NAO);
+    expect(await b.podeGravar(p.mapa, { nome: 'x' })).toBe(NAO);
+    expect(await a.podeGravar(p.ficha, versao(ana.ficha))).toBe(OK);
+    expect(await a.podeGravar(p.token, { ...token, x: 9 })).toBe(OK);
+  });
+
+  test('trava de versão: gravação feita sobre uma ficha antiga é recusada', async () => {
+    const { p, ana } = await mesaCheia(), a = banco(ana.uid), nova = versao(ana.ficha);
+    expect(await a.podeGravar(p.ficha, nova)).toBe(OK);
+    expect(await a.podeGravar(p.ficha, versao(ana.ficha))).toBe(NAO);
+    expect(await a.podeGravar(p.ficha, versao(nova))).toBe(OK);
+  });
+
+  test('mestre: muda fichas, combate, mapas e tokens da mesa dele, e só dela', async () => {
+    const { p, mestre, ana } = await mesaCheia(), outra = await mesaCheia(), m = banco(mestre.uid);
+    expect(await m.podeGravar(p.ficha, versao(ana.ficha))).toBe(OK);
+    for (const k of ['combate', 'mapaOculto', 'tokenOculto']) expect(await m.podeGravar(p[k], await admin.le(p[k])), k).toBe(OK);
+    expect(await m.podeLer(p.conta), 'fichas fora da campanha').toBe(NAO);
+    expect(await m.podeGravar(outra.p.ficha, versao(outra.ana.ficha))).toBe(NAO);
+    expect(await m.podeGravar(outra.p.combate, { on: false })).toBe(NAO);
+    expect(await m.podeLer(outra.p.tokenOculto)).toBe(NAO);
+  });
+
+  test('dono do site: o Painel lê todas as fichas e o histórico e edita ficha de campanha', async () => {
+    const { p, ana } = await mesaCheia(), d = banco(DONO_SITE);
+    expect(await leituras(d, p, ['ficha', 'conta', 'hist'])).toEqual(todas(['ficha', 'conta', 'hist'], OK));
+    expect(await d.podeGravar(p.ficha, versao(ana.ficha))).toBe(OK);
+    expect(await d.podeGravar(p.conta, { v: {} }), 'ficha fora de campanha').toBe(NAO);
+  });
+});
+
+test.describe('Bug conhecido (falha esperada)', () => {
+  const dono = { uid: DONO_SITE };
+
+  for (const [k, oque] of [['mapaOculto', 'mapa não mostrado'], ['imgOculta', 'imagem de mapa não mostrado'], ['tokenOculto', 'token escondido']])
+    test(`C8: dono do site como jogador não lê ${oque}`, async () => {
+      const { p } = await mesaCheia({ ...dono, nome: 'dono' }), r = await banco(DONO_SITE).podeLer(p[k]);
+      test.fail(true, 'C8');
+      expect(r).toBe(NAO);
+    });
+
+  test('C8: na tela, o dono do site como jogador vê o mesmo que os outros jogadores', async ({ browser }) => {
+    const d = await conta('dono', DONO_SITE), { ana, mestre } = await mesaCheia(d);
+    const [pa, pm, pd] = await Promise.all([ana, mestre, d].map(q => entra(browser, q)));
+    await Promise.all([pa, pm, pd].map(p => abreCampanha(p, 'mapa')));
+    // a lista com todos os mapas, até os não mostrados, fica no painel "Mesa" do mapa
+    const painel = p => p.locator('.mpdk [data-m=mpdr][data-a=mesa]');
+    for (const p of [pa, pm, pd]) await expect(p.locator('.mpdk')).toBeVisible();
+    await painel(pm).click();
+    await expect(pm.getByText('Mapa oculto'), 'o mestre vê').toBeVisible();
+    await expect(painel(pa), 'a jogadora não tem o painel').toHaveCount(0);
+    test.fail(true, 'C8');
+    await expect(painel(pd)).toHaveCount(0);
+  });
+
+  for (const [k, oque] of [['combate', 'o combate de uma mesa que não é dele'], ['jogador', 'o nome de jogadores que não conhece']])
+    test(`I4: estranho não lê ${oque}`, async () => {
+      const { p } = await mesaCheia(), r = await banco('estranho').podeLer(p[k]);
+      test.fail(true, 'I4');
+      expect(r).toBe(NAO);
+    });
+
+  for (const [k, oque] of [['mapaOculto', 'mapa não mostrado'], ['imgOculta', 'imagem de mapa não mostrado'], ['ficha', 'a ficha inteira de um colega (a tela promete só o resumo)']])
+    test(`I4: jogador não lê ${oque}`, async () => {
+      const { p, bia } = await mesaCheia(), r = await banco(bia.uid).podeLer(p[k]);
+      test.fail(true, 'I4');
+      expect(r).toBe(NAO);
+    });
+});

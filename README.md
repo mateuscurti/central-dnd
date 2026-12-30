@@ -5,5 +5,15 @@ Consulta, fichas automáticas e campanhas para a nossa mesa.
 - `index.html`: o site inteiro.
 - `config.js`: liga o site ao projeto do Firebase.
 - `regras-firestore.txt`: regras de segurança do banco de dados.
+- `testes/`: testes automáticos, com o emulador do Firebase e dados fictícios. Nunca usam o banco real.
+
+## Testes
+
+Precisa de Node 22 e Java 21. Na primeira vez, dentro de `testes/`: `npm ci` e `npx playwright install chromium`.
+
+- Rodar tudo: `npm test`.
+- Rodar só alguns: deixe `npm run emulador` aberto e, em outro terminal, `npx playwright test -g C4`.
+
+Os testes em "Bug conhecido (falha esperada)" aparecem com ✘ e não reprovam a rodada. Quando o bug for corrigido, o teste reprova com "Expected to fail, but passed": apague a linha `test.fail(...)` dele.
 
 Includes material from the System Reference Document 5.2.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.
