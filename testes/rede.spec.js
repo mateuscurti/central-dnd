@@ -182,12 +182,26 @@ test.describe('I10: reconecta sozinho', () => {
   test('o site abre sem conseguir baixar o Firebase: entra sozinho quando a internet volta', async ({ browser }) => {
     const j = await solta('Solta'), [{ ficha, caminho }] = j.l, p = await entra(browser, j), corta = r => r.abort();
     await abreFicha(p, 'Solta', 'eq');
+    // se falhar, conta o que o navegador fez e em que segundo
+    const t0 = Date.now(), passos = [], anota = x => passos.push(((Date.now() - t0) / 1000).toFixed(1) + ' ' + x);
+    for (const e of ['request', 'requestfailed', 'requestfinished']) p.on(e, r => /gstatic|:8080|:9099/.test(r.url()) && anota(`${e.slice(7) || 'pede'} ${r.url().split('/').pop().slice(0, 45)}`));
+    p.on('pageerror', e => anota('erro: ' + e.message));
+    p.on('console', m => /error|warning/.test(m.type()) && anota('console: ' + m.text().slice(0, 200)));
+    p.on('framenavigated', () => anota('página aberta'));
     await p.context().route('https://www.gstatic.com/**', corta);
     await p.reload();
     await digita(p, '#f-mpo', '40');
+    anota('digitou');
     await p.waitForTimeout(2500);
     await p.context().unroute('https://www.gstatic.com/**', corta);
-    expect((await assentada(caminho, ficha)).v.mpo).toBe('40');
+    anota('internet voltou');
+    try {
+      expect((await assentada(caminho, ficha)).v.mpo).toBe('40');
+    } catch (e) {
+      const tela = await p.evaluate(() => ['#rede', '#est', '#f-mpo'].map(s => document.querySelector(s)).map(x => x && (x.value || x.textContent)).join(' | '));
+      console.log('PASSOS', passos.join('\nPASSOS '), '\nPASSOS tela:', tela, '\nPASSOS banco:', JSON.stringify(await admin.le(caminho)).slice(0, 400));
+      throw e;
+    }
   });
 
   test('uma ficha que o banco recusa não para as outras, e ela mesma vai quando der', async ({ browser }) => {
