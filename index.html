@@ -3192,6 +3192,8 @@ function juntaL(b,r,l,leg){const de=L=>new Map(L.map(x=>[kDe(x),x])),B=de(b),R=d
 // os dois mudaram o mesmo item: junta campo por campo
 function juntaI(b,r,l,leg){const o=Array.isArray(l)?[]:{},m=(x,k)=>sj(x[k])!==sj(b[k]);for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const x=!m(l,k)?r[k]:!m(r,k)?l[k]:leg?(leg=='r'?r:l)[k]:k=='q'?somaC('q',b.q,r.q,l.q):l[k];if(x!==undefined)o[k]=x}return o}
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
+// desfazer: tira da ficha de agora só o que a ação mudou (de "a", antes, para "d", depois). O que outra pessoa mudou no meio do caminho fica
+function desfazF(f,d,a){const c=corpoF(f),p=x=>corpoF({...c,...x}),j=mx=>junta(p(d),p(a),c,mx);Object.assign(f,j(vidaF({...f,...j(vidaF(f).mx)}).mx))}
 let rodM=false;
 // ---------- saída da campanha ----------
 // Nenhuma ficha é apagada da campanha direto. Quem tira só marca: saiu na ficha, ent[pessoa]='saiu' (jogador tirado) ou fim (campanha apagada).
@@ -3281,7 +3283,7 @@ async function escoaM(){if(rodM||!DB||NV!='ok')return;rodM=true;let pausa=0;
 const AUTOEF={'u-cancao-da-lamina':'ef-lamina','u-furia':'ef-furia'},AUL={};
 function baseEf(f){if(f&&f.v&&!AUL[f.id])AUL[f.id]=Object.fromEntries(Object.keys(AUTOEF).map(k=>[k,+f.v[k]||0]))}
 function autoEf(f){if(!f||!f.v||!AUL[f.id])return;const o=AUL[f.id];for(const[k,e]of Object.entries(AUTOEF)){const n=+f.v[k]||0;if(n>o[k])f.v[e]=true;o[k]=n}}
-let tm,tmM;function salva(f){autoEf(f);if(!f.del)marca(f);const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();else if(OS[f.id]===f)PF[f.id]=1;
+let tm,tmM;function salva(f){autoEf(f);if(!f.del)marca(f);const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);for(const x of[aviso,subiu])if(x&&x.id==f.id&&!x.d)x.d=clone({v:f.v,mag:f.mag});f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();else if(OS[f.id]===f)PF[f.id]=1;
  if(f.camp&&!f.del){filaM[f.id]=1;clearTimeout(tmM);tmM=setTimeout(escoaM,350)}else if(meu){fila[f.id]=1;clearTimeout(tm);tm=setTimeout(escoa,900)}if(!meu)guardaFila();estado()}
 addEventListener('pagehide',()=>{escoa();escoaM()});addEventListener('online',()=>{escoa();escoaM()});document.addEventListener('visibilitychange',()=>{if(document.hidden){escoa();escoaM()}});
 // outra aba deste navegador gravou: fica com a ficha e a base dela (com a mesma data, só a base e o que foi mandado mudaram)
@@ -4905,7 +4907,9 @@ function gravaCb(c){const cb=mz(c).cb;if(cb)numeraCb(cb);poeDoc('data/users/'+EU
 function pubCb(c){const z=mz(c),cb=z.cb;
  if(!cb){poeDoc('combates/'+c,null);delete CB[c];return}const e=cb.ord.find(x=>x.k==cb.vez);
  poeDoc('combates/'+c,CB[c]={on:true,rod:cb.rod,vez:e&&!e.oc?e.k:cb.rod?'?':'',ord:ordem(cb).filter(e=>!e.oc).map(e=>({k:e.k,t:e.t,ini:String(e.ini??''),cond:e.cond||[],...(e.cp&&Object.keys(e.cp).some(x=>(e.cond||[]).includes(x))?{cpr:Object.fromEntries(Object.entries(e.cp).filter(([x])=>(e.cond||[]).includes(x)).map(([x,p])=>[x,p.rp||'']))}:{}),...(e.t=='j'?{fid:e.fid}:{n:nomePub(e),...(e.pv<=0?{fora:true}:{})})}))})}
-const fundo=c=>{volta={c,z:clone(mz(c)),f:null}};
+// guarda como o combate (z) e as fichas (f) estavam antes da ação do mestre e, quando ela termina, como ficaram (d e o segundo de cada f)
+const fundo=c=>{const a=volta={c,z:clone(mz(c)),f:{}};queueMicrotask(()=>{a.d=clone(mz(c));for(const i in a.f){const f=pegaF(i);if(f)a.f[i][1]=clone(f.v)}})};
+function desfazCb(c){const{z:a,d,f}=volta,z=mz(c),x=junta3(d,a,clone(z));z.cb=x.cb;if(x.apl)z.apl=x.apl;for(const i in f){const g=pegaF(i);if(g&&f[i][1]){desfazF(g,{v:f[i][1]},{v:f[i][0]});salva(g)}}volta=null;gravaCb(c)}
 function anota(c,al,t){const cb=mz(c).cb;if(!cb)return;const e=cb.ord.find(x=>x.k==cb.vez);(cb.log||=[]).push([cb.rod,e&&e!=al?nomeC(e):'',nomeC(al),t,al.k]);if(cb.log.length>300)cb.log.shift()}
 const formCr=()=>`<details class="it" data-it="addc"${FO.has('addc')?' open':''}><summary><b>Adicionar criatura</b></summary><div class="itb"><form data-form="criat" class="lin">${u('mn','Nome da criatura',{l:'crl',p:'Digite ou busque'})}${u('mq','Quantas',{n:1,v:'1'})}${u('mp','PV de cada',{n:1})}${u('mc','CA',{n:1})}${u('mi','Iniciativa rolada',{n:1})}${u('mo','Nome que os jogadores veem',{p:'Vazio: Criatura 1, 2, 3…'})}<label class="ck"><input type="checkbox" data-u="moc" id="u-moc"${V.moc?' checked':''}>Escondida dos jogadores</label><button class="btn hot">Adicionar</button></form><datalist id="crl">${criats().map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist>${(x=>x?`<p class="cnt">Ficha encontrada: role 1d20 ${sn(x.ini)} para a iniciativa${V.mi?'':`, ou use ${10+x.ini}`}.</p>`:'')(V.mn&&achaCr({ci:V.mci,cr:V.mn}))}${V.erroC?`<p class="er" role="alert">${V.erroC}</p>`:''}<p class="cnt">A busca tem os seus monstros e os que já vêm na Central. Para colocar mais, use a aba Monstros.</p></div></details>`;
 function combM(c){const cb=mz(c).cb,fs=naCamp(c);if(NV!='ok')return'';if(cb)queueMicrotask(()=>autoIni(c));if(podeLivro()&&!LV.st)setTimeout(abreLivro,0);
@@ -5080,7 +5084,7 @@ function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)
  else if(m=='cbIni'){iniCb(c,z);gravaCb(c)}
  else if(!z.cb)return;
  else if(m=='iniA'){fundo(c);for(const e of z.cb.ord)if(REG.nu(e.ini)===null){if(e.t=='j'){const f=pegaF(e.fid);if(f&&f.v.inir)e.ini=f.v.inir}else{const x=achaCr(e);if(x)e.ini=String(r1(20)+(+x.ini||0))}}gravaCb(c)}
- else if(m=='desfazC'){if(volta&&volta.c==c){z.cb=volta.z.cb;if(volta.f){const f=pegaF(volta.f.id);if(f){for(const k of['pv','pvtemp','ms1','ms2','ms3','mf1','mf2','mf3'])if(volta.f.v[k]===undefined)delete f.v[k];else f.v[k]=volta.f.v[k];salva(f)}}volta=null;gravaCb(c)}}
+ else if(m=='desfazC'){if(volta&&volta.c==c&&volta.d)desfazCb(c)}
  else if(m=='prox'||m=='ant'){fundo(c);const l=ordem(z.cb),vivo=e=>e.t=='j'||e.pv>0,cb=z.cb,vz0=cb.vez,rd0=cb.rod;if(!cb.rod){const e=l.find(vivo);if(e){cb.rod=1;cb.vez=e.k}}else{const d=m=='prox'?1:-1;let i=l.findIndex(e=>e.k==cb.vez),r=cb.rod;for(let g=0;g<l.length;g++){i+=d;if(i>=l.length){i=0;r++}else if(i<0){if(r<2){i=0;break}i=l.length-1;r--}if(vivo(l[i]))break}if(l[i]&&vivo(l[i])){cb.vez=l[i].k;cb.rod=r}}if(m=='prox'&&(cb.vez!=vz0||cb.rod!=rd0))passaT(c,rd0?vz0:'',cb.vez);gravaCb(c)}
  else if(m=='golpeC'){const[k,q]=a.split(','),e=acha1(c,k);if(e.t=='j')bate(e.fid,q,k);else{const n=Math.abs(REG.nu(V['q-'+k])||0);if(!n)return $('#u-q-'+k)?.focus();fundo(c);const pv0=+e.pv,v={pv:String(e.pv),pvtemp:String(e.tmp||0)},t=golpe(v,+e.pvm,q,n);e.pv=VZ(v.pv)?+e.pvm:+v.pv;e.tmp=+v.pvtemp||0;anota(c,e,t.replace(/ Você está com 0 PV\./,' Caiu.').replace(/\.$/,''));posDano(c,e,q,n,pv0);delete V['q-'+k];gravaCb(c)}}
  else if(m=='cond'){const[k,x]=a.split(','),e=acha1(c,k),l=e.cond||[];fundo(c);e.cond=l.includes(x)?l.filter(y=>y!=x):[...l,x];if(e.cp)delete e.cp[x];anota(c,e,(l.includes(x)?'deixou de estar ':'ficou ')+(x=='Concentração'?'com ':'')+x.toLowerCase());gravaCb(c)}
@@ -5091,7 +5095,7 @@ function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)
  else if(m=='cbFim'){volta=null;delete z.cb;gravaCb(c)}
  redes()}
 function bate(i,q,k){const f=pegaF(i),n=Math.abs(REG.nu(V['q-'+k])||0),c=S.camp,cb=ehM(c)&&mz(c).cb,e=cb&&cb.ord.find(e=>e.fid==i);if(!f)return;if(!n)return $('#u-q-'+k)?.focus();
- if(cb){fundo(c);volta.f={id:i,v:clone(f.v)}}const pv0=vidaF(f).pv,t=golpe(f.v,vidaF(f).mx,q,n);salva(f);delete V['q-'+k];if(e){anota(c,e,t.replace(/ Você está com 0 PV\./,' Caiu.').replace(/\.$/,''));posDano(c,e,q,n,pv0);gravaCb(c)}}
+ if(cb){fundo(c);volta.f[i]=[clone(f.v)]}const pv0=vidaF(f).pv,t=golpe(f.v,vidaF(f).mx,q,n);salva(f);delete V['q-'+k];if(e){anota(c,e,t.replace(/ Você está com 0 PV\./,' Caiu.').replace(/\.$/,''));posDano(c,e,q,n,pv0);gravaCb(c)}}
 document.addEventListener('submit',e=>{const t=e.target.dataset.form;if(!t)return;e.preventDefault();const s=k=>String(V[k]??'').trim(),c=S.camp;
  if(t=='conta'){enviaConta(s);return}
  if(t=='senha'){const a=String(V.sa||''),n=String(V.sn||''),n2=String(V.sn2||'');V.erroS=!a?'Escreva a senha atual.':!n?'Escreva a nova senha.':n!=n2?'As duas novas senhas não são iguais.':n==a?'A nova senha é igual à atual.':'';if(V.erroS||V.sw)return draw();V.sw=1;draw();
@@ -5129,7 +5133,7 @@ function clicaFicha(b){const d=b.dataset,f=F();
  else if(b.id=='mgx'){V.mgx='1';FA='mag';redes();$('#magn')?.focus()}
  else if(b.id=='monta')wAbre('cria');
  else if(b.id=='subir')wAbre('sobe');
- else if(b.id=='dessobe'){const a=JSON.parse(subiu.antes);f.v=a.v;f.mag=a.mag;subiu=null;salva(f);redes()}
+ else if(b.id=='dessobe'){desfazF(f,subiu.d,JSON.parse(subiu.antes));subiu=null;salva(f);redes()}
  else if(b.id=='desce'){f.v.nivel=String(Math.max(1,R.L-1));subiu=aviso=null;salva(f);redes()}
  else if(d.esc)dlgEsc(d.esc);
  else if(d.conta)dlgConta(d.conta);
@@ -5142,7 +5146,7 @@ function clicaFicha(b){const d=b.dataset,f=F();
  else if(d.pvx!==undefined)tiraPvm(f,+d.pvx);
  else if(d.pv)pvMuda(d.pv);
  else if(d.desc)descansa(d.desc);
- else if(b.id=='desfaz'){f.v=JSON.parse(aviso.v);aviso=null;salva(f);redes()}
+ else if(b.id=='desfaz'){desfazF(f,{v:aviso.d.v},{v:JSON.parse(aviso.v)});aviso=null;salva(f);redes()}
  else if(b.id=='usapd'){REG.K[R.c.id].pd.forEach((x,i)=>f.v['at'+i]=String(x));f.v.met='padrao';salva(f);redes()}
  else if(b.id=='apvelho'){velhos(f).forEach(k=>delete f.v[k]);salva(f);redes()}
  else if(b.id=='maise')addEq();
