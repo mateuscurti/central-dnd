@@ -97,3 +97,22 @@ test('I8: no celular, o mapa ocupa a tela toda desde que abre e quando o espaço
   await p.addStyleTag({ content: '.mpfs{bottom:200px!important}' });
   await cheia([390, 644]);
 });
+
+test('I7: a imagem escolhida para o mapa continua lá quando a tela se refaz', async ({ browser }) => {
+  const j = await conta('ana'), { mestre, camp } = await mesa(j), p = await entra(browser, mestre);
+  await abreCampanha(p, 'mapa');
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const dano = pv => admin.poe(j.caminho, { ...j.ficha, v: { ...j.ficha.v, pv }, at: Date.now() });
+  const refeita = async pv => { // alguém perde PV e a tela do mestre se refaz
+    await p.evaluate(() => { document.querySelector('#mp-arq').velho = true; document.activeElement.blur(); }); // o iPhone não foca este campo
+    await dano(pv);
+    await expect.poll(() => p.evaluate(() => !!document.querySelector('#mp-arq').velho)).toBe(false);
+  };
+  const [galeria] = await Promise.all([p.waitForEvent('filechooser'), p.click('#mp-arq')]);
+  await refeita('5'); // com a galeria ainda aberta
+  await galeria.setFiles({ name: 'caverna.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await refeita('3');
+  await expect(p.getByText('Imagem escolhida: caverna.png')).toBeVisible();
+  await p.click('main [data-m=mpcria]');
+  await expect.poll(async () => (await admin.lista(`campanhas/${camp}/mapas`)).length).toBe(1);
+});
