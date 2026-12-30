@@ -136,3 +136,23 @@ test('I9: versão nova só avisa; a página não recarrega sozinha e a ficha con
   await p.waitForTimeout(300);
   await expect(aviso).toHaveCount(0);
 });
+
+for (const [especie, tp] of [['Elfo Marinho', 'Gélido'], ['Tritão', 'Gélido'], ['Genasi do Fogo', 'Ígneo']])
+  test(`I11: ${especie} leva metade do dano ${tp}`, async ({ browser }) => {
+    const j = await conta('ana'), { mestre, camp } = await mesa(j), alvo = 'j' + j.ficha.id;
+    await admin.poe(j.caminho, { ...j.ficha, v: { ...j.ficha.v, especie } });
+    await admin.poe(`campanhas/${camp}/rolagens/${mestre.uid}`, { l: [{ i: 'r1', n: 'Teste', o: 'Rajada', tp, tot: 10, det: '', t: Date.now(), al: [alvo], an: ['x'] }] });
+    const pm = await entra(browser, mestre);
+    await abreCampanha(pm, 'comb');
+    await pm.click('main [data-m=cbIni]');
+    await expect(pm.locator('.pend')).toContainText('(resistente)');
+    await expect(pm.locator('.pend [data-m=pdAp]').first()).toHaveText('Aplicar 5');
+  });
+
+test('I11: toda resistência escrita no código usa um tipo de dano que existe', () => {
+  const site = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  const tipos = /const DANO=\[(.*?)\]/.exec(site)[1].split(',').map(x => x.slice(1, -1));
+  const usados = [...site.matchAll(/[^\w.]res\('([^']+)'/g)].map(m => m[1]);
+  expect(usados.length).toBeGreaterThan(5);
+  expect(usados.filter(t => !tipos.includes(t))).toEqual([]);
+});
