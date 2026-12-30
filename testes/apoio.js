@@ -3,8 +3,8 @@ const { execFileSync } = require('child_process');
 const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), PROJETO = 'demo-central', SITE = 'http://localhost:5000/';
 const BANCO = `http://127.0.0.1:8080/v1/projects/${PROJETO}/databases/(default)/documents/`;
-// o site como era antes dos ids nas fichas: quem ainda está com ele aberto não pode estragar nada
-const siteAntigo = () => execFileSync('git', ['show', '79bff31:index.html'], { cwd: RAIZ, maxBuffer: 1e8 });
+// o site como era em outro commit (true = antes dos ids nas fichas): quem ainda está com ele aberto não pode estragar nada
+const siteAntigo = v => execFileSync('git', ['show', (v === true ? '79bff31' : v) + ':index.html'], { cwd: RAIZ, maxBuffer: 1e8 });
 const SENHA = 'senha-de-teste';
 const DONO_SITE = /donoSite\(\) \{ return eu\(\) == '(\w+)'/.exec(fs.readFileSync(path.join(RAIZ, 'regras-firestore.txt'), 'utf8'))[1];
 
@@ -45,13 +45,13 @@ function banco(uid) {
 }
 const admin = banco(ADMIN);
 
-// Espera a sincronia terminar: a ficha mudou depois de `antes` e ficou 2,5 s sem nenhuma gravação nova.
+// Espera a sincronia terminar: a ficha mudou depois de `antes` e ficou 5 s sem nenhuma gravação nova.
 async function assentada(caminho, antes) {
   let at = antes.at, desde = 0, doc;
   await expect.poll(async () => {
     doc = await admin.le(caminho);
     if (doc && doc.at !== at) { at = doc.at; desde = Date.now(); }
-    return !!desde && Date.now() - desde > 2500;
+    return !!desde && Date.now() - desde > 5000;
   }, { timeout: 20000, message: 'a mudança não chegou ao banco: ' + caminho }).toBe(true);
   return doc;
 }
@@ -113,7 +113,7 @@ async function aparelho(browser, antigo) {
       if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${PROJETO}'}`));
       // só o necessário: o cofre e o livro do mestre nem são abertos
       const arq = { '/': 'index.html', '/version.txt': 'version.txt' }[url.pathname];
-      if (antigo && arq == 'index.html') return r.fulfill({ contentType: 'text/html', body: siteAntigo() });
+      if (antigo && arq == 'index.html') return r.fulfill({ contentType: 'text/html', body: siteAntigo(antigo) });
       return arq ? r.fulfill({ path: path.join(RAIZ, arq), contentType: arq == 'index.html' ? 'text/html' : 'text/plain' }) : r.fulfill({ status: 404 });
     }
     return r.abort();
@@ -164,4 +164,22 @@ async function confirma(p, acao, alvo) {
   await p.locator(`[data-m=${acao}][data-a="${alvo}"]`).first().dispatchEvent('click');
 }
 
-module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo };
+// mesa com um jogador e um combate já começado, visto pelo mestre
+async function combate(browser, jogadores = 1) {
+  const js = []; for (let i = 0; i < jogadores; i++) js.push(await conta('ana' + i));
+  const m = await mesa(...js), lista = `data/users/${m.mestre.uid}/lists/mestre/${m.camp}`;
+  await admin.poe(lista, { itens: [], cb: { rod: 1, vez: 'm1', log: [], ord: [
+    ...js.map(j => ({ k: 'j' + j.ficha.id, t: 'j', fid: j.ficha.id, ini: '12', cond: [] })), { k: 'm1', t: 'm', n: 'Boneco', pub: 'Boneco', pv: 20, pvm: 20, ca: '10', ini: '9', cond: [] }] } });
+  const pm = await entra(browser, m.mestre);
+  await abreCampanha(pm, 'comb');
+  await expect(pm.locator('main')).toContainText('Boneco');
+  await expect(pm.locator('main')).toContainText(js[0].ficha.v.nome);
+  return { ...m, js, j: js[0], lista, pm };
+}
+const golpe = (p, k, n, q = 'dano') => p.evaluate(([k, n, q]) => {
+  const i = document.querySelector('#u-q-' + k); i.value = n; i.dispatchEvent(new Event('input', { bubbles: true }));
+  document.querySelector(`[data-m=golpeC][data-a="${k},${q}"]`).click();
+}, [k, String(n), q]);
+const boneco = async lista => { const x = await admin.le(lista), e = x.cb.ord.find(e => e.k == 'm1'); return [e.pv, x.cb.log.length]; };
+
+module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco };
