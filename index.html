@@ -3692,7 +3692,7 @@ function clicaConv(m,a,c){const x=CP_[c];
 // ---------- Livro dos Monstros: arquivo trancado; a chave fica no banco, só para quem o dono do site marcou como mestre ----------
 const LVV='ed41ce5a';const LV={st:'',l:[],er:''},MEST={};let mestOk=false;const OPC={marcas:false,ok:{}};const gravaCfg=()=>poeDoc('config/mestres',{mem:{...MEST},marcas:!!OPC.marcas,ok:{...OPC.ok}});
 const podeLivro=()=>ehAdm()||MEST[EU.id]===true;
-async function carregaMest(){if(!fechado())return;try{const x=await DB.doc('config/mestres').get();for(const k in MEST)delete MEST[k];Object.assign(MEST,(x&&x.mem)||{});OPC.marcas=!!(x&&x.marcas===true);OPC.ok=(x&&typeof x.ok=='object'&&x.ok)||{};poeMarcas(OPC.marcas)}catch{}mestOk=true;mexeu()}
+async function carregaMest(){if(!fechado())return;try{const x=await DB.doc('config/mestres').get();if(x)SB['config/mestres']=clone(x);for(const k in MEST)delete MEST[k];Object.assign(MEST,(x&&x.mem)||{});OPC.marcas=!!(x&&x.marcas===true);OPC.ok=(x&&typeof x.ok=='object'&&x.ok)||{};poeMarcas(OPC.marcas)}catch{}mestOk=true;mexeu()}
 async function abreLivro(){if(LV.st||!podeLivro()||!fechado())return;LV.st='abrindo';
  try{const c=await DB.doc('config/livro').get();if(!c||typeof c.k!='string')throw 0;const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(c.k),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
   const b=new Uint8Array(await(await fetch('livro.bin?v='+(c.v||1)+'.'+LVV)).arrayBuffer()),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));

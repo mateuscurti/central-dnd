@@ -95,6 +95,11 @@ test.describe('Funciona hoje', () => {
     expect(await d.podeGravar(dentro.p.mapa, await admin.le(dentro.p.mapa))).toBe(NAO);
     expect(await leituras(d, fora.p, quais.slice(1))).toEqual(todas(quais.slice(1), NAO));
   });
+});
+
+// a conta do dono do site é uma só: estes testes rodam em fila, para um não apagar a conta do outro
+test.describe('Tela do dono do site', () => {
+  test.describe.configure({ mode: 'default' });
 
   test('C8: na tela, o dono do site como jogador vê o mesmo que os outros jogadores', async ({ browser }) => {
     const d = await conta('dono', DONO_SITE), { ana, mestre } = await mesaCheia(d);
@@ -110,6 +115,17 @@ test.describe('Funciona hoje', () => {
       await expect(painel(p)).toHaveCount(0);
       await expect(p.locator('[data-batg]'), 'a barra de ações aparece').toBeVisible();
     }
+  });
+
+  test('I3: tirar o acesso ao Livro dos Monstros vale na primeira vez', async ({ browser }) => {
+    const d = await conta('dono', DONO_SITE), ana = await conta('ana'), bia = await conta('bia');
+    await Promise.all([ana, bia].map(q => admin.poe('jogadores/' + q.uid, { nome: q.nome })));
+    await admin.poe('config/mestres', { mem: { [ana.uid]: true, [bia.uid]: true }, marcas: false, ok: {} });
+    const p = await entra(browser, d);
+    await p.click('#nav [data-tab=painel]');
+    await expect(p.locator('#mest-' + ana.uid)).toBeChecked();
+    await p.locator('#mest-' + ana.uid).dispatchEvent('click'); // o Painel se redesenha enquanto carrega
+    await expect.poll(async () => (await admin.le('config/mestres')).mem).toEqual({ [bia.uid]: true });
   });
 });
 
