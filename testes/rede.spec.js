@@ -92,10 +92,12 @@ test.describe('C6: a fila do mestre fica no aparelho', () => {
     for (const id of ['a', 'b']) await admin.poe(`${c}/tokens/${id}`, { m: 'm', x: 7, y: 7, n: id, f: '', dono: '', cb: '', cor: '#444', t: 1, at: 1 });
     await abreCampanha(pm, 'mapa');
     await expect(pm.locator('#mapa-box canvas')).toBeVisible();
-    await pm.waitForTimeout(500);
+    // seleciona pelo toque no quadrado, quando os tokens já chegaram, e usa o painel do token
+    await expect(async () => {
+      await pm.locator('#mapa-box canvas').click({ position: await pm.evaluate(() => { const b = document.querySelector('#mapa-box canvas').getBoundingClientRect(), s = Math.min(b.width / 400, b.height / 300); return { x: (b.width - 400 * s) / 2 + 150 * s, y: (b.height - 300 * s) / 2 + 150 * s }; }) });
+      await expect(pm.locator('[data-m=mptam]').first()).toBeAttached({ timeout: 1000 });
+    }).toPass({ timeout: 8000 });
     await pm.context().setOffline(true);
-    // seleciona pelo toque no quadrado e usa o painel do token
-    await pm.locator('#mapa-box canvas').click({ position: await pm.evaluate(() => { const b = document.querySelector('#mapa-box canvas').getBoundingClientRect(), s = Math.min(b.width / 400, b.height / 300); return { x: (b.width - 400 * s) / 2 + 150 * s, y: (b.height - 300 * s) / 2 + 150 * s }; }) });
     const sel = await pm.locator('[data-m=mptam]').first().getAttribute('data-a'), id = sel.split(',')[0];
     await pm.locator(`[data-m=mptam][data-a="${id},1"]`).first().dispatchEvent('click');
     await pm.reload();
@@ -156,6 +158,7 @@ test.describe('I10: reconecta sozinho', () => {
     const { mestre, camp, j, lista, pm } = await combate(browser), c = 'campanhas/' + camp;
     await admin.poe(c + '/mapas/m', { n: 'Mapa de teste', w: 400, h: 300, cols: 20, ox: 0, oy: 0, gr: true, on: 1, at: 1 });
     await comQueda(pm.context());
+    await pm.evaluate(() => localStorage.setItem('central-mpfs', '0')); // em tela cheia o mapa cobre o menu
     await pm.reload();
     await abreCampanha(pm, 'mapa');
     await expect(pm.locator('#mapa-box canvas')).toBeVisible();
@@ -174,7 +177,6 @@ test.describe('I10: reconecta sozinho', () => {
     await admin.poe(c + '/tokens/a', { m: 'm', x: 1, y: 1, n: 'Token novo', f: '', dono: '', cb: '', cor: '#444', t: 1, at: Date.now() });
     await admin.poe(c + '/mapas/m', { n: 'Mapa com outro nome', w: 400, h: 300, cols: 20, ox: 0, oy: 0, gr: true, on: 1, at: Date.now() });
     await abreCampanha(pm, 'mapa');
-    await pm.click('.mpdk [data-m=mpdr][data-a=mesa]');
     await expect(pm.locator('main')).toContainText('Mapa com outro nome');
     expect(await pm.evaluate(() => window.mesma), 'não recarregou').toBe(true);
   });
