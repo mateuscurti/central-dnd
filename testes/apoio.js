@@ -120,6 +120,8 @@ async function aparelho(browser, antigo) {
   });
   return c;
 }
+// o mesmo aparelho, na próxima vez que abrir, já recebe o site novo
+const usaSiteNovo = c => c.route(SITE, r => r.fulfill({ path: path.join(RAIZ, 'index.html'), contentType: 'text/html' }));
 async function entra(browser, quem, antigo) {
   const c = await aparelho(browser, antigo), p = await c.newPage();
   p.on('dialog', d => d.accept());
@@ -162,4 +164,4 @@ async function confirma(p, acao, alvo) {
   await p.locator(`[data-m=${acao}][data-a="${alvo}"]`).first().dispatchEvent('click');
 }
 
-module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma };
+module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo };

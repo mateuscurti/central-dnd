@@ -1,6 +1,6 @@
 // Junta de fichas: duas pessoas, ou dois aparelhos, mexendo na mesma ficha.
 const { test, expect } = require('@playwright/test');
-const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, mestreAbre, digita } = require('./apoio');
+const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, mestreAbre, digita, usaSiteNovo } = require('./apoio');
 
 // jogador e mestre com a mesma ficha aberta, na mesma aba
 async function doisNaFicha(browser, aba, { extra, antigo } = {}) {
@@ -135,27 +135,126 @@ test.describe('C2: cada item tem o seu id', () => {
   });
 });
 
-// Em cada teste daqui, só a conferência depois de test.fail() pode falhar.
-// Se o preparo quebrar, ou se o bug for corrigido, o teste fica vermelho.
-test.describe('Bug conhecido (falha esperada)', () => {
-  test('C4: ouro 13, jogador gasta 5 e mestre dá 100: fica 108', async ({ browser }) => {
-    const { j, pj, pm } = await doisNaFicha(browser, 'eq');
-    await Promise.all([digita(pj, '#f-mpo', '8'), digita(pm, '#f-mpo', '113')]);
-    const { v } = await assentada(j.caminho, j.ficha);
-    test.fail(true, 'C4');
-    expect(v.mpo).toBe('108');
+test.describe('C4: moedas, XP e quantidade somam as duas mudanças', () => {
+  for (const [nome, aba, campo, de, jog, mes, fica] of [
+    ['ouro 13, jogador gasta 5 e mestre dá 100: fica 108', 'eq', 'mpo', '13', '8', '113', '108'],
+    ['ouro com ponto de milhar: 1.000, −200 e +500 fica 1300', 'eq', 'mpo', '1.000', '800', '1500', '1300'],
+    ['ouro 13, os dois gastam 10: fica 0, nunca negativo', 'eq', 'mpo', '13', '3', '3', '0'],
+    ['XP 900, +50 do jogador e +300 do mestre: fica 1250', 'pers', 'xp', '900', '950', '1200', '1250'],
+  ]) test(nome, async ({ browser }) => {
+    const { j, pj, pm } = await doisNaFicha(browser, aba, { extra: { v: { ...fichaTeste('Rica').v, [campo]: de } } });
+    await Promise.all([digita(pj, '#f-' + campo, jog), digita(pm, '#f-' + campo, mes)]);
+    expect((await assentada(j.caminho, j.ficha)).v[campo]).toBe(fica);
+    for (const p of [pj, pm]) await expect(p.locator('#f-' + campo)).toHaveValue(fica);
   });
 
-  test('C4: item com 2, jogador usa 1 e mestre dá 5: fica 6', async ({ browser }) => {
+  test('item com 2, jogador usa 1 e mestre dá 5: fica 6', async ({ browser }) => {
     const { j, pj, pm } = await doisNaFicha(browser, 'eq');
     await Promise.all([pj, pm].map(p => p.locator('details:has(#eq-0-q) > summary').click()));
     await Promise.all([digita(pj, '#eq-0-q', '1'), digita(pm, '#eq-0-q', '7')]);
     const { eq } = await assentada(j.caminho, j.ficha);
     expect(eq).toHaveLength(1);
-    test.fail(true, 'C4');
     expect(eq[0].q).toBe('6');
   });
 
+  test('o ouro muda enquanto o jogador digita: vale a diferença do que ele via', async ({ browser }) => {
+    const { j, pj, pm } = await doisNaFicha(browser, 'eq');
+    await pj.focus('#f-mpo');
+    await digita(pm, '#f-mpo', '113');
+    await assentada(j.caminho, j.ficha);
+    await expect(pj.locator('#f-mpo'), 'o campo aberto não muda sozinho').toHaveValue('13');
+    await digita(pj, '#f-mpo', '8');
+    await expect(pj.locator('#f-mpo')).toHaveValue('108');
+    await expect.poll(async () => (await admin.le(j.caminho)).v.mpo).toBe('108');
+  });
+
+  test('recarregar não aplica de novo o dano nem o ouro que já tinham chegado', async ({ browser }) => {
+    const { j, pj, pm } = await doisNaFicha(browser, 'eq');
+    await digita(pj, '#f-mpo', '8');
+    await pj.click('#fa-comb');
+    await dano(pj, '3');
+    const antes = await assentada(j.caminho, j.ficha);
+    await pj.close({ runBeforeUnload: false });
+    await pm.click('#fa-comb');
+    await dano(pm, '1');
+    const doMestre = await assentada(j.caminho, antes);
+    const p = await pj.context().newPage();
+    await p.goto('http://localhost:5000/');
+    await abreFicha(p, j.ficha.v.nome, 'eq');
+    await digita(p, '#f-mpp', '1'); // uma gravação nova mostra que a ficha sincronizou
+    expect((await assentada(j.caminho, doMestre)).v).toMatchObject({ mpo: '8', pv: '6', mpp: '1' });
+  });
+
+  test('fechar logo depois de digitar: ao reabrir, a mudança conta uma vez só', async ({ browser }) => {
+    const { j, pj, pm } = await doisNaFicha(browser, 'eq');
+    await digita(pj, '#f-mpo', '8');
+    await pj.waitForTimeout(360); // no meio do envio
+    await pj.close();
+    await pm.evaluate(() => { const c = document.querySelector('#f-mpo'); c.value = +c.value + 100; c.dispatchEvent(new Event('input', { bubbles: true })); }); // a tela do mestre pode já mostrar 8
+    const p = await pj.context().newPage();
+    await p.goto('http://localhost:5000/');
+    expect((await assentada(j.caminho, j.ficha)).v.mpo).toBe('108');
+  });
+
+  test('duas abas do mesmo navegador: cada mudança conta uma vez só', async ({ browser }) => {
+    const { j, pj, pm } = await doisNaFicha(browser, 'eq'), aba2 = await pj.context().newPage();
+    await aba2.goto('http://localhost:5000/');
+    await abreFicha(aba2, j.ficha.v.nome, 'eq');
+    await digita(pj, '#f-mpo', '8');
+    const uma = await assentada(j.caminho, j.ficha);
+    expect(uma.v.mpo).toBe('8');
+    await digita(pm, '#f-mpo', '108');
+    const duas = await assentada(j.caminho, uma);
+    expect(duas.v.mpo).toBe('108');
+    await digita(aba2, '#f-mpo', '100');
+    expect((await assentada(j.caminho, duas)).v.mpo).toBe('100');
+  });
+
+  test('mestre com o site antigo aberto: o ouro dos dois conta', async ({ browser }) => {
+    const { j, pj, pm } = await doisNaFicha(browser, 'eq', { antigo: true });
+    await digita(pj, '#f-mpo', '8');
+    const uma = await assentada(j.caminho, j.ficha);
+    await digita(pm, '#f-mpo', '108');
+    const duas = await assentada(j.caminho, uma);
+    await digita(pj, '#f-mpo', '100');
+    expect((await assentada(j.caminho, duas)).v.mpo).toBe('100');
+  });
+
+  test('ficha guardada pelo site antigo: ao atualizar, nada é somado de novo', async ({ browser }) => {
+    const j = await conta('ana'); await mesa(j);
+    const velho = await entra(browser, j, true), c = velho.context();
+    await abreFicha(velho, j.ficha.v.nome, 'eq');
+    await digita(velho, '#f-mpo', '8');
+    const antes = await assentada(j.caminho, j.ficha);
+    await velho.close();
+    await usaSiteNovo(c);
+    const p = await c.newPage();
+    await p.goto('http://localhost:5000/');
+    await abreFicha(p, j.ficha.v.nome, 'eq');
+    await digita(p, '#f-mpp', '1');
+    expect((await assentada(j.caminho, antes)).v).toMatchObject({ mpo: '8', mpp: '1' });
+  });
+
+  test('7 pessoas ao mesmo tempo: mestre e 6 jogadores, nada se perde', async ({ browser }) => {
+    test.setTimeout(120000);
+    const js = await Promise.all(Array.from({ length: 6 }, (_, i) => conta('j' + i))), { mestre } = await mesa(...js);
+    const [pm, ...ps] = await Promise.all([mestre, ...js].map(q => entra(browser, q)));
+    await Promise.all(ps.map((p, i) => abreFicha(p, js[i].ficha.v.nome, 'eq')));
+    const mestreDa = async () => { for (const j of js) { await mestreAbre(pm, j.ficha, 'eq'); await digita(pm, '#f-mpo', String(+await pm.inputValue('#f-mpo') + 100)); await novoItem(pm, 'Presente'); } };
+    await Promise.all([mestreDa(), ...ps.map(async p => {
+      for (let i = 0; i < 4; i++) { await digita(p, '#f-mpo', String(+await p.inputValue('#f-mpo') - 1)); await p.waitForTimeout(400); }
+      await novoItem(p, 'Presente');
+    })]);
+    for (const j of js) {
+      await expect.poll(async () => { const f = await admin.le(j.caminho); return [f.v.mpo, total(f, 'Presente')]; }, { timeout: 20000 }).toEqual(['109', 2]);
+      comIds({ ...await admin.le(j.caminho), atk: [], mag: [] });
+    }
+  });
+});
+
+// Em cada teste daqui, só a conferência depois de test.fail() pode falhar.
+// Se o preparo quebrar, ou se o bug for corrigido, o teste fica vermelho.
+test.describe('Bug conhecido (falha esperada)', () => {
   test('C5: ficha fora de campanha em dois aparelhos: as duas mudanças ficam', async ({ browser }) => {
     const j = await conta('ana'), f = fichaTeste('Solta'), caminho = `data/users/${j.uid}/${f.id}`;
     await admin.poe(caminho, f);
