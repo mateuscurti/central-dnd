@@ -2947,7 +2947,8 @@ const le=()=>{try{return JSON.parse(localStorage.getItem(EK))||{}}catch{return{}
 const enc=(x,l)=>Array.isArray(x)?(l?{'~':x.map(y=>enc(y,1))}:x.map(y=>enc(y,1))):x&&typeof x=='object'?Object.fromEntries(Object.entries(x).filter(([,v])=>v!==undefined).map(([k,v])=>[k,enc(v)])):x===undefined?null:x;
 const dec=x=>Array.isArray(x)?x.map(dec):x&&typeof x=='object'?(Array.isArray(x['~'])&&Object.keys(x).length==1?x['~'].map(dec):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,dec(v)]))):x;
 const ruim=e=>{const c=String(e&&e.code||'').replace(/^.*\//,'').replace(/-/g,'_');throw Object.assign(new Error(c),{code:c=='permission_denied'?'invalid_argument':c})};
-const carrega=cfg?(async()=>{let M;for(let n=0;!M;n++)try{M=await Promise.all(['app','auth','firestore'].map(n=>import(V+n+'.js')))}catch{await dorme(Math.min(8000,recuo(n)))}const[A,U,D]=M,app=A.initializeApp(cfg),au=U.getAuth(app),db=D.getFirestore(app);au.languageCode='pt-BR';return{U,D,au,db}})():Promise.reject(new Error('config'));carrega.catch(()=>{});
+// há navegador que guarda a falha de um import() e nunca mais tenta: baixa os arquivos primeiro e só importa quando eles já chegaram
+const carrega=cfg?(async()=>{let M;const L=['app','auth','firestore'].map(n=>V+n+'.js');for(let n=0;!M;n++)try{await Promise.all(L.map(u=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject())));M=await Promise.all(L.map(u=>import(u)))}catch{await dorme(Math.min(8000,recuo(n)))}const[A,U,D]=M,app=A.initializeApp(cfg),au=U.getAuth(app),db=D.getFirestore(app);au.languageCode='pt-BR';return{U,D,au,db}})():Promise.reject(new Error('config'));carrega.catch(()=>{});
 const quem=carrega.then(({U,au})=>new Promise(ok=>{let pri=true;U.onAuthStateChanged(au,u=>{if(pri){pri=false;ok(u)}else if(!u&&le().id)sair2()})}));quem.catch(()=>{});
 const sair2=()=>{poe({});location.reload()};
 // o Firebase encerra a escuta em qualquer erro. Aqui ela se religa sozinha; só a recusa das regras é resposta e vai para quem pediu
@@ -3231,7 +3232,7 @@ function fechaSaidas(){for(const c in CPS){const x=CPS[c],s=MSN[c],adm=x.mestre=
   (x.fim?DB.doc('campanhas/'+c).delete():DB.doc('campanhas/'+c).tx(y=>{if(!y||!(EU.id in(y.mem||{})))return;delete y.mem[EU.id];if(y.ent)delete y.ent[EU.id];return y}))
    .then(()=>{delete FEC[c];if(SCP[c]){delete SCP[c];lsg(skS(),SCP)}},()=>setTimeout(()=>{delete FEC[c];fechaSaidas()},8000))}}
 // versão do site: se publicarem uma nova, um aviso com botão; nada recarrega sozinho no meio do jogo
-const VER='1798655255';
+const VER='1798656600';
 // versão já avisada: não insiste depois de "Depois", nem se o servidor ainda entregar o arquivo antigo depois de recarregar
 let AVV='';try{AVV=sessionStorage.getItem('central-ver')||''}catch{}
 function avisaVer(t){AVV=t;$('#velho')?.remove();const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button> <button class="btn">Depois</button>';const[ja,dep]=d.querySelectorAll('button');ja.onclick=()=>{try{sessionStorage.setItem('central-ver',t)}catch{}location.reload()};dep.onclick=()=>d.remove();document.body.append(d)}
