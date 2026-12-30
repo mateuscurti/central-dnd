@@ -86,21 +86,20 @@ test.describe('Funciona hoje', () => {
     expect(await d.podeGravar(p.conta, { v: {} }), 'ficha fora de campanha').toBe(NAO);
   });
 
-  test('C8: na campanha, o dono do site só tem o papel que tem nela', async () => {
+  test('C8: o dono do site lê tudo, mas só muda o que o papel dele na campanha deixa', async () => {
     const quais = ['camp', 'mapa', 'mapaOculto', 'imgOculta', 'token', 'tokenOculto', 'nota'], d = banco(DONO_SITE);
     const dentro = await mesaCheia({ uid: DONO_SITE, nome: 'dono' }), fora = await mesaCheia();
-    // o mapa não mostrado ainda é lido por qualquer jogador (I4); aqui o que importa é ele não ter nada a mais
-    expect(await leituras(d, dentro.p, quais)).toEqual(await leituras(banco(dentro.bia.uid), dentro.p, quais));
-    expect(await d.podeLer(dentro.p.tokenOculto)).toBe(NAO);
-    expect(await d.podeGravar(dentro.p.mapa, await admin.le(dentro.p.mapa))).toBe(NAO);
-    expect(await leituras(d, fora.p, quais.slice(1))).toEqual(todas(quais.slice(1), NAO));
+    for (const { p } of [dentro, fora]) {
+      expect(await leituras(d, p, quais)).toEqual(todas(quais, OK));
+      for (const k of ['camp', 'mapa', 'token', 'tokenOculto', 'combate']) expect(await d.podeGravar(p[k], { ...await admin.le(p[k]), n: 'x' }), k).toBe(NAO);
+    }
   });
 
   test('I4: combate e nomes só para quem está na campanha; cada um põe só o próprio nome', async () => {
     const { p, ana, bia, mestre } = await mesaCheia(), x = banco('estranho'), camp = await admin.le(p.camp);
     expect(await leituras(x, p, ['combate', 'jogador'])).toEqual({ combate: NAO, jogador: NAO });
     expect(await leituras(banco(bia.uid), p, ['combate', 'jogador'])).toEqual({ combate: OK, jogador: NAO });
-    expect(await leituras(banco(DONO_SITE), p, ['combate', 'jogador']), 'Painel').toEqual({ combate: NAO, jogador: OK });
+    expect(await leituras(banco(DONO_SITE), p, ['combate', 'jogador']), 'dono do site').toEqual({ combate: OK, jogador: OK });
     expect(await banco(ana.uid).podeLer(p.jogador)).toBe(OK);
     const com = nomes => ({ ...camp, nomes });
     expect(await banco(ana.uid).podeGravar(p.camp, com({ [ana.uid]: 'Ana' }))).toBe(OK);
@@ -110,14 +109,63 @@ test.describe('Funciona hoje', () => {
     expect(await x.podeGravar(p.camp, com({ [ana.uid]: 'Ana', [bia.uid]: 'Bia', estranho: 'x' }))).toBe(NAO);
     expect(await banco(mestre.uid).podeGravar(p.camp, com({}))).toBe(OK);
   });
+
+  // a conta do dono do site lê tudo, mas isso não a faz mandar no mapa
+  for (const [quem, uid] of [['criador que é só jogador', ''], ['dono do site que criou, mas é só jogador', DONO_SITE]])
+    test(`papéis: ${quem} administra a campanha, mas não manda no mapa${uid ? '' : ' nem vê o escondido'}`, async () => {
+      const cri = uid ? { uid, nome: 'dono' } : await conta('criador'), { p, ana, bia, mestre, cod, camp } = await mesaCheia(cri), c = banco(cri.uid);
+      const doc = { ...await admin.le(p.camp), dono: cri.uid }, quais = ['camp', 'mapa', 'mapaOculto', 'imgOculta', 'token', 'tokenOculto', 'nota', 'combate', 'doMestre'];
+      await admin.poe(p.camp, doc);
+      expect(await leituras(c, p, quais)).toEqual(uid ? todas(quais, OK) : await leituras(banco(bia.uid), p, quais));
+      if (!uid) expect(await leituras(c, p, ['tokenOculto', 'doMestre'])).toEqual({ tokenOculto: NAO, doMestre: NAO });
+      for (const k of ['mapa', 'mapaOculto', 'imgOculta', 'token', 'tokenOculto', 'combate']) expect(await c.podeGravar(p[k], await admin.le(p[k])), k).toBe(NAO);
+      for (const k of ['mapa', 'imgOculta', 'token', 'tokenOculto']) expect(await c.podeApagar(p[k]), 'apagar ' + k).toBe(NAO);
+      if (!uid) expect(await c.podeGravar(p.ficha, versao(ana.ficha)), 'ficha de colega').toBe(NAO); // no Painel, a conta Curti edita
+      // código, mestre e apagar
+      expect(await c.podeGravar('codigos/N' + cod, { camp })).toBe(OK);
+      expect(await c.podeApagar('codigos/' + cod)).toBe(OK);
+      expect(await c.podeGravar(p.camp, { ...doc, cod: 'N' + cod, mestre: bia.uid })).toBe(OK);
+      expect(await banco(bia.uid).podeLer(p.tokenOculto), 'mestre novo').toBe(OK);
+      expect(await banco(mestre.uid).podeLer(p.tokenOculto), 'mestre antigo').toBe(NAO);
+      for (const k of ['combate', 'ficha', 'camp']) expect(await c.podeApagar(p[k]), 'apagar ' + k).toBe(OK);
+    });
+
+  test('papéis: o mestre que não criou a campanha manda em tudo na mesa', async () => {
+    const { p, ana, bia, mestre } = await mesaCheia(), m = banco(mestre.uid);
+    await admin.poe(p.camp, { ...await admin.le(p.camp), dono: bia.uid });
+    expect(await m.podeLer(p.tokenOculto)).toBe(OK);
+    for (const k of ['mapa', 'mapaOculto', 'imgOculta', 'token', 'tokenOculto', 'combate']) expect(await m.podeGravar(p[k], await admin.le(p[k])), k).toBe(OK);
+    expect(await m.podeGravar(p.ficha, versao(ana.ficha))).toBe(OK);
+    for (const k of ['mapaOculto', 'imgOculta', 'token', 'tokenOculto']) expect(await m.podeApagar(p[k]), 'apagar ' + k).toBe(OK);
+  });
+
+  test('papéis: sem mestre na campanha, quem criou cuida do mapa até alguém assumir', async () => {
+    const { p, ana, bia } = await mesaCheia(), a = banco(ana.uid), b = banco(bia.uid), { mestre, ...doc } = await admin.le(p.camp);
+    doc.dono = ana.uid;
+    for (const [caso, x] of [['vazio', { ...doc, mestre: '' }], ['sem o campo', doc], ['mestre fora da campanha', { ...doc, mestre: 'saiu' }]]) {
+      // PATCH sem máscara troca o documento inteiro, então o campo some de verdade
+      await admin.poe(p.camp, x);
+      for (const k of ['mapaOculto', 'tokenOculto']) {
+        expect(await a.podeGravar(p[k], await admin.le(p[k])), `${caso}: criador, ${k}`).toBe(OK);
+        expect(await b.podeGravar(p[k], await admin.le(p[k])), `${caso}: jogador, ${k}`).toBe(NAO);
+      }
+      expect(await a.podeLer(p.tokenOculto), caso).toBe(OK);
+      expect(await b.podeLer(p.tokenOculto), caso).toBe(NAO);
+    }
+    await admin.poe(p.camp, { ...doc, mestre: '' });
+    expect(await b.podeGravar(p.camp, { ...doc, mestre: bia.uid }), 'assumir').toBe(OK);
+    expect(await b.podeLer(p.tokenOculto)).toBe(OK);
+    expect(await a.podeLer(p.tokenOculto)).toBe(NAO);
+  });
 });
 
 // a conta do dono do site é uma só: estes testes rodam em fila, para um não apagar a conta do outro
 test.describe('Tela do dono do site', () => {
   test.describe.configure({ mode: 'default' });
 
-  test('C8: na tela, o dono do site como jogador vê o mesmo que os outros jogadores', async ({ browser }) => {
-    const d = await conta('dono', DONO_SITE), { ana, mestre } = await mesaCheia(d);
+  for (const criou of [false, true]) test(`C8: na tela, o dono do site como jogador${criou ? ' que criou a campanha' : ''} vê o mesmo que os outros jogadores`, async ({ browser }) => {
+    const d = await conta('dono', DONO_SITE), { ana, mestre, p } = await mesaCheia(d);
+    if (criou) await admin.poe(p.camp, { ...await admin.le(p.camp), dono: d.uid });
     const [pa, pm, pd] = await Promise.all([ana, mestre, d].map(q => entra(browser, q)));
     await Promise.all([pa, pm, pd].map(p => abreCampanha(p, 'mapa')));
     // a lista com todos os mapas, até os não mostrados, fica no painel "Mesa" do mapa

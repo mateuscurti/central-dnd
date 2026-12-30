@@ -1,6 +1,6 @@
 // Combate, mapa e avisos: o que cada pessoa vê e faz na mesa.
 const { test, expect } = require('@playwright/test');
-const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, digita } = require('./apoio');
+const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, digita, confirma } = require('./apoio');
 
 // mesa com uma jogadora, um mapa mostrado e um combate com uma criatura
 async function comMapa() {
@@ -173,6 +173,36 @@ test('I4: na campanha, cada um vê o nome dos colegas e o combate', async ({ bro
   for (const q of [mestre, j]) await expect(pn.locator('.mem')).toContainText(q.nome);
   await abreCampanha(pm, 'pers');
   await expect(pm.locator('.mem')).toContainText(nova.nome);
+});
+
+test('papéis: quem criou e só joga não vê o escondido, mas troca o mestre com o mapa aberto', async ({ browser }) => {
+  const { mestre, camp, j } = await comMapa(), c = 'campanhas/' + camp, token = { m: 'm', y: 5.5, f: '', dono: '', cb: '', cor: '#444', t: 4, at: 1 };
+  await admin.poe(c, { ...await admin.le(c), dono: j.uid });
+  await Promise.all([admin.poe(c + '/tokoc/t', { ...token, x: 8, n: 'Criatura oculta' }), admin.poe(c + '/tokens/v', { ...token, x: 12, n: 'Criatura à vista' })]);
+  const [pj, pm] = await Promise.all([entra(browser, j), entra(browser, mestre)]);
+  // o mapa é um desenho: toca no lugar do token e lê o nome que aparece (x em pontos do mapa, de 400 por 300)
+  const toca = async (p, x) => {
+    const { width: w, height: h } = await p.locator('.mpcv').boundingBox(), s = Math.min(w / 400, h / 300);
+    await p.locator('.mpcv').click({ position: { x: w / 2 + (x - 200) * s, y: h / 2 } });
+  };
+  const ve = (p, x, nome) => expect(async () => { await toca(p, x); await expect(p.locator('.mpsel')).toContainText(nome, { timeout: 700 }); }).toPass({ timeout: 20000 });
+  const naoVe = async p => { await ve(p, 280, 'Criatura à vista'); await toca(p, 200); await expect(p.locator('.mpsel')).toHaveCount(0); };
+  await Promise.all([pj, pm].map(p => abreCampanha(p, 'mapa')));
+  await ve(pm, 200, 'Criatura oculta');
+  await naoVe(pj);
+  await expect(pj.locator('.mpdk [data-m=mpdr][data-a=mesa]')).toHaveCount(0);
+  // administra: vê o código, pode apagar e troca o mestre
+  const pj2 = await entra(browser, j);
+  await abreCampanha(pj2, 'pers');
+  for (const m of ['trocaC', 'apagaC']) await expect(pj2.locator(`[data-m=conf][data-a="${m}${camp}"]`)).toHaveCount(1);
+  await expect(pj2.locator(`[data-m=abreF][data-a="${j.ficha.id}"]`)).toHaveCount(1);
+  await confirma(pj2, 'daM', j.uid);
+  await expect.poll(async () => (await admin.le(c)).mestre).toBe(j.uid);
+  // sem recarregar: o mestre novo passa a ver, o antigo deixa de ver
+  await ve(pj, 200, 'Criatura oculta');
+  await expect(pm.locator('.mpdk [data-m=mpdr][data-a=mesa]')).toHaveCount(0);
+  await naoVe(pm);
+  await expect.poll(() => admin.le('combates/' + camp), 'o combate termina').toBe(null);
 });
 
 test('M1: Ação, Ação Bônus e Reação voltam quando chega a vez do personagem', async ({ browser }) => {
