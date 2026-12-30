@@ -2852,7 +2852,7 @@ function calc(f){const v=f.v||{},eq=f.eq||[],R={esc:[],av:[],tals:[],dados:{},re
   if(R.fur)['Contundente','Cortante','Perfurante'].forEach(t=>res(t,'Fúria'));if(R.bls)desF.push(['Canção da Lâmina',3]);}
  R.ca=fim(cb,'ca');R.podeArcana=!arm&&((f.mag||[]).some(g=>g.id=='armadura-arcana')||R.mg.some(g=>g.m.id=='armadura-arcana'));
  // 10. iniciativa, deslocamento, sentidos
- const inf=[['Destreza',dx]];if(R.bon.alerta)inf.push(['Alerta',PB]);if(R.bon.ini)inf.push([R.bon.ini[1],m(R.bon.ini[0])]);if(R.bon.iniPB)inf.push(['Disparo da Lebre',PB]);R.ini=fim(inf,'ini');
+ R.jat=c&&c.id=='bardo'&&L>=2?PB>>1:0;const inf=[['Destreza',dx]];if(R.bon.alerta)inf.push(['Alerta',PB]);else if(R.jat&&!R.bon.iniPB)inf.push(['Pau pra Toda Obra',R.jat]);if(R.bon.ini)inf.push([R.bon.ini[1],m(R.bon.ini[0])]);if(R.bon.iniPB)inf.push(['Disparo da Lebre',PB]);R.ini=fim(inf,'ini');
  const pes=arm&&arm.x.cat=='Pesada';if(c&&c.id=='barbaro'&&L>=5&&!pes)desF.push(['Movimento Rápido',3]);if(c&&c.id=='guardiao'&&L>=6&&!pes)desF.push(['Errante',3]);if(c&&c.id=='monge'&&L>=2&&!arm&&!esc)desF.push(['Movimento sem Armadura',parseFloat(col('Movimento sem Armadura').replace('+','').replace(',','.'))]);
  const ex=R.exa=Math.min(6,nu(v.exa)||0);if(ex)desF.push(['Exaustão '+ex,-1.5*ex]);R.des=fim([[e?e.n:'Padrão',des],...desF],'des');R.des.v=Math.max(0,R.des.v);
  R.desx=[];if(R.bon.esc)R.desx.push('Escalada '+R.des.v);if(R.bon.nat)R.desx.push('Natação '+R.des.v);if(R.bon.voo)R.desx.push('Voo '+R.des.v+(R.bon.voo==1?' (sem armadura Média ou Pesada)':''));
@@ -3151,7 +3151,7 @@ function juntaL(a,b,r,l){const n=(L,k)=>L.filter(x=>chL(a,x)==k).length,o=[],vis
 function difere(b,l){const o={},v={};for(const k of new Set([...Object.keys(b.v),...Object.keys(l.v)]))if(b.v[k]!==l.v[k])v[k]=l.v[k]??'';if(Object.keys(v).length)o.v=v;for(const a of ARR)if(!igual(b[a],l[a]))o[a]=l[a];return Object.keys(o).length?o:null}
 let rodM=false;
 // versão do site: se publicarem uma nova, esta aba se atualiza sozinha (aba velha aberta duplicava itens)
-const VER='1798585126';let VELHO=false;
+const VER='1798594714';let VELHO=false;
 function atualizaJa(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/checkbox|radio/.test(a.type)){if(!$('#velho')){const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button>';d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}return}location.reload()}
 async function confVer(){if(VER.startsWith('__'))return;try{const t=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(t)&&+t>+VER){VELHO=true;atualizaJa()}}catch{}}
 setTimeout(confVer,4000);setInterval(confVer,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confVer()});document.addEventListener('focusout',()=>{if(VELHO)setTimeout(()=>{if(VELHO)atualizaJa()},200)});
@@ -3327,7 +3327,7 @@ function conta20(c){const v=c.d.map(ult),i=c.m&&v.length>1?(c.m>0?v[1]>v[0]:v[1]
 function poeR(c){RC=c;RA=true;try{navigator.vibrate&&navigator.vibrate(15)}catch{}c.h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});RH.unshift(c);if(RH.length>30)RH.pop();c.novo=1;pinta();c.novo=0}
 function joga20(n,f,o={}){const t=o.t?vant(o.t,o.x,o.a):{m:0,v:[],d:[],dica:[]},c={k:'d',n,f:f.slice(),m:t.m,v:t.v,ds:t.d,dica:t.dica,...o,d:[]};delete c.a;if(o.t&&R.exa)c.f.push(['Exaustão',-2*R.exa]);{const fv=(F()||{v:{}}).v,b=o.t=='atk'||o.t=='sv'||o.t=='mor',ck=['p','at','ini'].includes(o.t);if(b&&fv['ef-bencao'])c.f.push(['Bênção (1d4)',r1(4)]);if(b&&fv['ef-perdicao'])c.f.push(['Perdição (1d4)',-r1(4)]);if(ck&&fv['ef-orientacao'])c.f.push(['Orientação (1d4)',r1(4)])}c.sorte=!!(o.t&&R.e&&R.e.n=='Pequenino');c.d.push(tira1(c));if(c.m)c.d.push(tira1(c));poeR(c)}
 const jogaG=g=>({...g,r:Array.from({length:g.q},()=>r1(g.l))});
-function jogaD(n,s,o={}){const p=lerD(s,o.mod,o.cir);if(!p.g.length&&!p.n)return;if(o.mn)(o.ex||[]).forEach(e=>e.g=(e.g||[]).map(g=>({...g,mn:o.mn})));poeR({k:'x',n,g:p.g.map(g=>jogaG(o.mn?{...g,mn:o.mn}:g)),fx:p.n,tp:o.tp??semD(s),crit:!!o.crit,podeCrit:!!o.atk,ex:(o.ex||[]).map(e=>({...e,on:!!e.on0})),...(o.ac?{ac:o.ac}:{})});if(o.crit)pinta()}
+function jogaD(n,s,o={}){const p=lerD(s,o.mod,o.cir);if(!p.g.length&&!p.n&&!/^\s*0(\s|$)/.test(String(s)))return;if(o.mn)(o.ex||[]).forEach(e=>e.g=(e.g||[]).map(g=>({...g,mn:o.mn})));poeR({k:'x',n,g:p.g.map(g=>jogaG(o.mn?{...g,mn:o.mn}:g)),fx:p.n,tp:o.tp??semD(s),crit:!!o.crit,podeCrit:!!o.atk,ex:(o.ex||[]).map(e=>({...e,on:!!e.on0})),...(o.ac?{ac:o.ac}:{})});if(o.crit)pinta()}
 const critG=g=>{g.rc||=Array.from({length:g.q},()=>r1(g.l));return g.rc},rawG=(g,c)=>[...g.r,...(c?critG(g):[])],ladoG=(g,c)=>rawG(g,c).map(v=>g.mn&&v<g.mn?g.mn:v);
 function contaD(c){const gs=[...c.g,...c.ex.filter(e=>e.on).flatMap(e=>e.g)],fx=c.fx+c.ex.filter(e=>e.on).reduce((q,e)=>q+(e.fx||0),0);return{gs,fx,tot:Math.max(0,gs.reduce((q,g)=>q+g.s*ladoG(g,c.crit).reduce((a,b)=>a+b,0),0)+fx)}}
 const totR=c=>c.k=='d'?conta20(c).tot:c.k=='m'?contaM(c).map(r=>r.tot).join(' · '):contaD(c).tot;
@@ -3356,7 +3356,7 @@ function cartao(c){if(c.k=='m')return cartaoM(c);let tot,dd,ct,msg='',ac='';cons
  if(c.k=='d'){const r=conta20(c);tot=r.tot;dd=c.d.map((h,i)=>h.slice(0,-1).map(v=>dadoH(v,20,' fora')).join('')+dadoH(ult(h),20,c.m&&i!=r.i?' fora':ult(h)==20?' max':ult(h)==1?' min':'')).join('');
   ct=`${r.nat}${r.b!=r.nat?`, conta como ${r.b} (Talento Confiável)`:''} no dado${c.f.filter(y=>y[1]).map(([n,v])=>`, ${sg(v)} ${esc(n)}`).join('')}`;
   if(c.sorte&&c.d.some(h=>h.length>1))ct+='. O 1 foi jogado de novo (Sorte)';
-  if(r.crit)msg='<b class="bom">Acerto Crítico</b>';else if(r.erro)msg='<b class="mau">1 no dado: erra</b>';
+  if(r.crit)msg='<b class="bom">Acerto Crítico</b>';else if(r.erro)msg='<b class="mau">1 no dado: erra</b>';else if(r.b!=r.nat)msg=`<b class="bom">Talento Confiável: o ${r.nat} no dado conta como ${r.b}</b>`;
   const pq=[c.v.length&&'Vantagem: '+c.v.join(', '),c.ds.length&&'Desvantagem: '+c.ds.join(', '),c.v.length&&c.ds.length&&'uma anula a outra'].filter(Boolean).join('. ');
   ac=segR([[0,'Normal',!c.m],[1,'Vantagem',c.m>0],[-1,'Desvantagem',c.m<0]],'modo')+(pq?`<p>${esc(pq)}.</p>`:'')+c.dica.filter((x,i,a)=>a.indexOf(x)==i).map(x=>`<p>${esc(x)}</p>`).join('');
   const b=[];if(c.dano&&!r.erro)c.dano.forEach(([t,x])=>b.push(`<button class="btn hot" data-ra="dano" data-x="${esc(x)}">${t}${r.crit?' crítico':''}</button>`));
@@ -3410,12 +3410,12 @@ function upTx(m,c){const up=m.up||'',dif=c-m.c;if(!dif)return'';if(/usa o círcu
 function rola(b){const{r,x,n}=b.dataset;if(['ficha'].includes(S.tab)&&F())R=REG.calc(F());
  if(r=='d20')return joga20(n||'d20',[['bônus',+x]],{atk:!!b.dataset.atk});if(r=='fx')return jogaD(n||x,x,{tp:'',atk:!!b.closest('.cri')});if(!F())return;const f=F();
  if(r=='p'){const o=R.per[x];joga20(x,o.f,{t:'p',x,min:R.c&&R.c.id=='ladino'&&R.L>=7&&(o.p||o.e)?10:0})}
- else if(r=='at')joga20('Teste de '+ATR[x],[['Modificador de '+ATR[x],R.at[REG.AB[x]].m]],{t:'at',x:REG.AB[x]});
+ else if(r=='at')joga20('Teste de '+ATR[x],[['Modificador de '+ATR[x],R.at[REG.AB[x]].m],...(R.jat?[['Pau pra Toda Obra',R.jat]]:[])],{t:'at',x:REG.AB[x]});
  else if(r=='sv')joga20('Salvaguarda de '+ATR[x],R.sv[REG.AB[x]].f,{t:'sv',x:REG.AB[x]});
  else if(r=='ini'){joga20('Iniciativa',R.ini.f,{t:'ini',x:'',acao:'ini'});const f=F(),cb=f&&f.camp&&CB[f.camp],e=cb&&cb.on&&Array.isArray(cb.ord)&&cb.ord.find(x=>x.fid==f.id);
   if(e&&String(e.ini??'')===''&&!f.v.inir&&RC&&RC.acao=='ini'){f.v.inir=String(conta20(RC).tot);salva(f);RC.feito='Combate em andamento: a iniciativa já foi para o mestre.';pinta()}}
  else if(r=='mor')joga20('Salvaguarda contra morte',[],{t:'mor',x:'',acao:'mor'});
- else if(r=='matk'){jogaM(+x,+n||nAtkA(listaA()[+x]),b.dataset.k!=null?+b.dataset.k:-1);return}
+ else if(r=='mult'){jogaM(+x,+n||nAtkA(listaA()[+x]),b.dataset.k!=null?+b.dataset.k:-1);return}
  else if(r=='atk'){const i=+x,a=listaA()[i];joga20(a.n,a.f||[['Ataque mágico',a.hit]],{t:'atk',x:'',a,atk:1,crit:i<R.ataques.length&&R.s&&R.s.id=='campeao'?R.L>=15?18:19:20,dano:altD(a).map((o,j)=>[o[0],'a:'+i+':'+j])})}
  else if(r=='dano'){const[i,j]=x.split(':');danoA(+i,+j)}
  else if(r=='matk'){const m=MAGIAS.find(m=>m.id==x),g=R.mg.find(g=>g.m==m);joga20(m.n,g&&g.atq!=null?[['Ataque mágico',g.atq]]:R.atm.f,{t:'atk',x:'',atk:1,dano:danosM(m,cirM(m),atrM(g)).map(([t,s])=>[rotD(t),'m:'+x+':'+s])})}
@@ -3726,7 +3726,7 @@ const gravaCp=c=>{if(CP_[c])poeDoc('campanhas/'+c,CP_[c])};
 const RG={},RGU={},RGD={},RGM={},RGT={},RGP={};
 const ctxR=()=>{if(!fechado()||!EU||!EU.id||!EU.nome)return null;if(S.tab=='ficha'){const f=F();return f&&!PVW[f.id]&&f.camp&&CP_[f.camp]?f.camp:null}return S.tab=='campanhas'&&S.camp&&CP_[S.camp]?S.camp:null};
 const escR=c=>{if(!ehM(c))return false;try{return localStorage.getItem('central-resc:'+c)!=='0'}catch{return true}};
-function resR(c){if(c.k=='m'){const rs=contaM(c);return{tot:rs.map(r=>r.tot).join(' · '),det:rs.map((r,i)=>`${i+1}º: dado ${r.nat}${r.crit?' (crítico)':r.erro?' (1)':''}`).join(', ')}}if(c.k=='d'){const r=conta20(c),v=c.d.map(ult),b=r.tot-r.b;return{tot:r.tot,det:`dado ${r.nat}${c.m&&v.length>1?` (${c.m>0?'vantagem':'desvantagem'}: ${v.join(' e ')})`:''}${b?', '+sg(b):''}${r.crit?', acerto crítico':r.erro?', 1 no dado':''}`}}
+function resR(c){if(c.k=='m'){const rs=contaM(c);return{tot:rs.map(r=>r.tot).join(' · '),det:rs.map((r,i)=>`${i+1}º: dado ${r.nat}${r.crit?' (crítico)':r.erro?' (1)':''}`).join(', ')}}if(c.k=='d'){const r=conta20(c),v=c.d.map(ult),b=r.tot-r.b;return{tot:r.tot,det:`dado ${r.nat}${r.b!=r.nat?` (conta como ${r.b}, Talento Confiável)`:''}${c.m&&v.length>1?` (${c.m>0?'vantagem':'desvantagem'}: ${v.join(' e ')})`:''}${b?', '+sg(b):''}${r.crit?', acerto crítico':r.erro?', 1 no dado':''}`}}
  const r=contaD(c),vs=r.gs.flatMap(g=>ladoG(g,c.crit).map(x=>(g.s<0?'−':'')+x)).slice(0,20);return{tot:r.tot,det:`${r.gs.map(g=>`${g.s<0?'−':''}${g.q*(c.crit?2:1)}d${g.l}`).join(' + ').replace(/\+ −/g,'− ')}${r.fx?' '+sg(r.fx):''}: ${vs.join(', ')}${c.crit?', crítico':''}`}}
 const rgZ=c=>+(CP_[c]&&CP_[c].rgz)||0,rgV=(c,l)=>l.filter(e=>(+e.t||0)>rgZ(c));
 function pubR(c){const cp=c.cp;if(!cp||!CP_[cp])return;if(RGM[cp])RGM[cp]=rgV(cp,RGM[cp]);const l=RGM[cp]||=[],r=resR(c),e=c.esc?{i:c.rid,n:c.quem,o:'Rolagem escondida',e:1,t:c.rt}:{i:c.rid,n:c.quem,o:String(c.n||'Dados').slice(0,80),tp:String(tpR(c)||'').slice(0,60),tot:r.tot,det:r.det.slice(0,200),t:c.rt,...(c.alv?alvE(c.alv):{})},j=l.findIndex(x=>x.i==c.rid);
@@ -4275,8 +4275,8 @@ function baItens(f){const it=[],tx={};try{itensC(f).forEach(x=>tx[x.n]=x)}catch{
 // botões de ataque de uma arma: 1, 2, 3… ataques de uma vez e, com uma arma Leve de maestria Ágil, o ataque a mais junto
 function nickDe(a,i){if(!a||!a.w||!a.leve||/distância/.test(a.wg||''))return -1;const L=listaA();return L.findIndex((b,j)=>b.w&&b.leve&&!/distância/.test(b.wg||'')&&(j!=i||(b.q||1)>1)&&(b.nt||[]).some(t=>/Maestria: Ágil/.test(t)))}
 function atkOps(a,i,nW){if(a.cd||!(a.w||a.n=='Ataque Desarmado'&&(R.c&&R.c.id=='monge'||!listaA().some(b=>b.w))))return'';const nk=nickDe(a,i),b=nk>=0?listaA()[nk]:null,ops=[];
- for(let k=2;k<=nW;k++)ops.push(`<button class="btn${k==nW&&nk<0?' hot':''}" data-r="matk" data-x="${i}" data-n="${k}">${k} ataques</button>`);
- if(b)ops.push(`<button class="btn hot" data-r="matk" data-x="${i}" data-n="${nW}" data-k="${nk}">${nW>1?nW+' ataques':'Ataque'} + Ágil (${esc(b.w)})</button>`);
+ for(let k=2;k<=nW;k++)ops.push(`<button class="btn${k==nW&&nk<0?' hot':''}" data-r="mult" data-x="${i}" data-n="${k}">${k} ataques</button>`);
+ if(b)ops.push(`<button class="btn hot" data-r="mult" data-x="${i}" data-n="${nW}" data-k="${nk}">${nW>1?nW+' ataques':'Ataque'} + Ágil (${esc(b.w)})</button>`);
  return ops.length?`<div class="bar atko">${ops.join('')}</div>`:''}
 const OPAN=['Golpe Astuto','Golpe Astuto Aprimorado','Golpes Sujos','Mestre Tático','Rufião Zhentarim','Mente Tática','Ajuste Tático'];
 const FILS=[['tudo','Tudo'],['atk','Ataques'],['mag','Magias'],['hab','Habilidades'],['b','Ação Bônus'],['r','Reações'],['acao','Ações comuns']];
