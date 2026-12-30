@@ -15,7 +15,7 @@ Precisa de Node 22 e Java 21. Na primeira vez, dentro de `testes/`: `npm ci` e `
 - Rodar só alguns: deixe `npm run emulador` aberto e, em outro terminal, `npx playwright test -g C4`.
 - Testar o site com outras regras (as já publicadas, por exemplo): `REGRAS=/caminho/regras.txt npx playwright test campanha fichas mesa`.
 
-Alguns testes abrem também o site como era antes dos ids (commit `79bff31`), então a cópia do repositório precisa ter o histórico.
+Alguns testes abrem também o site como era em versões anteriores (commits `79bff31` e `d3b7c27`), então a cópia do repositório precisa ter o histórico.
 
 Os testes em "Bug conhecido (falha esperada)" aparecem com ✘ e não reprovam a rodada. Quando o bug for corrigido, o teste reprova com "Expected to fail, but passed": apague a linha `test.fail(...)` dele.
 
