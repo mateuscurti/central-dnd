@@ -45,13 +45,13 @@ function banco(uid) {
 }
 const admin = banco(ADMIN);
 
-// Espera a sincronia terminar: a ficha mudou depois de `antes` e ficou 2,5 s sem nenhuma gravação nova.
+// Espera a sincronia terminar: a ficha mudou depois de `antes` e ficou 5 s sem nenhuma gravação nova.
 async function assentada(caminho, antes) {
   let at = antes.at, desde = 0, doc;
   await expect.poll(async () => {
     doc = await admin.le(caminho);
     if (doc && doc.at !== at) { at = doc.at; desde = Date.now(); }
-    return !!desde && Date.now() - desde > 2500;
+    return !!desde && Date.now() - desde > 5000;
   }, { timeout: 20000, message: 'a mudança não chegou ao banco: ' + caminho }).toBe(true);
   return doc;
 }
