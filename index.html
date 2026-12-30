@@ -3671,7 +3671,7 @@ function ouveQ(id){if(!mestOk)carregaMest();DB.query('campanhas','mem.'+id,true)
 const TDN={};function tentaDeNovo(o,c){const k=c+(o===MSU?'f':o===CBU?'b':'r'),n=TDN[k]=(TDN[k]||0)+1;if(n>4)return;setTimeout(()=>{if(!CP_[c])return;delete o[c];syncMesa()},1500*n)}
 // combate de cada campanha em que a pessoa está
 const CBU={};
-function ouveCb(c){const p='combates/'+c;CBU[c]=DB.doc(p).onSnapshot(s=>{if(!PQ[p]&&!s.metadata.hasPendingWrites){if(s.d)CB[c]=s.d;else if(!s.metadata.fromCache)delete CB[c]}mexeu()},()=>tentaDeNovo(CBU,c))}
+function ouveCb(c){const p='combates/'+c;CBU[c]=DB.doc(p).onSnapshot(s=>{if(!PQ[p]&&!s.metadata.hasPendingWrites){if(s.d)CB[c]=s.d;else if(!s.metadata.fromCache)delete CB[c]}if(!s.metadata.fromCache)turnoNovo(c);mexeu()},()=>tentaDeNovo(CBU,c))}
 // nome de cada jogador, guardado na campanha: cada um põe o seu; o mestre completa os que faltam (com as regras antigas, só ele consegue)
 const NMP={};
 function poeNomes(){if(!fechado()||!EU.nome)return;for(const c of Object.keys(CP_)){const x=CP_[c],ns=x.nomes||{},o={};if((x.mem||{})[EU.id]!==true)continue;
@@ -4243,6 +4243,8 @@ $('#out').addEventListener('click',async e=>{const b=e.target.closest('#exppdf,#
 const BA={ab:false,fil:'tudo',sel:''};try{Object.assign(BA,JSON.parse(localStorage.getItem('central-barra')||'{}'),{sel:''})}catch{}
 const baGuarda=()=>{try{localStorage.setItem('central-barra',JSON.stringify({ab:BA.ab,fil:BA.fil}))}catch{}};
 const TUK=f=>'central-turno:'+f.id,turno=f=>{try{return JSON.parse(localStorage.getItem(TUK(f))||'{}')}catch{return{}}},poeTurno=(f,o)=>{try{localStorage.setItem(TUK(f),JSON.stringify(o))}catch{}};
+// chegou a vez do personagem numa rodada nova: Ação, Ação Bônus e Reação voltam. rd = última rodada em que isso foi feito
+function turnoNovo(c){const b=CB[c],rod=b&&b.on&&+b.rod||0,e=rod&&(b.ord||[]).find(x=>x.k==b.vez);for(const f of Object.values(FS)){if(f.del||f.camp!=c)continue;const t=turno(f);if(!rod){if(t.rd){delete t.rd;poeTurno(f,t)}}else if(e&&e.fid==f.id&&t.rd!=rod)poeTurno(f,{rd:rod})}}
 const custo=t=>{t=String(t||'');return/^Ação Bônus|Ação Bônus/.test(t)?'b':/^Reação|\bReação\b/.test(t)?'r':/^Ação|\buma Ação\b|Ação de Magia|Ação de Ataque/.test(t)?'a':''};
 const CUS={a:['Ação','A'],b:['Ação Bônus','B'],r:['Reação','R']};
 const ACOES=[
@@ -4326,7 +4328,7 @@ document.addEventListener('click',e=>{const el=document.getElementById('acb');if
  if(d.baf){BA.fil=d.baf;BA.sel='';baGuarda();return pintaBar()}
  if(d.bas!=null){BA.sel=BA.sel==d.bas?'':d.bas;return pintaBar()}
  if(d.bae){const t=turno(f);t[d.bae]=t[d.bae]?0:1;poeTurno(f,t);return pintaBar()}
- if(d.banova){poeTurno(f,{});return pintaBar()}
+ if(d.banova){poeTurno(f,{rd:turno(f).rd});return pintaBar()}
  if(d.baa){marcaT(f,d.baa);return pintaBar()}
  if(d.bax){const t=R.esp[+d.bax.slice(2)],g=gasto(f,d.bax,t);f.v[d.bax]=String(g>=t?0:g+1);salva(f);return draw()}
  if(d.bau||d.bav){const k=d.bau||d.bav,r=R.rec.find(x=>x.id==k);if(!r)return;const g=gasto(f,k,r.q);f.v[k]=String(Math.max(0,Math.min(r.q,g+(d.bau?1:-1))));

@@ -174,3 +174,24 @@ test('I4: na campanha, cada um vê o nome dos colegas e o combate', async ({ bro
   await abreCampanha(pm, 'pers');
   await expect(pm.locator('.mem')).toContainText(nova.nome);
 });
+
+test('M1: Ação, Ação Bônus e Reação voltam quando chega a vez do personagem', async ({ browser }) => {
+  const { j, camp } = await comMapa(), p = await entra(browser, j), cb = await admin.le('combates/' + camp), eu = 'j' + j.ficha.id;
+  const passa = muda => admin.poe('combates/' + camp, { ...cb, ...muda });
+  const acao = p.locator('[data-bae=a]'), reacao = p.locator('[data-bae=r]'), gasta = (b, sim) => expect(b).toHaveAttribute('aria-pressed', String(sim));
+  await abreFicha(p, j.ficha.v.nome, 'comb');
+  await expect(p.locator('.fxc')).toContainText('Vez de Boneco');
+  await acao.click(); await reacao.click();
+  await gasta(acao, true); await gasta(reacao, true);
+  await passa({ vez: eu });
+  await expect(p.locator('.fxc')).toContainText('É a sua vez');
+  await gasta(acao, false); await gasta(reacao, false);
+  // outra mudança no combate, ainda na mesma vez, não devolve o que já foi gasto
+  await acao.click();
+  await passa({ vez: eu, ord: cb.ord.map(e => ({ ...e, cond: ['Caído'] })) });
+  await expect(p.locator('.fxc')).toContainText('Caído');
+  await gasta(acao, true);
+  await passa({ vez: eu, rod: 2 });
+  await expect(p.locator('.fxc')).toContainText('rodada 2');
+  await gasta(acao, false);
+});
