@@ -76,3 +76,41 @@ test.describe('C7: desfazer da ficha', () => {
     await expect.poll(async () => (await admin.le(j.caminho)).v).toEqual({ ...antes, pv: '7', mpo: '50' });
   });
 });
+
+test.describe('I14: "Todos falharam" é uma ação só', () => {
+  test('desfazer devolve a vida e a condição de todos, e o pedido volta para "Para aplicar"', async ({ browser }) => {
+    const { mestre, camp, js, lista, pm } = await combate(browser, 2), al = [...js.map(j => 'j' + j.ficha.id), 'm1'];
+    await admin.poe(`campanhas/${camp}/rolagens/${mestre.uid}`, { l: [{ i: 'r1', n: 'Teste', o: 'Onda', tp: 'Trovejante', tot: 6, cd: 13, sv: 'CON', me: 'metade', ef: ['Caído'], det: '', t: Date.now(), al, an: ['a', 'b', 'Boneco'] }] });
+    await pm.click('[data-m=pdTodos]');
+    for (const j of js) await espera(j, '4');
+    await expect.poll(async () => (await boneco(lista))[0]).toBe(14);
+    await expect(pm.locator('.pend')).toHaveCount(0);
+    // um jogador toma uma poção antes de o mestre desfazer
+    const x = await admin.le(js[1].caminho);
+    await admin.poe(js[1].caminho, { ...x, v: { ...x.v, pv: '7' }, at: Date.now(), cv: '3:pocao', cva: x.cv, cvh: [...(x.cvh || []), x.cv] });
+    await expect(pm.locator('main')).toContainText('7 de 20');
+    await pm.click('main [data-m=desfazC]');
+    await espera(js[0], '10');
+    await espera(js[1], '13');
+    await expect.poll(() => boneco(lista)).toEqual([20, 0]);
+    const z = await admin.le(lista);
+    expect(z.apl).toEqual([]);
+    expect(z.cb.ord.map(e => e.cond)).toEqual([[], [], []]);
+    await expect(pm.locator('.pend [data-m=pdTodos]')).toBeVisible();
+    // e dá para aplicar de novo
+    await pm.click('[data-m=pdTodos]');
+    await espera(js[0], '4');
+    await espera(js[1], '7');
+  });
+
+  test('"Ignorar" sem querer: desfazer traz o pedido de volta', async ({ browser }) => {
+    const { mestre, camp, lista, pm } = await combate(browser);
+    await golpe(pm, 'm1', 5); // a ação anterior não pode ser desfeita no lugar
+    await admin.poe(`campanhas/${camp}/rolagens/${mestre.uid}`, { l: [{ i: 'r1', n: 'Teste', o: 'Raio', tp: 'Ígneo', tot: 6, det: '', t: Date.now(), al: ['m1'], an: ['Boneco'] }] });
+    await pm.locator('.pend button', { hasText: 'Ignorar' }).click();
+    await expect(pm.locator('.pend')).toHaveCount(0);
+    await pm.click('main [data-m=desfazC]');
+    await expect(pm.locator('.pend')).toBeVisible();
+    await expect.poll(() => boneco(lista)).toEqual([15, 1]);
+  });
+});
