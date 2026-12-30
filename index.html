@@ -3108,6 +3108,8 @@ const ler=()=>{try{return JSON.parse(localStorage.getItem(FK))||{}}catch{return{
 FS=ler();
 const vivas=()=>!logado()?[]:Object.values(FS).filter(f=>!f.del).sort((a,b)=>b.at-a.at);
 const F=()=>pegaF(S.ficha);
+// a ficha que está na tela: na aba Fichas ou, para o jogador, no mapa em tela cheia
+const fNaTela=()=>{const f=F();return f&&(S.tab=='ficha'||S.tab=='campanhas'&&S.cv=='mapa'&&MV&&MV.fs&&MV.c==S.camp&&!mpManda(S.camp)&&f.camp==S.camp&&FS[f.id])?f:null};
 const alvo=()=>FS[S.ult]&&!FS[S.ult].del?FS[S.ult]:vivas()[0];
 const nomeF=f=>f.v.nome||'Sem nome';
 // ---------- quem está aqui, fichas na conta e mesa compartilhada ----------
@@ -3354,7 +3356,7 @@ function cartaoM(c){const rs=contaM(c),hs=rs.filter(r=>r.h),k=hs.filter(r=>r.cri
  return`<div class="rc mrc${c.novo?' novo':''}"><output aria-live="polite"><span class="sro">${esc(c.n)}: </span>${rs.map(r=>r.tot).join(' · ')}</output><div><small>Modificadores: ${c.f.filter(y=>y[1]).map(([n,v])=>`${sg(v)} ${esc(n)}`).join(', ')||'nenhum'}. Compare cada um com a CA do alvo e marque os que erraram.</small></div></div>
  <div class="mats">${dd}</div>${segR([[0,'Normal',!c.m],[1,'Vantagem',c.m>0],[-1,'Desvantagem',c.m<0]],'modo')}${pq?`<p class="cnt">${esc(pq)}.</p>`:''}${(()=>{const a=listaA()[c.ai],er=rs.filter((r,j)=>!r.h&&!c.at[j].ag).length;return a&&er&&(a.nt||[]).some(t=>/Maestria: Garantido/.test(t))&&a.mA>0?`<p class="cnt"><b>Garantido:</b> ${er>1?`cada um dos ${er} que errou causa`:'o que errou causa'} ${a.mA} de dano ${esc(a.tp||'')} mesmo assim.</p>`:''})()}
  <div class="bar"><button class="btn hot" data-ra="mdano"${hs.length?'':' disabled'}>${hs.length?`Rolar o dano de ${hs.length} acerto${hs.length>1?'s':''}${k?` (${k} crítico${k>1?'s':''})`:''}`:'Nenhum acerto'}</button></div>`}
-function cartao(c){if(c.k=='m')return cartaoM(c);let tot,dd,ct,msg='',ac='';const f=S.tab=='ficha'?F():null;
+function cartao(c){if(c.k=='m')return cartaoM(c);let tot,dd,ct,msg='',ac='';const f=fNaTela();
  if(c.k=='d'){const r=conta20(c);tot=r.tot;dd=c.d.map((h,i)=>h.slice(0,-1).map(v=>dadoH(v,20,' fora')).join('')+dadoH(ult(h),20,c.m&&i!=r.i?' fora':ult(h)==20?' max':ult(h)==1?' min':'')).join('');
   ct=`${r.nat}${r.b!=r.nat?`, conta como ${r.b} (Talento Confiável)`:''} no dado${c.f.filter(y=>y[1]).map(([n,v])=>`, ${sg(v)} ${esc(n)}`).join('')}`;
   if(c.sorte&&c.d.some(h=>h.length>1))ct+='. O 1 foi jogado de novo (Sorte)';
@@ -3410,7 +3412,7 @@ function upTx(m,c){const up=m.up||'',dif=c-m.c;if(!dif)return'';if(/usa o círcu
  const a2=/(?:Um|Uma) ([^.]*?) adicional para cada círculo[^.]*?acima d[eo] (\d)/.exec(up);if(a2){const k=Math.max(0,c-+a2[2]);return k?`Com espaço de ${c}º: +${k} ${a2[1]}${k>1?'s':''} a mais.`:''}
  const r=/\+(\d+)(?:,(\d+))? ([^.]*?) por círculo acima do (\d)º/.exec(up);if(r){const k=Math.max(0,c-+r[4]);if(!k)return'';const n=(+(r[1]+(r[2]?'.'+r[2]:'')))*k,w=r[3].replace(/^(criatura|alvo|Fera|raio|feixe|dardo|salto|munição|hora|minuto|dia|Dado de Vida)\b/,x=>n==1?x:PLR[x]||x);return`Com espaço de ${c}º: +${String(n).replace('.',',')} ${w}${/criatura|alvo|Fera/.test(w)?' a mais':''}.`}
  return`Com espaço de ${c}º: ${esc(up)}`}
-function rola(b){const{r,x,n}=b.dataset;if(['ficha'].includes(S.tab)&&F())R=REG.calc(F());
+function rola(b){const{r,x,n}=b.dataset;if(fNaTela())R=REG.calc(F());
  if(r=='d20')return joga20(n||'d20',[['bônus',+x]],{atk:!!b.dataset.atk});if(r=='fx')return jogaD(n||x,x,{tp:'',atk:!!b.closest('.cri')});if(!F())return;const f=F();
  if(r=='p'){const o=R.per[x];joga20(x,o.f,{t:'p',x,min:R.c&&R.c.id=='ladino'&&R.L>=7&&(o.p||o.e)?10:0})}
  else if(r=='at')joga20('Teste de '+ATR[x],[['Modificador de '+ATR[x],R.at[REG.AB[x]].m],...(R.jat?[['Pau pra Toda Obra',R.jat]]:[])],{t:'at',x:REG.AB[x]});
@@ -3426,7 +3428,7 @@ function rola(b){const{r,x,n}=b.dataset;if(['ficha'].includes(S.tab)&&F())R=REG.
  else if(r=='man'){const a=f.atk[x];joga20(a[0]||'Ataque',[['bônus',REG.nu(a[1])||0]],{t:'atk',x:'',atk:1,dano:temD(a[2])?[['Dano','h:'+x]]:null})}
  else if(r=='mand')jogaD(f.atk[x][0]||'Dano',f.atk[x][2],{atk:1});
  else if(r=='dv')jogaD('Dado de Vida',`1d${R.dv} + mod.`,{mod:R.at.CON.m,tp:'',ac:'dv'})}
-function acaoR(b){const a=b.dataset.ra,x=b.dataset.x,c=RC,f=S.tab=='ficha'?F():null;
+function acaoR(b){const a=b.dataset.ra,x=b.dataset.x,c=RC,f=fNaTela();
  if(a=='abre'){RA=true;RC=null}else if(a=='fecha'){RA=false}
  else if(a=='modo'){c.m=+x;if(c.k=='m'){for(const s of c.at)if(c.m&&s.d.length<2)s.d.push(tira1(s))}else if(c.m&&c.d.length<2)c.d.push(tira1(c))}
  else if(a=='mh'&&c&&c.k=='m'){const s=c.at[+x];if(s)s.h=!s.h}
@@ -3737,7 +3739,7 @@ function pubR(c){const cp=c.cp;if(!cp||!CP_[cp])return;if(RGM[cp])RGM[cp]=rgV(cp
 const alvE=a=>({al:a.al.slice(0,20),an:a.an.slice(0,20).map(x=>String(x).slice(0,40)),...(a.cd?{cd:a.cd,sv:a.sv}:{}),...(a.ef&&a.ef.length?{ef:a.ef.slice(0,8)}:{}),...(a.me?{me:a.me}:{}),...(a.cu?{cu:1}:{}),...(a.sd?{sd:1}:{})});
 // publica uma linha nas rolagens da mesa sem jogar dados (magia lançada em alvos, sem dano)
 function pubE(cp,e){if(!cp||!CP_[cp])return;if(RGM[cp])RGM[cp]=rgV(cp,RGM[cp]);const l=RGM[cp]||=[];l.unshift(e);if(l.length>10)l.pop();clearTimeout(RGT[cp]);RGP[cp]=1;RGT[cp]=setTimeout(()=>{RGP[cp]=0;poeDoc('campanhas/'+cp+'/rolagens/'+EU.id,{l:l.slice(),at:Date.now()})},500);mexeu()}
-const poeR0=poeR;poeR=function(c){if(ALVP&&!c.alv){c.alv=ALVP;ALVP=null}const cp=ctxR();if(cp&&!c.rid){c.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.rt=Date.now();c.cp=cp;c.esc=escR(cp);const f=S.tab=='ficha'&&F();c.quem=(f?nomeF(f):ehM(cp)?'Mestre':EU.nome).slice(0,60)}poeR0(c)};
+const poeR0=poeR;poeR=function(c){if(ALVP&&!c.alv){c.alv=ALVP;ALVP=null}const cp=ctxR();if(cp&&!c.rid){c.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.rt=Date.now();c.cp=cp;c.esc=escR(cp);const f=fNaTela();c.quem=(f?nomeF(f):ehM(cp)?'Mestre':EU.nome).slice(0,60)}poeR0(c)};
 const pinta0=pinta;pinta=function(){pinta0();const c=ctxR();if(RA&&c&&ehM(c)){const rb=rolEl.querySelector('.rb');if(rb)rb.insertAdjacentHTML('afterbegin',`<label class="ck resc"><input type="checkbox" id="r-esc"${(RC&&RC.cp==c?RC.esc:escR(c))?' checked':''}>Rolar escondido dos jogadores</label>`)}
  if(RC&&RC.cp){const k=JSON.stringify(resR(RC))+RC.n;if(RC.pk!==k){RC.pk=k;pubR(RC)}}};
 rolEl.addEventListener('change',e=>{if(e.target.id!='r-esc')return;const c=ctxR();if(!c)return;try{localStorage.setItem('central-resc:'+c,e.target.checked?'1':'0')}catch{}if(RC&&RC.cp==c){RC.esc=e.target.checked;pubR(RC)}});
@@ -4285,7 +4287,7 @@ const OPAN=['Golpe Astuto','Golpe Astuto Aprimorado','Golpes Sujos','Mestre Tát
 const FILS=[['tudo','Tudo'],['atk','Ataques'],['mag','Magias'],['hab','Habilidades'],['b','Ação Bônus'],['r','Reações'],['acao','Ações comuns']];
 const nAtkP=()=>{const v=R.invs||[];return v.includes('inv-lamina-sedenta')?(v.includes('inv-lamina-devoradora')?3:2):0},nAtkA=a=>a&&a.pac?Math.max(nAtk(),nAtkP()):nAtk();
 const nAtk=()=>1+(R.feat.some(x=>x.n=='Três Ataques Extras')?3:R.feat.some(x=>x.n=='Dois Ataques Extras')?2:R.feat.some(x=>/^Ataque Extra/.test(x.n))?1:0);
-function barraH(){baseEf(F());const f=F(),naMp=S.tab=='campanhas'&&S.cv=='mapa'&&S.camp&&MV&&MV.fs&&MV.c==S.camp&&!mpManda(S.camp)&&f&&f.camp==S.camp&&FS[f.id];if(naMp)R=REG.calc(f);if(!f||S.tab!='ficha'&&!naMp||S.q||!R||!R.c)return'';const tu=turno(f),its=baItens(f),sel=its.find(x=>x.k==BA.sel);
+function barraH(){baseEf(F());const f=fNaTela();if(f&&S.tab!='ficha')R=REG.calc(f);if(!f||S.q||!R||!R.c)return'';const tu=turno(f),its=baItens(f),sel=its.find(x=>x.k==BA.sel);
  const pips=(k,t,u)=>Array.from({length:t},(_,i)=>`<i class="${i>=t-u?'u':''}"></i>`).join('');
  const esp=R.esp.map((t,i)=>t?`<button class="bsl" data-bax="eg${i}" aria-label="Espaços de ${i}º círculo: ${t-gasto(f,'eg'+i,t)} de ${t} livres"><b>${i}º</b>${pips('eg'+i,t,gasto(f,'eg'+i,t))}</button>`:'').join('');
  const eco=['a','b','r'].map(c=>`<button class="eco e${c}${tu[c]?' g':''}" data-bae="${c}" aria-pressed="${!!tu[c]}" aria-label="${CUS[c][0]} ${tu[c]?'gasta':'livre'}"><i></i><span>${CUS[c][0]}</span></button>`).join('');
@@ -4328,7 +4330,7 @@ function alvMax(m,c){let b=alvBase(m);if(b>=99)return 99;if(!b)return 0;const a2
  const nr=/^(\d+) × /.exec(m.dano||'');if(nr)return Math.max(1,+nr[1]+k);if(/\+1 dardo/.test(up))return 3+Math.max(0,c-m.c);return Math.max(1,b+k)}
 const efM=m=>{const t=(m.fx||[]).join(' ');return COND.filter(x=>x!='Concentração'&&new RegExp('(^|[^\\wÀ-ú])'+x+'([^\\wÀ-ú]|$)').test(t))};
 // quem pode ser alvo: o combate da campanha desta ficha
-function alvLista(){const f=S.tab=='ficha'&&F(),c=f&&f.camp;if(!c||!CP_[c])return null;
+function alvLista(){const f=fNaTela(),c=f&&f.camp;if(!c||!CP_[c])return null;
  if(ehM(c)){const z=mz(c).cb;return z&&z.ord.length?{c,l:ordem(z).map(e=>({k:e.k,n:nomeC(e)}))}:null}
  const b=CB[c];return b&&b.on&&Array.isArray(b.ord)?{c,l:b.ord.map(e=>({k:e.k,n:e.t=='j'?nomeC(e):String(e.n||'Criatura')}))}:null}
 function alvH(m){const L=alvLista();if(!L||!L.l.length)return'';const c=cirM(m),mx=alvMax(m,c);if(!mx)return'';const sel=(ALV[m.id]||=new Set);for(const k of[...sel])if(!L.l.some(e=>e.k==k))sel.delete(k);
@@ -4499,7 +4501,7 @@ function redes(){const a=document.activeElement,id=a&&$('#out').contains(a)?a.id
  // o campo em que a pessoa está escrevendo continua exatamente como ela deixou (texto, quebras de linha e cursor)
  if(tx&&va!==null&&e.value!==va&&(e.tagName=='TEXTAREA'||e.dataset.k))e.value=va;e.focus({preventScroll:true});if(ss)try{e.setSelectionRange(...ss)}catch{}}}}
 const CALC=/^(at\d|aj-|pvr|pvn-|xp$|b-aj-)/;
-$('#out').addEventListener('input',e=>{const t=e.target,f=F(),d=t.dataset;if(!f||S.tab!='ficha'||S.q)return;
+$('#out').addEventListener('input',e=>{const t=e.target,f=fNaTela(),d=t.dataset;if(!f||S.q)return;
  if(d.k){const v=t.type=='checkbox'?t.checked:t.value;if(v===''||v===false)delete f.v[d.k];else f.v[d.k]=v;if(/^(nivel|classe)$/.test(d.k))aviso=subiu=null;salva(f);if(t.tagName=='SELECT'||t.type=='checkbox'&&!/^m[sf]\d|insp/.test(d.k)||CALC.test(d.k))redes();if(d.k=='antecedente'&&R.esc.some(x=>x.id=='ant'&&x.falta))dlgEsc('ant');return}
  if(d.a){const[i,j]=d.a.split(',');f.atk[i][j]=t.value;return salva(f)}
  if(d.cx){const n=gasto(f,d.cx,99)+(t.checked?1:-1);if(n>0)f.v[d.cx]=String(n);else delete f.v[d.cx];salva(f);return redes()}
