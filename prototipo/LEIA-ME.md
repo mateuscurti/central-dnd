@@ -11,6 +11,7 @@ Abra `central-prototipo.html` com dois cliques. É um arquivo só, sem internet,
 | Magias | branco do olho | cada escola é uma forma de pupila; o efeito aparece dentro |
 | Ficha | íris do personagem | cor e pupila próprias de cada um |
 | Mapa | dentro da pupila | só aparece o que o grupo enxerga |
+| Mestre | fundo do olho | cada um da luta é um vaso, e o sangue dentro dele é a vida |
 
 Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 
@@ -22,7 +23,9 @@ Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 
 **Mapa.** `Preparar mapa` é o lado do mestre: troca a imagem, acerta a grade e risca salas, paredes e portas, que fazem a sombra. A imagem não sai do aparelho e some ao recarregar.
 
-**Teclado:** letras abrem a busca de ações no combate, `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa.
+**Mestre.** O disco do meio é quem joga, ou quem você tocar: digite o número e escolha Dano, Curar ou Temporário. Magia lançada por jogador chega com `Falhou` e `Passou` ao lado de cada alvo, já com resistência na conta. `Montar encontro` enche o disco conforme a luta pesa. As criaturas são inventadas (`src/bichos.js`). A vida é a mesma da tela de combate, mas o turno do painel ainda não anda junto com o dela.
+
+**Teclado:** letras abrem a busca de ações no combate, `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa. No mestre: números e `Enter` dão dano, `N` passa o turno, setas trocam de pessoa.
 
 **Mexer:** edite `src/` e rode `python3 prototipo/montar.py`. `?dado=20` força o resultado do dado.
 

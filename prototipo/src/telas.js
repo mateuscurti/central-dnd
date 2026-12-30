@@ -9,8 +9,8 @@ const Inicio={
  html(){const l=[['combate','Combate'],['magias','Magias'],['ficha','Ficha'],['mapa','Mapa']];
   return`<section class="t in" aria-label="Início"><h1 class="so-leitor">Central de D&amp;D</h1><svg class="fios" aria-hidden="true"></svg><svg class="palavras" role="group" aria-label="Para onde você vai"><defs></defs>${l.map(([k,n])=>`<a href="#${k}" data-tela="${k}" class="pal"><text><textPath href="#c-${k}">${n}</textPath></text></a>`).join('')}</svg>
   <div class="recado"><p class="disp">A mesa volta quinta, às 20h.</p><p>Vocês pararam na sala do poço, no meio da briga, com o lampião pela metade.</p></div>
-  <div class="grupo">${['nara','brann','tessa'].map(k=>`<button data-ir="${k}">${olhinho(GENTE[k],{a:GENTE[k].pv/GENTE[k].max})}<b>${GENTE[k].c}</b></button>`).join('')}</div>
-  <button class="amendoa" data-tela="combate">Voltar para a luta<small>rodada ${C.rod}, ${C.minha?'sua vez':'vez '+de(ORDEM[C.vez][0])}</small></button></section>`},
+  <div class="grupo">${['nara','brann','tessa'].map(k=>`<button data-ir="${k}">${olhinho(GENTE[k],{a:GENTE[k].pv/GENTE[k].max})}<b>${GENTE[k].c}</b></button>`).join('')}<button data-tela="mestre">${olhinho(GENTE.nara,{a:0})}<b>Mestre</b></button></div>
+  <button class="soum" data-tela="mestre">Sou o mestre</button><button class="amendoa" data-tela="combate">Voltar para a luta<small>rodada ${C.rod}, ${C.minha?'sua vez':'vez '+de(ORDEM[C.vez][0])}</small></button></section>`},
  liga(){this.pinta()},
  pinta(){const L=largo(),S=Olho.alvo,w=innerWidth,sv=$('.in .palavras'),B=(x,k,c=true)=>Olho.borda(x,k,c,S);if(!sv)return;
   const curva=(k,cima,x0,x1)=>{let d='';for(let i=0;i<=40;i++){const p=B(x0+(x1-x0)*i/40,k,cima);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}return d};

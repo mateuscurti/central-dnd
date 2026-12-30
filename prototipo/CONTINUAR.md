@@ -11,25 +11,27 @@ Leia este arquivo e o `LEIA-ME.md`. Todo o trabalho está na branch `claude/rela
 - Skills: `/impeccable` manda no visual, `/design-motion-principles` nas animações.
 
 ## Aprovado
-Início, combate, magias, ficha e mapa, com o grupo no nível 11. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
+Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre foi feito depois e ainda espera a opinião dele. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
 
 ## Próximo passo
 Desenhar as telas que faltam, no mesmo mundo (a central é um olho só; navegar é chegar mais perto dele), cada uma com composição própria:
-1. Painel do mestre
+1. Livro dos monstros (já existe `src/bichos.js`, com sete criaturas inventadas)
 2. Itens
-3. Campanhas
-4. Livro dos monstros
+3. Campanhas (com notas, rolagens e código de convite)
+
+Itens e monstros são do mestre: entram por links na tela Mestre, para não encher o topo.
 
 Antes de desenhar cada uma, ler no `index.html` só o trecho que mostra o que ela faz hoje, para não perder função. Fazer uma, conferir em 1440 e 390 px, e só então a próxima. O site real só depois, uma tela por vez, quando ele pedir.
 
 ## Como o código está dividido (`src/`)
 - `olho.js`: o olho em WebGL2. `Olho.camera`, `Olho.vai` (pálpebra, olhar, brilho), `Olho.pupila`, `Olho.materia`, `Olho.borda` (ponto na pálpebra), `Olho.rola` (d20).
 - `dados.js`, `livro.js`, `magias.js`: personagens e textos. `conta.js`: a conta da ficha.
-- `app.js`: combate. `telas.js`: início, magias, ficha e mapa. `masmorra.js`: desenho do mapa, paredes e visão. `casca.js`: topo, busca e troca de tela.
+- `app.js`: combate. `telas.js`: início, magias, ficha e mapa. `mestre.js`: painel do mestre (`MZ` é o estado). `masmorra.js`: desenho do mapa, paredes e visão. `casca.js`: topo, busca e troca de tela.
 - `python3 prototipo/montar.py` junta tudo em `central-prototipo.html`.
 
 ## Conferir (`conferir/`)
 - `node combate-ficha.js c` e `node combate-ficha.js f`: cliques do combate e da ficha.
+- `node mestre.js`: painel do mestre, no PC e no celular.
 - `node troca-de-grupo.js`: a animação dos cílios não trava clique e respeita "reduzir movimento".
 - `node prints.js lista.json`: tira vários prints de uma vez. O formato está na primeira linha do arquivo.
 - Rodar no máximo 4 navegadores ao mesmo tempo: sem placa de vídeo, mais que isso dá falha falsa.
