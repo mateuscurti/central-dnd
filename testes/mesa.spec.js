@@ -80,3 +80,20 @@ for (const onde of ['na conta', 'na campanha'])
     expect(logo).toMatch(/^Salvando na/);
     await expect(p.locator('#est')).toHaveText(/^Salvo n/);
   });
+
+test('I8: no celular, o mapa ocupa a tela toda desde que abre e quando o espaço muda', async ({ browser }) => {
+  const { j } = await comMapa(), p = await entra(browser, j);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await abreCampanha(p, 'mapa');
+  // tamanho do desenho e da área do mapa, em pontos da tela
+  const medidas = () => p.evaluate(() => {
+    const cv = document.querySelector('.mpcv'), a = document.querySelector('#mapa-box').getBoundingClientRect(), d = devicePixelRatio;
+    return { desenho: [cv.width / d, cv.height / d].map(Math.round), area: [a.width, a.height].map(Math.round) };
+  });
+  await expect(p.locator('.mpcv')).toBeVisible();
+  const cheia = async t => { await expect.poll(async () => (await medidas()).desenho).toEqual(t); expect((await medidas()).area).toEqual(t); };
+  await cheia([390, 844]);
+  // a área muda sem a janela mudar, como quando a tela cheia do aparelho termina de abrir
+  await p.addStyleTag({ content: '.mpfs{bottom:200px!important}' });
+  await cheia([390, 644]);
+});

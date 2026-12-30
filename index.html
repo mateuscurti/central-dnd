@@ -3907,10 +3907,12 @@ function mpMestre(c,x,l,at){const k='mpnv',fs=naCamp(c),fora=x?fs.filter(f=>!mpT
 // ---------- desenho ----------
 function mpMonta(){const box=$('#mapa-box');if(!box||!MV)return;
  if(!MV.cv){const cv=document.createElement('canvas');cv.className='mpcv';cv.setAttribute('aria-label','Mapa da campanha');cv.setAttribute('role','img');MV.cv=cv;mpEventos(cv)}
- if(MV.cv.parentNode!==box)box.appendChild(MV.cv);if(!MV.spot){MV.spot=document.createElement('i');MV.spot.className='mpspot';MV.pl=document.createElement('div');MV.pl.className='mppl'}if(MV.spot.parentNode!==box)box.append(MV.spot,MV.pl);mpTam();if(!MV.fit)mpEncaixa();mpPinta()}
+ if(MV.cv.parentNode!==box){box.appendChild(MV.cv);mpObs.disconnect();mpObs.observe(box)}if(!MV.spot){MV.spot=document.createElement('i');MV.spot.className='mpspot';MV.pl=document.createElement('div');MV.pl.className='mppl'}if(MV.spot.parentNode!==box)box.append(MV.spot,MV.pl);mpTam();if(!MV.fit)mpEncaixa();mpPinta()}
 function mpTam(){const cv=MV&&MV.cv;if(!cv||!cv.isConnected)return;const r=cv.parentNode.getBoundingClientRect(),d=devicePixelRatio||1,W=Math.max(200,r.width),x=MV.m&&MPS[MV.c]&&MPS[MV.c][MV.m],H=MV.fs&&cv.parentNode.closest('.mpfs')?Math.max(200,Math.round(r.height)):Math.round(Math.max(260,Math.min(innerHeight*.7,x&&x.w?W*x.h/x.w:W*1.25)));
  if(cv.width!=Math.round(W*d)||cv.height!=Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.height=H+'px'}MV.W=W;MV.H=H;MV.d=d}
-function mpEncaixa(forca){if(!MV||!MV.cv)return;const x=MV.m&&MPS[MV.c]&&MPS[MV.c][MV.m];if(!x||!x.w)return;if(MV.fit&&!forca)return;mpTam();const s=Math.min(MV.W/x.w,MV.H/x.h);MV.s=s;MV.tx=(MV.W-x.w*s)/2;MV.ty=(MV.H-x.h*s)/2;MV.fit=true}
+// a área do mapa muda depois de aberta (animação de entrada, tela cheia do aparelho, painel): mede de novo e, se a pessoa não mexeu no zoom, encaixa outra vez
+const mpObs=new ResizeObserver(()=>{if(!MV||!MV.cv||!MV.cv.isConnected)return;const e=MV.enc;mpTam();if(e&&e[0]==MV.s&&e[1]==MV.tx&&e[2]==MV.ty)mpEncaixa(true);mpPinta()});
+function mpEncaixa(forca){if(!MV||!MV.cv)return;const x=MV.m&&MPS[MV.c]&&MPS[MV.c][MV.m];if(!x||!x.w)return;if(MV.fit&&!forca)return;mpTam();const s=Math.min(MV.W/x.w,MV.H/x.h);MV.s=s;MV.tx=(MV.W-x.w*s)/2;MV.ty=(MV.H-x.h*s)/2;MV.fit=true;MV.enc=[s,MV.tx,MV.ty]}
 let mpRaf=0;
 function mpPinta(){if(mpRaf)return;mpRaf=requestAnimationFrame(()=>{mpRaf=0;mpDesenha();mpCapa()})}
 function mpDesenha(){if(!MV||!MV.cv||!MV.cv.isConnected)return;const c=MV.c,x=MV.m&&MPS[c]&&MPS[c][MV.m];const cv=MV.cv,g=cv.getContext('2d'),d=MV.d||1;
