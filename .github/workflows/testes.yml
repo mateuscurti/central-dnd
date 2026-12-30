@@ -18,3 +18,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      # tela de cada teste que falhou; só tem dados fictícios
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: telas, path: testes/test-results, retention-days: 7 }

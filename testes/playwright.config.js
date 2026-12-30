@@ -7,7 +7,7 @@ module.exports = defineConfig({
   expect: { timeout: 8000 },
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  use: { viewport: { width: 1366, height: 800 }, locale: 'pt-BR', actionTimeout: 8000,
+  use: { viewport: { width: 1366, height: 800 }, locale: 'pt-BR', actionTimeout: 8000, screenshot: 'only-on-failure',
     // o site é entregue sem servidor; sem isto o Chromium não o deixa falar com o emulador em 127.0.0.1
     launchOptions: { args: ['--disable-features=LocalNetworkAccessChecks'] } },
 });
