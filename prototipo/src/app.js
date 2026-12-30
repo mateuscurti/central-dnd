@@ -10,6 +10,7 @@ function olhinho(p,{a=1,cls='olhinho',mira=0}={}){
 const marca=t=>{const[,p,c]=TIPO[t];return`<svg class="marca-t" viewBox="-13 -13 26 26" aria-hidden="true"><circle r="12" fill="${c}"/><path d="${Olho.caminhoPup(p,16)}" fill="#19061f"/></svg>`};
 const lasca=on=>on?'<svg viewBox="0 0 50 30" aria-hidden="true"><path d="M1 16C12 3 20 1 27 1S42 6 49 13C40 26 33 29 25 29S9 26 1 16Z" fill="var(--iris)"/><ellipse cx="25" cy="15" rx="3.6" ry="11" fill="var(--tinta)"/></svg>':'<svg viewBox="0 0 50 30" aria-hidden="true"><path d="M2 14Q25 30 48 12" fill="none" stroke="#b793bd" stroke-width="3.5" stroke-linecap="round"/></svg>';
 /* fio: cílio afilado entre dois pontos */
+const SOME=120,CRESCE=430,chicote=t=>t<=0?0:t>=1?1:1-Math.exp(-6.5*t)*Math.cos(8.2*t)*(1-t*t*t);
 const fio=(a,b,w,cls,curva=.12)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,mx=(a[0]+b[0])/2+nx*l*curva,my=(a[1]+b[1])/2+ny*l*curva;return`<path class="fio ${cls}" d="M${a[0]+nx*w} ${a[1]+ny*w}Q${mx+nx*w*.6} ${my+ny*w*.6} ${b[0]} ${b[1]}Q${mx-nx*w*.6} ${my-ny*w*.6} ${a[0]-nx*w} ${a[1]-ny*w}Z"/>`};
 
 /* rodada contada no risco, como no caderno do mestre */
@@ -52,7 +53,7 @@ const Combate={
   <ul class="acoes" aria-label="Ações à mão"></ul><div class="lente" hidden></div><div class="vida"></div><div class="carta"></div>
   <div class="grupos" role="group" aria-label="Que tipo de ação"></div><div class="fim"></div></section>`},
  liga(){this.pinta()},
- pinta(){const c=$('.cb');if(!c)return;const L=largo(),p=this.p;c.classList.toggle('escuro',C.lista);c.style.setProperty('--iris',p.iris[0]);c.style.setProperty('--iris-l',p.iris[2]);
+ pinta(){const c=$('.cb');if(!c)return;$('.cb .acoes.sai')?.remove();const L=largo(),p=this.p;c.classList.toggle('escuro',C.lista);c.style.setProperty('--iris',p.iris[0]);c.style.setProperty('--iris-l',p.iris[2]);
   $('.cb .rod').innerHTML=`<h1 class="disp">Rodada ${C.rod}</h1><ul>${C.log.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const A=C.sel&&this.acha(C.sel),bom=A?.alv=='bom';
   $('.cb .ordem').innerHTML=ORDEM.map(([k,i],j)=>{const q=GENTE[k],al=bom?k==(C.ali||C.eu):q.mau&&k==C.alvo,eu=k==C.eu;return`<li><button class="cilio${j==C.vez?' vez':''}${al?' mira':''}${q.pv<=0?' fora':''}" data-q="${k}" ${q.mau||bom?`aria-pressed="${al}"`:''} aria-label="${q.n}, iniciativa ${i}, ${vidaTxt(q)}${j==C.vez?', jogando agora':''}${al?', seu alvo':''}${!q.mau&&!bom&&!eu?'. Jogar com '+q.c:''}">${olhinho(q,{a:q.pv/q.max})}<span><b>${q.c}</b><small>${al?bom&&eu?'em você':'seu alvo':j==C.vez?'joga agora':vidaTxt(q)}</small></span></button></li>`}).join('');
@@ -110,9 +111,24 @@ const Combate={
  fios(){const e=$('.cb .fios');if(!e||!this.g)return;const{L,u,xs,cs,xa,as}=this.g,op=this.op,st={...op,hu:Olho.E.hu,hl:Olho.E.hl},B=Olho.borda;let f='';
   for(let i=0;i<23;i++){const x=-1.62+i*.147,pt=Math.min(...xs.map(a=>Math.abs(a-x)));if(!L&&Math.abs(x)>1.3||pt<.05)continue;const v=((i*37)%10)/10,cp=(L?.13:.08)+(L?.08:.04)*v-(xs.some(a=>x>a-.1&&x<a+.5)?.06:0);f+=fio(B(x,-.015,true,st),B(x+x*.13+.03*(v-.5),cp,true,st),(7+3*v)*u,'',.16*Math.sign(x||1))}
   xs.forEach((x,i)=>{const[on,vz,kt]=cs[i];f+=fio(B(x,-.02,true,st),B(x+x*.06,kt,true,op),(on||vz?14:10)*u,on?'on':vz?'c':'',.10*Math.sign(x||1))});
-  if(L){xa.forEach((x,i)=>{f+=fio(B(x-.03,-.01,false,st),B(x-.055+x*.02,as[i]=='on'?.40:.31,false,op),(as[i]=='on'?15:9)*u,as[i],.07)});
-   for(let i=0;i<30;i++){const x=-1.5+i*.103;if(xa.some(a=>x>a-.09&&x<a+.02))continue;f+=fio(B(x,-.005,false,st),B(x*1.03,.075+.03*((i*7)%4)/3,false,st),3.6*u,'',.12*Math.sign(x||1))}}
+  if(L){const br=this.br,t=br?performance.now()-br.t0:9e9,
+    /* k: quanto do cílio já saiu da pálpebra. Passa de 1 e volta, como chicote */
+    um=(x,cl,k)=>{if(k<=.02)return;f+=fio(B(x-.03,-.01,false,st),B(x-.055+x*.02+(1-k)*.16*(br?.dir||1),(cl=='on'?.40:.31)*k,false,op),(cl=='on'?15:9)*u*Math.min(1,.35+k*.65),cl,.07+(1-k)*.3)};
+   const velho=(br?.xa||[]).map((x,i)=>{const p=Math.min(1,t/SOME);return[x,br.gi[i]*(1-p*p)]});
+   this.gi=xa.map((x,i)=>br?chicote((t-br.at(i))/CRESCE):1);
+   velho.forEach(([x,k],i)=>um(x,br.as[i],k));xa.forEach((x,i)=>um(x,as[i],this.gi[i]));
+   const cobre=[...velho,...xa.map((x,i)=>[x,this.gi[i]])];
+   for(let i=0;i<30;i++){const x=-1.5+i*.103;const k=1-Math.min(1,Math.max(0,...cobre.map(([a,g])=>x>a-.09&&x<a+.02?g:0)));if(k<.05)continue;f+=fio(B(x,-.005,false,st),B(x*1.03,(.075+.03*((i*7)%4)/3)*k,false,st),3.6*u,'',.12*Math.sign(x||1))}}
   e.innerHTML=f},
+
+ /* trocar de grupo: a pálpebra aperta e engole os cílios velhos, depois solta os novos em onda,
+    do lado da aba clicada. Os botões já valem no primeiro quadro; só o desenho chega depois. */
+ brota(de,velhos){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const L=largo(),ord=GRUPOS.map(x=>x[0]),dir=ord.indexOf(C.grp)<ord.indexOf(de)?-1:1,ns=$$('.cb .acoes button'),N=ns.length,at=i=>70+(dir>0?i:N-1-i)*(L?34:22);
+  const br=this.br={t0:performance.now(),dir,at,xa:velhos?.xa||[],as:velhos?.as||[],gi:velhos?.gi||[]};
+  if(velhos?.dom){const v=velhos.dom;v.classList.add('sai');v.setAttribute('aria-hidden','true');v.inert=true;$('.cb').append(v);[...v.querySelectorAll('button')].forEach(b=>b.animate({opacity:[1,0],translate:['0 0',L?'0 -26px':'0 -10px']},{duration:SOME,easing:'cubic-bezier(.5,0,.9,.4)',fill:'forwards'}));setTimeout(()=>v.remove(),SOME)}
+  ns.forEach((b,i)=>[...b.children].forEach((e,j)=>e.animate({clipPath:['inset(0 -20px 100% -20px)','inset(-12px -20px -12px -20px)'],translate:['0 -20px','0 0']},{duration:300,delay:at(i)+j*45,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})));
+  Olho.vai({hl:.47,hu:.74,gx:dir*-.05,gy:-.10});clearTimeout(this.tb);this.tb=setTimeout(()=>{if(tela!='combate'||C.lista||!C.minha)return;Olho.vai(this.palpebra());this.mira()},SOME+10);
+  const fim=70+N*34+CRESCE,anda=()=>{if(this.br!=br)return;if(tela!='combate'||performance.now()-br.t0>fim)this.br=null;else requestAnimationFrame(anda);if(tela=='combate')this.fios()};if(L)anda();else this.br=null},
  escolhe(id,tecla){const a=this.acha(id);if(!a||!C.minha)return;if(C.sel==id&&!C.lista&&!Olho.dado)return a.t=='r'?0:this.lanca();
   const tr=this.trava(a);if(tr){diz(tr);if(C.lista){C.olha=id;this.carta();return}C.placa={e:[tr.replace(/ .*/,''),tr.replace(/^\S+ /,'')],d:['','']};this.placas();return}
   Olho.guarda();if(C.resta&&!(a.arma&&C.resta.arma))C.resta=null;const daLista=C.lista;if(daLista){C.lista=false;C.q='';C.olha=null;$('.cb .lente').innerHTML='';C.grp=this.itens(C.grp).length>CABE?'fix':C.grp}
@@ -161,7 +177,7 @@ const Combate={
    if(tela=='combate')this.pinta();diz(C.log[0]);await T(1000);if(!vale())return;if(p.mau)this.solta()}
   if(ini==0)C.rod++;Object.assign(C,{vez:ini,minha:true,eco:{a:1,b:1,r:1},placa:null,escudo:0,grp:'fix'});if(tela=='combate'){Olho.vai(this.palpebra());Olho.onda(.5)}this.solta();if(tela=='combate')this.pinta();diz(`Rodada ${C.rod}. Sua vez.`)},
  fixa(id){const f=this.p.fix,i=f.indexOf(id);if(i>=0)f.splice(i,1);else if(f.length>=CABE){C.aviso=1;$('.cb .carta .op').innerHTML=`<span>Já tem ${CABE}. Trocar por qual?</span>${f.map(x=>`<button class="lk" data-troca="${x}|${id}">${this.acha(x)?.n||x}</button>`).join('')}`;return}else f.push(id);diz(i>=0?'Saiu das fixadas.':'Fixada.');this.pinta();$(`[data-fixa="${id}"]`)?.focus({preventScroll:true})},
- grupo(g){if(!C.minha)return;if(C.resta&&!C.resta.arma)C.resta=null;if(this.itens(g).length>CABE){if(C.lista&&C.lg==g)return this.fecha();return this.abreLista(g)}const v=C.lista;if(v)this.fechaLista();C.grp=g;C.sel=null;C.placa=null;this.solta();this.pinta();$(`[data-g=${g}]`)?.focus({preventScroll:true})},
+ grupo(g){if(!C.minha)return;if(C.resta&&!C.resta.arma)C.resta=null;if(this.itens(g).length>CABE){if(C.lista&&C.lg==g)return this.fecha();return this.abreLista(g)}const v=C.lista,de=C.grp,muda=v||g!=de;let ve=null;if(muda&&!v&&this.g)ve={xa:this.g.xa,as:this.g.as,gi:this.gi||this.g.xa.map(()=>1),dom:$('.cb .acoes').cloneNode(true)};if(v)this.fechaLista();C.grp=g;C.sel=null;C.placa=null;this.solta();this.pinta();if(muda)this.brota(v?C.lg:de,ve);$(`[data-g=${g}]`)?.focus({preventScroll:true})},
  fecha(){this.fechaLista();this.pinta()},
  clique(e){const b=e.target.closest('button');if(!b){if(C.lista&&!e.target.closest('.lente,.carta,.vida,input'))this.fecha();return}const D=b.dataset,p=this.p;
   if(Olho.rolando){Olho.apressa()}

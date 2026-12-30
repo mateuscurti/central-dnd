@@ -66,7 +66,7 @@ svg.olhinho{display:block;overflow:visible}
 .cb .placa .duas button{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--iris-e);padding:4px 0;color:var(--tinta);--foco:var(--iris-e)}
 
 .cb .acoes button{position:absolute;left:0;top:0;transform:translate(var(--x),var(--y)) rotate(var(--a,0));transform-origin:0 20px;padding:4px 8px 6px 0;max-width:230px;--foco:var(--iris-l)}
-.cb .acoes .nome{font:400 23px/1 var(--disp);display:block;white-space:nowrap}
+.cb .acoes.sai{pointer-events:none}.cb .acoes .nome{font:400 23px/1 var(--disp);display:block;white-space:nowrap}
 .cb .acoes .v{font-weight:800;font-size:19px;line-height:1.2;display:flex;align-items:center;gap:7px;margin-top:3px;white-space:nowrap}.cb .acoes .v i{font-style:normal;color:var(--osso2);font-weight:700}.marca-t{width:18px;height:18px;flex:none}
 .cb .acoes .gasta .marca-t{opacity:.45}
 .cb .acoes button.on .nome{color:var(--iris)}

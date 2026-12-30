@@ -1,0 +1,36 @@
+# Para continuar em outra conversa
+
+Leia este arquivo e o `LEIA-ME.md`. Todo o trabalho está na branch `claude/relaxed-bardeen-aka9uh`, na pasta `prototipo/`.
+
+## Combinado com o Mateus
+- Só protótipo, só em `prototipo/`, com dados inventados. Não mexer no `index.html`, nos testes nem nas regras da central. Sem Firebase, sem merge, sem publicar.
+- Nada de monstros, itens secretos ou spoilers da campanha: tudo que aparecer é inventado.
+- PC primeiro, celular funcionando bem. Agir no combate em até 2 cliques. Nenhuma animação faz esperar.
+- Textos curtos, em português do Brasil, como um mestre falaria. Texto claro sobre fundo liso: ele achou a primeira versão do combate um pouco apagada e bagunçada.
+- Não perguntar sobre gosto: decidir e mostrar. Não pode ter cara de IA nem clichê de fantasia (pergaminho, dourado, moldura medieval).
+- Skills: `/impeccable` manda no visual, `/design-motion-principles` nas animações.
+
+## Aprovado
+Início, combate, magias, ficha e mapa, com o grupo no nível 11. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
+
+## Próximo passo
+Desenhar as telas que faltam, no mesmo mundo (a central é um olho só; navegar é chegar mais perto dele), cada uma com composição própria:
+1. Painel do mestre
+2. Itens
+3. Campanhas
+4. Livro dos monstros
+
+Antes de desenhar cada uma, ler no `index.html` só o trecho que mostra o que ela faz hoje, para não perder função. Fazer uma, conferir em 1440 e 390 px, e só então a próxima. O site real só depois, uma tela por vez, quando ele pedir.
+
+## Como o código está dividido (`src/`)
+- `olho.js`: o olho em WebGL2. `Olho.camera`, `Olho.vai` (pálpebra, olhar, brilho), `Olho.pupila`, `Olho.materia`, `Olho.borda` (ponto na pálpebra), `Olho.rola` (d20).
+- `dados.js`, `livro.js`, `magias.js`: personagens e textos. `conta.js`: a conta da ficha.
+- `app.js`: combate. `telas.js`: início, magias, ficha e mapa. `masmorra.js`: desenho do mapa, paredes e visão. `casca.js`: topo, busca e troca de tela.
+- `python3 prototipo/montar.py` junta tudo em `central-prototipo.html`.
+
+## Conferir (`conferir/`)
+- `node combate-ficha.js c` e `node combate-ficha.js f`: cliques do combate e da ficha.
+- `node troca-de-grupo.js`: a animação dos cílios não trava clique e respeita "reduzir movimento".
+- `node prints.js lista.json`: tira vários prints de uma vez. O formato está na primeira linha do arquivo.
+- Rodar no máximo 4 navegadores ao mesmo tempo: sem placa de vídeo, mais que isso dá falha falsa.
+- `?fixo` desliga o movimento de fundo, `?dado=20` força o dado.
