@@ -9,6 +9,8 @@ const polar=f=>Array.from({length:N},(_,i)=>Math.max(.03,f(i/N*TAU-(i/N*TAU>Math
 const elipse=(a,b)=>t=>a*b/Math.hypot(b*Math.cos(t),a*Math.sin(t));
 const folha=(a,b)=>t=>{const c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));let lo=0,hi=1.2;for(let i=0;i<22;i++){const r=(lo+hi)/2,x=r*c,y=r*s;(x/a+(y/b)**2<1&&y<b)?lo=r:hi=r}return lo};
 const poli=(n,R,g=0)=>t=>{const p=TAU/n,a=((t-g)%p+p)%p-p/2;return R*Math.cos(p/2)/Math.cos(a)};
+/* contorno pela largura em cada altura */
+const perf=(w,b)=>t=>{const c=Math.abs(Math.cos(t)),s=Math.sin(t);let r=0;while(r<1.1&&r*c<=w(r*s)&&Math.abs(r*s)<b)r+=.004;return r};
 const PUP={
  fenda:polar(folha(.17,.80)),
  redonda:polar(()=>.36),
@@ -21,9 +23,33 @@ const PUP={
  Ilusão:polar(t=>.16+.40*Math.cos(t)**2),
  Necromancia:polar(t=>Math.sin(t)>0?.44:Math.min(.44,.12/Math.max(.02,-Math.sin(t))+.02)),
  Transmutação:polar(t=>.33+.17*Math.sin(t*3+.6)+.07*Math.sin(t*5)),
- cheia:polar(()=>.62)
+ cheia:polar(()=>.62),
+ /* uma por tipo de criatura */
+ Dragão:polar(perf(y=>.075+.125*Math.exp(-((y/.17)**2)),.87)),
+ 'Morto-vivo':polar(t=>.33+.05*Math.sin(t*5+1)+.045*Math.sin(t*11)+.035*Math.sin(t*17+2)+(Math.abs(t+1.75)<.16?.30*(1-Math.abs(t+1.75)/.16):0)+(Math.abs(t+1.2)<.12?.17*(1-Math.abs(t+1.2)/.12):0)),
+ Constructo:polar(t=>{const p=TAU/7,a=((t%p)+p)%p;return poli(7,.47)(t)*(.80+.24*a/p)}),
+ Fera:polar(t=>elipse(.60,.27)(t)*(1+.05*Math.cos(t*2))+(Math.sin(t)>0?.03:0)),
+ Celestial:polar(t=>.10+.50*Math.abs(Math.cos(t*2))**7+.20*Math.abs(Math.sin(t*2))**9),
+ Ínfero:polar(t=>{const a=Math.abs(Math.sin(t*2));return .10+.52*a**5+(Math.sin(t)>0?.08*a**5:0)}),
+ Feérico:polar(t=>{const s=Math.abs(Math.sin(t*2))**.75;return .09+(Math.sin(t)>0?.50:.33)*s}),
+ Gigante:polar(()=>.19),
+ Humanoide:polar(()=>.35),
+ Aberração:polar(t=>.23+.02*Math.sin(t*3)),
+ Monstruosidade:polar(perf(()=>.032,.80)),
+ Gosma:polar(t=>.35+.09*Math.sin(t*2+.6)+.07*Math.sin(t*3+2)),
+ Planta:polar(t=>{const u=t+.5;return perf(y=>.25*Math.max(0,1-(y/.70)**2)**.8*(1-.30*(((y*7)%1)+1)%1),.70)(u)}),
+ Elemental:polar(t=>{const a=Math.PI/2-t;return .33+.44*Math.exp(-(((a)/.26)**2))+.20*Math.exp(-(((a-.72)/.2)**2))+.24*Math.exp(-(((a+.68)/.18)**2))})
 };
-const caminhoPup=(nome,e=50)=>{const r=PUP[nome]||PUP.redonda;return'M'+r.map((v,i)=>{const t=i/N*TAU;return(Math.cos(t)*v*e).toFixed(1)+' '+(-Math.sin(t)*v*e).toFixed(1)}).join('L')+'Z'};
+/* furos soltos: x, y, rx, ry */
+const roda=(n,R,r,g=0)=>Array.from({length:n},(_,i)=>[Math.cos(g+i/n*TAU)*R,Math.sin(g+i/n*TAU)*R,r,r]);
+const FURO={
+ Aberração:[[.45,.24,.13,.13],[.10,.52,.09,.09],[-.38,.34,.15,.15],[-.50,-.12,.08,.08],[-.24,-.46,.12,.12],[.22,-.50,.075,.075],[.50,-.22,.10,.10]],
+ Constructo:roda(7,.70,.042,.2),Celestial:roda(8,.70,.036,TAU/16),
+ Monstruosidade:[[0,.60,.12,.10],[0,.21,.15,.125],[0,-.21,.15,.125],[0,-.60,.12,.10]],
+ Gosma:[[.56,.30,.11,.12],[-.58,.10,.075,.08],[-.42,-.48,.13,.12],[.44,-.44,.06,.06],[.12,.66,.07,.075]]
+};
+const plano=n=>{const a=new Float32Array(32);(FURO[n]||[]).forEach((e,i)=>a.set(e,i*4));return a};
+const caminhoPup=(nome,e=50)=>{const r=PUP[nome]||PUP.redonda;return'M'+r.map((v,i)=>{const t=i/N*TAU;return(Math.cos(t)*v*e).toFixed(1)+' '+(-Math.sin(t)*v*e).toFixed(1)}).join('L')+'Z'+(FURO[nome]||[]).map(([x,y,a,b])=>`M${((x-a)*e).toFixed(1)} ${(-y*e).toFixed(1)}a${(a*e).toFixed(1)} ${(b*e).toFixed(1)} 0 1 0 ${(2*a*e).toFixed(1)} 0a${(a*e).toFixed(1)} ${(b*e).toFixed(1)} 0 1 0 ${(-2*a*e).toFixed(1)} 0Z`).join('')};
 
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 /* ---- icosaedro ---- */
@@ -48,12 +74,12 @@ const qFace=i=>{ /* leva a face i para a frente, com o número em pé */
 
 /* ---- estado ---- */
 const PELE={cPele:'#46175a',cPeleLuz:'#7d3d97',cPeleSombra:'#2c0b3a',cBorda:'#d391bf',cEscl:'#f3e6f1',cEsclLinha:'#8d5a9b',cTinta:'#19061f'};
-const E={cx:720,cy:430,s:300,tilt:.045,hu:.8,hl:.68,w:1.95,vinco:.42,gx:0,gy:0,r:.6,ps:1,sangue:0,calmo:0,brilho:1,ondaP:0,ondaF:0,mat:0,matA:0,dx:0,dy:0,dr:.8,df:0,don:0,qf:0};let quieto=new Float32Array(112),qn=0;
+const E={cx:720,cy:430,s:300,tilt:.045,hu:.8,hl:.68,w:1.95,vinco:.42,gx:0,gy:0,r:.6,ps:1,sangue:0,calmo:0,brilho:1,ondaP:0,ondaF:0,mat:0,matA:0,dx:0,dy:0,dr:.8,df:0,don:0,qf:0,pel:0,pelA:0,breu:0};let quieto=new Float32Array(112),qn=0;
 const alvo={...E};
 const cor={};for(const k in PELE)cor[k]=hex(PELE[k]);Object.assign(cor,{cIris:hex('#ff6a4a'),cIrisEsc:hex('#a31f1c'),cIrisLuz:hex('#ffc19a')});
 const corA=structuredClone(cor);
 const FIXO=/[?&]fixo/.test(location.search);
-let pup=PUP.fenda.slice(),pupA=PUP.fenda;
+let pup=PUP.fenda.slice(),pupA=PUP.fenda,fur=new Float32Array(32),furA=new Float32Array(32),plat=null;
 let q=[0,0,0,1],face=-1,rol=null,tw=null,mola=true;
 let W=innerWidth,H=innerHeight,dpr=1,esc=1,sujo=true,vivo=0,tempo=0,ult=0,morto=false;
 let U={},prog,tex;
@@ -85,7 +111,9 @@ function passo(agora){
  /* pálpebras, olhar, pupila e cor: aproximação exponencial, sempre interrompível */
  const k=(v)=>1-Math.exp(-dt*v);
  const seg=(n,v)=>{const d=alvo[n]-E[n];if(Math.abs(d)>.0004){E[n]+=d*k(v);anda=true}else E[n]=alvo[n]};
- seg('hu',alvo.hu<E.hu?26:11);seg('hl',14);seg('gx',9);seg('gy',9);seg('ps',9);seg('sangue',4);seg('matA',10);seg('calmo',9);seg('brilho',12);seg('vinco',10);seg('qf',12);
+ seg('hu',alvo.hu<E.hu?26:11);seg('hl',14);seg('gx',9);seg('gy',9);seg('ps',9);seg('sangue',4);seg('matA',10);seg('calmo',9);seg('brilho',12);seg('vinco',10);seg('qf',12);seg('pelA',9);seg('breu',4.5);
+ for(let i=0;i<32;i++){const d=furA[i]-fur[i];if(Math.abs(d)>.001){fur[i]+=d*k(12);anda=true}else fur[i]=furA[i]}
+ if(plat)anda=plat.passo(dt)||anda;
  let dp=0;for(let i=0;i<N;i++){const d=pupA[i]-pup[i];pup[i]+=d*k(12);dp+=Math.abs(d)}if(dp>.02)anda=true;
  for(const c in cor)for(let i=0;i<3;i++){const d=corA[c][i]-cor[c][i];if(Math.abs(d)>.002){cor[c][i]+=d*k(9);anda=true}}
  if(E.ondaF>.01){E.ondaP+=dt*2.6;E.ondaF*=Math.exp(-dt*2.4);anda=true}else E.ondaF=0;
@@ -100,10 +128,18 @@ function passo(agora){
 }
 let hvi=0,lvi=0;let raf=0;const acorda=()=>{clearTimeout(tn);if(!raf&&!morto){if(!passo.a)ult=performance.now();raf=requestAnimationFrame(passo)}};
 
+/* plateia: vários olhos no escuro, cada um no seu canto. O mais claro vence, então um não tapa o outro. */
 function pinta(){
- if(morto||!prog)return;gl.viewport(0,0,cv.width,cv.height);const u=(n,v)=>U[n]&&gl.uniform1f(U[n],v),d=dpr;
+ if(morto||!prog)return;gl.viewport(0,0,cv.width,cv.height);
+ if(!plat)return quadro(E,cor,pup,fur);
+ gl.clearColor(.090,.039,.110,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);
+ for(const o of plat.olhos){const a=o.s*o.w*1.62*dpr,b=o.s*2.05*dpr,x=o.cx*dpr,y=cv.height-o.cy*dpr;if(y+b<0||y-b>cv.height)continue;gl.scissor(Math.floor(x-a),Math.floor(y-b),Math.ceil(a*2),Math.ceil(b*2));quadro(o,o.cor,o.pup,o.fur)}
+ gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
+}
+function quadro(E,cor,pup,fur){
+ const u=(n,v)=>U[n]&&gl.uniform1f(U[n],v),d=dpr;
  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,E.cx*d,E.cy*d);u('uS',E.s*d);u('uTilt',E.tilt);u('uHU',E.hu);u('uHL',E.hl);u('uW',E.w);u('uVinco',E.vinco);
- gl.uniform2f(U.uGaze,E.gx,E.gy);u('uR',E.r);gl.uniform4fv(U.uPup,pup);u('uPupS',E.ps);u('uSangue',E.sangue);u('uT',tempo);u('uCalmo',E.calmo);u('uBrilho',E.brilho*(1-E.don));gl.uniform2f(U.uOnda,E.ondaP,E.ondaF);u('uMat',E.mat);u('uMatA',E.matA);
+ gl.uniform2f(U.uGaze,E.gx,E.gy);u('uR',E.r);gl.uniform4fv(U.uPup,pup);gl.uniform4fv(U.uPx,fur);gl.uniform1i(U.uPel,E.pel);u('uPelA',E.pelA);u('uBreu',E.breu);u('uPupS',E.ps);u('uSangue',E.sangue);u('uT',tempo);u('uCalmo',E.calmo);u('uBrilho',E.brilho*(1-E.don));gl.uniform2f(U.uOnda,E.ondaP,E.ondaF);u('uMat',E.mat);u('uMatA',E.matA);
  gl.uniform4f(U.uDado,E.dx,E.dy,E.dr,E.df);u('uDadoOn',E.don);
  for(const c in cor)U[c]&&gl.uniform3fv(U[c],cor[c]);
  if(E.don>0){const a=new Float32Array(60),b=new Float32Array(60);for(let i=0;i<20;i++){a.set(qr(q,FN[i]),i*3);b.set(qr(q,FX[i]),i*3)}gl.uniform3fv(U.uN,a);gl.uniform3fv(U.uX,b)}
@@ -137,8 +173,14 @@ function guarda(){if(!rol||rol.fase=='volta')return;if(rol.fase=='gira'){rol.pou
 function camera(o,{seco=false,d=640}={}){const cam={};for(const k of['cx','cy','s','tilt','w','r'])if(o[k]!=null){cam[k]=o[k];alvo[k]=o[k]}
  if(seco||calmo.matches){Object.assign(E,cam);tw=null}else tw={t0:performance.now(),d,a:Object.fromEntries(Object.keys(cam).map(k=>[k,E[k]])),b:cam};acorda()}
 function vai(o){for(const k in o)alvo[k]=o[k];if(calmo.matches)for(const k in o)E[k]=o[k];acorda()}
-function ja(){Object.assign(E,Object.fromEntries(['hu','hl','gx','gy','ps','sangue','matA','calmo','brilho','vinco','qf'].map(k=>[k,alvo[k]])));pup=pupA.slice();for(const c in cor)cor[c]=corA[c].slice();sujo=true;acorda()}
-function pupila(n){pupA=typeof n=='string'?PUP[n]||PUP.redonda:n;if(calmo.matches)pup=pupA.slice();acorda()}
+function ja(){Object.assign(E,Object.fromEntries(['hu','hl','gx','gy','ps','sangue','matA','calmo','brilho','vinco','qf','pelA','breu'].map(k=>[k,alvo[k]])));pup=pupA.slice();fur=furA.slice();for(const c in cor)cor[c]=corA[c].slice();sujo=true;acorda()}
+function pupila(n){pupA=typeof n=='string'?PUP[n]||PUP.redonda:n;furA=plano(n);if(calmo.matches){pup=pupA.slice();fur=furA.slice()}acorda()}
+function pele(id){if(id){if(E.pel!=id){E.pelA=0;E.pel=id;alvo.pel=id}vai({pelA:1})}else vai({pelA:0})}
+/* um olho da plateia, pronto para desenhar */
+function olho(nome,o,cs){const c={};for(const k in PELE)c[k]=hex(cs[k]||PELE[k]);for(const k of['cIris','cIrisEsc','cIrisLuz'])c[k]=hex(cs[k]);return{...E,ondaF:0,don:0,qf:0,sangue:0,calmo:0,brilho:1,mat:0,matA:0,gx:0,gy:0,breu:1,pelA:1,ps:1,...o,cor:c,pup:PUP[nome],fur:plano(nome)}}
+function plateia(p){plat=p;acorda()}
+/* sai da plateia já dentro de um dos olhos */
+function entra(o){plat=null;for(const k in E)if(k in o)E[k]=alvo[k]=o[k];pup=o.pup.slice();pupA=o.pup;fur=o.fur.slice();furA=o.fur;for(const c in cor){cor[c]=o.cor[c].slice();corA[c]=o.cor[c].slice()}qn=0;vai({breu:0})}
 function materia(id,seg=5){if(id){if(E.mat!=id){E.matA=Math.min(E.matA,.2);E.mat=id}vivo=seg;tempo=tempo||3;vai({matA:1})}else vai({matA:0})}
 function cores(o){for(const k in o){corA[k]=hex(o[k]);if(calmo.matches)cor[k]=hex(o[k])}acorda()}
 function quieta(els,f=1){qn=0;for(const e of els){if(qn>=28)break;const r=e.getBoundingClientRect();if(!r.width)continue;quieto.set([r.x+r.width/2,r.y+r.height/2,r.width/2,r.height/2],qn*4);qn++}vai({qf:f})}
@@ -149,6 +191,6 @@ function borda(x,k=0,cima=true,st=alvo){const h=cima?st.hu:st.hl;let y=h+k-h*x*x
 if(gl){compila();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();morto=true});cv.addEventListener('webglcontextrestored',()=>{morto=false;tex=null;U={};compila();acorda()})}else morto=true;
 if(morto)document.documentElement.classList.add('sem-gl');
 addEventListener('resize',tam);tam();
-const api={mexeu:null,ja,E,alvo,PUP,quieta,caminhoPup,camera,vai,pupila,materia,cores,pisca,onda,borda,rola,apressa,guarda,numeros,acorda,get calmo(){return calmo.matches},get rolando(){return rol&&rol.fase=='gira'},get dado(){return!!rol},get escala(){return esc},get morto(){return morto}};
+const api={mexeu:null,ja,E,alvo,PUP,quieta,caminhoPup,camera,vai,pupila,pele,olho,plateia,entra,materia,cores,pisca,onda,borda,rola,apressa,guarda,numeros,acorda,get calmo(){return calmo.matches},get rolando(){return rol&&rol.fase=='gira'},get dado(){return!!rol},get escala(){return esc},get morto(){return morto}};
 return api;
 })();

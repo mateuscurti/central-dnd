@@ -12,6 +12,7 @@ Abra `central-prototipo.html` com dois cliques. É um arquivo só, sem internet,
 | Ficha | íris do personagem | cor e pupila próprias de cada um |
 | Mapa | dentro da pupila | só aparece o que o grupo enxerga |
 | Mestre | fundo do olho | cada um da luta é um vaso, e o sangue dentro dele é a vida |
+| Livro dos monstros | olhos no escuro | cada tipo de criatura tem pupila, pele e cor próprias |
 
 Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 
@@ -24,6 +25,8 @@ Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 **Mapa.** `Preparar mapa` é o lado do mestre: troca a imagem, acerta a grade e risca salas, paredes e portas, que fazem a sombra. A imagem não sai do aparelho e some ao recarregar.
 
 **Mestre.** O disco do meio é quem joga, ou quem você tocar: digite o número e escolha Dano, Curar ou Temporário. Magia lançada por jogador chega com `Falhou` e `Passou` ao lado de cada alvo, já com resistência na conta. Na vez da criatura, o disco vira os ataques dela: toque no ataque e em quem ela vai acertar, e a conta sai com o d20, a CA e o dano. Ataque em área abre `Falhou` e `Passou` para cada um. `Ficha` abre o olho da criatura, com Ataques, Condições e Na mesa separados. `Montar encontro` enche o disco conforme a luta pesa. As criaturas são inventadas (`src/bichos.js`). A vida é a mesma da tela de combate, mas o turno do painel ainda não anda junto com o dela.
+
+**Livro dos monstros.** Entra por `Monstros`, no rodapé do painel do mestre. São os 14 tipos de criatura, um olho para cada. Digitar fecha os olhos que não combinam e mostra os nomes embaixo dos que ficaram. A ficha tem Ataques, Corpo e as outras do mesmo tipo. `Pôr na luta` manda a criatura escondida para o painel. `Escrever um monstro` lê o texto linha por linha e troca o olho quando você digita o tipo; some ao recarregar. Na tela dos jogadores, a pupila do tipo só aparece depois que o mestre revela o nome.
 
 **Teclado:** letras abrem a busca de ações no combate, `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa. No mestre: números e `Enter` dão dano, `N` passa o turno, setas trocam de pessoa.
 

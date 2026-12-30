@@ -11,27 +11,27 @@ Leia este arquivo e o `LEIA-ME.md`. Todo o trabalho está na branch `claude/rela
 - Skills: `/impeccable` manda no visual, `/design-motion-principles` nas animações.
 
 ## Aprovado
-Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre ele gostou, mas pediu ficha de criatura mais clara, ataques do mestre e cílios dentro do olho. Os três foram feitos e esperam a opinião dele. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
+Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre ele gostou, mas pediu ficha de criatura mais clara, ataques do mestre e cílios dentro do olho. Os três foram feitos. Depois ele pediu uma pupila para cada tipo de criatura, como nas escolas de magia: virou o livro dos monstros, que espera a opinião dele. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
 
 ## Próximo passo
 Desenhar as telas que faltam, no mesmo mundo (a central é um olho só; navegar é chegar mais perto dele), cada uma com composição própria:
-1. Livro dos monstros (já existe `src/bichos.js`, com sete criaturas inventadas)
-2. Itens
-3. Campanhas (com notas, rolagens e código de convite)
+1. Itens
+2. Campanhas (com notas, rolagens e código de convite)
 
 Itens e monstros são do mestre: entram por links na tela Mestre, para não encher o topo.
 
 Antes de desenhar cada uma, ler no `index.html` só o trecho que mostra o que ela faz hoje, para não perder função. Fazer uma, conferir em 1440 e 390 px, e só então a próxima. O site real só depois, uma tela por vez, quando ele pedir.
 
 ## Como o código está dividido (`src/`)
-- `olho.js`: o olho em WebGL2. `Olho.camera`, `Olho.vai` (pálpebra, olhar, brilho), `Olho.pupila`, `Olho.materia`, `Olho.borda` (ponto na pálpebra), `Olho.rola` (d20).
+- `olho.js`: o olho em WebGL2. `Olho.camera`, `Olho.vai` (pálpebra, olhar, brilho), `Olho.pupila`, `Olho.materia`, `Olho.borda` (ponto na pálpebra), `Olho.rola` (d20), `Olho.pele` (pele do tipo, função `manto` no `olho.glsl`), `Olho.plateia` (vários olhos de uma vez, no escuro).
 - `dados.js`, `livro.js`, `magias.js`: personagens e textos. `conta.js`: a conta da ficha.
-- `app.js`: combate. `telas.js`: início, magias, ficha e mapa. `mestre.js`: painel do mestre (`MZ` é o estado). `masmorra.js`: desenho do mapa, paredes e visão. `casca.js`: topo, busca e troca de tela.
+- `app.js`: combate. `telas.js`: início, magias, ficha e mapa. `mestre.js`: painel do mestre (`MZ` é o estado). `tipos.js`: os 14 tipos (cor, pálpebra, pele). `bichos.js`: criaturas inventadas. `monstros.js`: livro dos monstros (`B` é o estado). `masmorra.js`: desenho do mapa, paredes e visão. `casca.js`: topo, busca e troca de tela.
 - `python3 prototipo/montar.py` junta tudo em `central-prototipo.html`.
 
 ## Conferir (`conferir/`)
 - `node combate-ficha.js c` e `node combate-ficha.js f`: cliques do combate e da ficha.
 - `node mestre.js`: painel do mestre, no PC e no celular.
+- `node livro-dos-monstros.js pc,novo` e depois `cel,resto,painel`: livro dos monstros.
 - `node troca-de-grupo.js`: a animação dos cílios não trava clique e respeita "reduzir movimento".
 - `node prints.js lista.json`: tira vários prints de uma vez. O formato está na primeira linha do arquivo.
 - Rodar no máximo 4 navegadores ao mesmo tempo: sem placa de vídeo, mais que isso dá falha falsa.

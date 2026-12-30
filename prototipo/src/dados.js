@@ -22,6 +22,6 @@ const GENTE={
   usos:[['Canalizar Divindade',3],['Intervenção Divina',1]],
   bolsa:[['Vestindo','Cota de Malha','CA 16. Pesada: Desvantagem em Furtividade.',1],['Vestindo','Escudo','+2 na CA. O símbolo sagrado está pintado nele.',1],['À mão','Maça','1d6 contundente. Maestria: Drenar.',1],['À mão','Poção de Cura Superior','Com uma Ação Bônus, você ou quem você tocar recupera 4d4 + 4 PV.',1],['Na mochila','Diamante','Vale 300 PO. É para o Revivificar, não para vender.',2],['Na mochila','Kit de Curandeiro','Dez usos. Estabiliza sem precisar de teste.',1],['Na mochila','Vela','Uma por pessoa que ela já trouxe de volta.',10]],moedas:'95 PO, 40 PP'},
  c1:{n:'Criatura 1',c:'Criatura 1',mau:1,pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3'],pv:109,max:140,ca:17},
- c2:{n:'Criatura 2',c:'Criatura 2',mau:1,pup:'Transmutação',iris:['#8fae6b','#38522a','#dcebb8'],pv:92,max:92,ca:15}
+ c2:{n:'Criatura 2',c:'Criatura 2',mau:1,pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3'],pv:92,max:92,ca:15}
 };
 const ORDEM=[['nara',18],['brann',15],['c1',12],['c2',9],['tessa',7]];

@@ -10,6 +10,8 @@ uniform vec2 uGaze;           // desvio do globo, em unidades
 uniform float uR;             // raio do globo
 uniform vec4 uPup[32];
 uniform float uPupS;          // escala da pupila
+uniform vec4 uPx[8];          // furos soltos da pupila: x, y, rx, ry
+uniform int uPel;uniform float uPelA,uBreu; // pele do tipo de criatura; escuro em volta do olho
 uniform vec3 cPele, cPeleLuz, cPeleSombra, cBorda, cEscl, cEsclLinha, cIris, cIrisEsc, cIrisLuz, cTinta;
 uniform float uSangue, uT, uCalmo, uBrilho;
 uniform vec2 uOnda;           // posição, força
@@ -118,6 +120,66 @@ vec3 materia(vec2 q,float px,float id){
   }else if(id<11.5){ // esquiva: rastro do próprio olho
     c=cTinta;for(int i=0;i<4;i++){float fi=float(i);float r=length((q-vec2(-.42+fi*.28,0.))*vec2(1.5,1.));
       c=mix(c,mix(cIrisEsc,cIris,fi/3.),buril(q.y,px,.25+.2*fi,7.)*aa(r-.5,px*1.5));}
+  }else if(id<12.5){ // catarata: a pupila morta é um leite rachado
+    float r=length(q);c=vec3(.80,.83,.74);c=mix(c,vec3(.36,.42,.36),buril(q.y+.25*fbm(q*2.5),px,.16+.6*smoothstep(.15,1.,r)*fbm(q*3.+4.),7.));
+    float rx=abs(vn(q*3.1+2.)-.5);c=mix(c,vec3(.17,.2,.17),aa(rx-.012,px*3.));
+  }
+  return c;
+}
+
+// ---- pele de cada tipo de criatura. g: ao longo da pálpebra, para fora ----
+// escama: xy no lugar dela, z distância até a beirada (negativo = dentro), w sorteio
+vec4 escama(vec2 g,float R,float ponta){
+  for(int j=0;j<2;j++){float ro=floor(g.y)+float(j),of=.5*mod(ro,2.),ce=floor(g.x-of)+.5+of;vec2 l=g-vec2(ce,ro);
+    float d=ponta>.5?(abs(l.x)-.5*pow(clamp(1.-l.y/R,0.,1.),.62))*.8:max(length(l*vec2(1.,.9))-R,abs(l.x)-.5);
+    if(d<0.||j==1)return vec4(l,d,h2(vec2(ce,ro)+3.));}
+  return vec4(0);
+}
+vec4 cacos(vec2 g){ // voronoi: xy centro, z distância até a rachadura, w sorteio
+  vec2 ip=floor(g),fp=fract(g),mo=vec2(0),mr=vec2(0);float md=9.;
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(i,j),r=o+vec2(h2(ip+o),h2(ip+o+9.))*.9-fp;float d=dot(r,r);if(d<md){md=d;mr=r;mo=o;}}
+  float e=9.;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 o=mo+vec2(i,j),r=o+vec2(h2(ip+o),h2(ip+o+9.))*.9-fp;if(dot(mr-r,mr-r)>1e-4)e=min(e,dot(.5*(mr+r),normalize(r-mr)));}
+  return vec4(mr,e,h2(ip+mo+3.));
+}
+vec3 manto(vec3 b,vec2 g,float px,float luz){
+  vec3 c=b;vec3 f=cPele,L=cPeleLuz,S=cPeleSombra,K=cTinta;
+  if(uPel==1){ // dragão: escamas
+    vec2 z=vec2(4.3,4.9);float w=px*4.6;vec4 e=escama(g*z,.74,0.);float m=length(e.xy);
+    c=mix(S,f,smoothstep(.75,.15,m));c=mix(c,L,buril(e.x*1.2,w,luz*1.5*smoothstep(-.1,-.55,e.z)*(.6+.6*e.w),7.));
+    c=mix(c,L,aa(abs(e.x)-.02,w*1.2)*step(0.,e.y)*step(e.y,.5)*.9);c=mix(c,K,aa(-(e.z+.085),w*1.4));
+  }else if(uPel==2){ // morto-vivo: pele seca, rachada
+    vec4 e=cacos(g*vec2(2.7,3.6)+.25*fbm(g*4.));float w=px*3.2;c=mix(b,S,.35*e.w);
+    c=mix(c,K,aa(e.z-.055*(.3+e.w),w*1.4));c=mix(c,L,aa(abs(e.z-.13)-.012,w*1.4)*.7);
+  }else if(uPel==3){ // fera: pelo
+    c=mix(S,f,.5);for(int j=0;j<3;j++){float fj=float(j);vec2 q=vec2(g.x*13.+fj*.37+g.y*2.2*sin(g.x*1.3),g.y*3.4);float cx=floor(q.x),h=h1(cx+fj*51.);q.y+=h*3.;float cy=floor(q.y);vec2 l=vec2(fract(q.x)-.5,fract(q.y));
+      float hh=h2(vec2(cx,cy)+fj);float d=abs(l.x+.35*(l.y-.5)*(hh-.5))-.34*(1.-l.y)*smoothstep(0.,.12,l.y);c=mix(c,j==0?K:hh>.55?L:f,aa(d,px*13.*1.2)*step(.002,d+.4));}
+  }else if(uPel==4){ // planta: folhas com nervura
+    vec2 z=vec2(1.7,1.9);float w=px*1.8;vec4 e=escama(g*z,1.45,1.);c=mix(S,f,.35+.65*e.w);
+    c=mix(c,L,buril(e.y*1.1-abs(e.x)*1.5,w,.26+.3*luz,13.));c=mix(c,L,aa(abs(e.x)-.028*(1.4-e.y),w*1.3));c=mix(c,K,aa(-(e.z+.05),w*1.4));
+  }else if(uPel==5){ // constructo: chapas e rebites
+    vec2 z=g*vec2(1.55,2.3);float ro=floor(z.y);z.x+=.5*mod(ro,2.);vec2 l=fract(z)-.5;float h=h2(vec2(floor(z.x),ro));float w=px*1.9;
+    c=mix(f,S,.55*h);c=mix(c,L,buril(z.x+z.y*(h>.5?1.:-1.),w,luz*.7,8.));vec2 a=abs(l);float bd=min(.5-a.x,(.5-a.y)*.8);c=mix(c,K,aa(bd-.022,w*1.3));c=mix(c,L,aa(abs(bd-.05)-.010,w*1.3));
+    float rb=length((a-vec2(.385,.33))*vec2(1.,.72))-.045;c=mix(c,K,aa(rb-.02,w*1.3));c=mix(c,L,aa(rb,w*1.3));
+  }else if(uPel==6){ // gosma: bolhas
+    for(int j=0;j<2;j++){float es=j==0?2.3:4.4;vec2 z=g*es+float(j)*3.3,ip=floor(z);vec2 l=fract(z)-.5;float h=h2(ip+float(j)*7.),R=.16+.27*h;l-=(vec2(h2(ip+2.),h2(ip+5.))-.5)*(1.-2.*R);float w=px*es,m=length(l);
+      c=mix(c,S,aa(m-R,w*1.3)*.85);c=mix(c,L,aa(abs(m-R+.03)-.018,w*1.4));c=mix(c,vec3(1.),aa(length(l-vec2(-.35,.35)*R)-R*.16,w*1.4)*.85);}
+  }else if(uPel==7){ // ínfero: espinhos em brasa
+    vec2 z=vec2(6.2,3.1);float w=px*5.;vec4 e=escama(g*z,1.5,1.);c=mix(K,f,smoothstep(0.,1.3,e.y+.4*e.w));c=mix(c,L,buril(e.x*1.4,w,luz*.8*smoothstep(1.3,.2,e.y),7.));c=mix(c,cBorda,aa(abs(e.z+.05)-.028,w*1.3)*smoothstep(1.7,.1,g.y));
+  }else if(uPel==8){ // elemental: a pele corre
+    vec2 q=g+vec2(.34*fbm(g*2.2+vec2(0.,-uT*.25)),.55*fbm(g*vec2(1.6,1.1)+5.));c=mix(S,f,.5);float n=fbm(q*3.);
+    c=mix(c,L,buril(q.y+.22*sin(q.x*3.2),px*1.25,.25+.75*n*luz*1.6,10.));c=mix(c,cBorda,buril(q.y+.22*sin(q.x*3.2)+.012,px*1.25,smoothstep(.52,.75,n)*.7,14.));
+  }else if(uPel==9){ // feérico: asa de mariposa, com ocelos
+    vec2 z=g*vec2(1.15,1.5)+vec2(.2,.1);vec2 l=fract(z)-.5;float h=h2(floor(z)),m=length(l*vec2(1.,.8))/(.62+.4*h),w=px*2.2;c=mix(f,S,smoothstep(.2,.7,m));
+    c=mix(c,L,buril(atan(l.y,l.x)/TAU*40.,40./TAU*px*1.3/max(length(l),.05),.5*smoothstep(.2,.7,m),7.));c=mix(c,cBorda,aa(m-.34,w));c=mix(c,S,aa(m-.26,w));c=mix(c,L,aa(m-.15,w));c=mix(c,K,aa(m-.09,w));
+  }else if(uPel==10){ // celestial: penas
+    vec2 z=vec2(3.1,1.75);float w=px*2.3;vec4 e=escama(g*z,1.75,1.);c=mix(S,f,.3+.7*smoothstep(1.5,.0,e.y));c=mix(c,L,buril(e.y*1.8-abs(e.x)*2.2,w*1.9,.3+.5*luz,8.));c=mix(c,L,aa(abs(e.x)-.02,w*1.3));c=mix(c,K,aa(-(e.z+.045),w*1.3));
+  }else if(uPel==11){ // aberração: a pele também olha
+    for(int j=0;j<2;j++){float es=j==0?1.35:2.7;vec2 z=g*vec2(es*.8,es*1.15)+float(j)*4.7,ip=floor(z);float h=h2(ip+1.+float(j)*9.);if(h<(j==0?.30:.52))continue;vec2 l=fract(z)-.5;l-=(vec2(h2(ip+2.),h2(ip+5.))-.5)*.3;l*=vec2(1.,1.35);float an=(h-.6)*1.4;l=mat2(cos(an),-sin(an),sin(an),cos(an))*l;
+      float w=px*es,R=.34,al=.155*(1.-l.x*l.x/(R*R))*(.45+.8*h2(ip+8.)),d=abs(l.y)-al;c=mix(c,K,aa(d-.035,w*1.3)*step(abs(l.x),R+.02));float in_=aa(d,w*1.3)*step(abs(l.x),R);c=mix(c,cEscl,in_);vec2 o=l-vec2(.05*(h-.5),0.);c=mix(c,cIris,in_*aa(length(o)-.105,w*1.3));c=mix(c,K,in_*aa(length(o)-.052,w*1.3));}
+  }else if(uPel==12){ // monstruosidade: couro de contas
+    vec2 z=g*7.4;z.x+=.5*mod(floor(z.y),2.);vec2 l=fract(z)-.5;float h=h2(floor(z)),m=length(l)-(.30+.16*h),w=px*7.4;bool fa=fbm(g*2.1+3.)>.47;c=mix(S,K,.5);c=mix(c,fa?L:f,aa(m,w*1.3));c=mix(c,S,aa(m,w)*buril(l.x-l.y,w,.5*smoothstep(-.3,.1,l.x-l.y),5.));
+  }else if(uPel==13){ // gigante: pedra lascada
+    vec4 e=cacos(g*vec2(1.25,1.6)+2.);float w=px*1.4,an=e.w*PI;c=mix(S,f,.25+.75*e.w);c=mix(c,L,buril(dot(g,vec2(cos(an),sin(an)))*1.2,w,(.15+.75*h1(e.w*37.))*luz*1.8,9.));c=mix(c,K,aa(e.z-.028,w*1.5));c=mix(c,L,aa(abs(e.z-.055)-.010,w*1.5));
   }
   return c;
 }
@@ -149,6 +211,7 @@ vec3 iris(vec2 q,float px){ // q em raios do globo
   float lim=.925-.05*n2;k=mix(k,cTinta,max(buril(c*2.,w*2.,smoothstep(lim-.07,lim+.02,r)*1.05,6.),aa(lim+.02-r,px*1.6)));
   // pupila
   float dp=(r-rp);
+  for(int j=0;j<8;j++){vec4 e=uPx[j];if(e.z<.002)continue;dp=min(dp,(length((q/uPupS-e.xy)/e.zw)-1.)*min(e.z,e.w)*uPupS);}
   k=mix(k,cTinta,buril(c*2.,w*2.,smoothstep(mix(.10,.034,smoothstep(0.,.35,uCalmo)),.0,dp-.03*n2*(1.-smoothstep(0.,.35,uCalmo)*.6))*.95*gQ,6.)*step(0.,dp));
   float pa=aa(dp*.8,px*1.4);
   if(pa>0.){vec3 dn=cTinta;if(uMatA>.001){float e=max(uPupS,.01)*.92;dn=mix(dn,materia(q/e,px/e,uMat),uMatA);
@@ -279,6 +342,7 @@ void main(){
     luz*=qt;
     pele=mix(pele,cPeleSombra,smoothstep(vz*.5,vz*.98,k)*smoothstep(vz+.3,vz,k)*.75*canto);
     pele=mix(pele,cPeleLuz,buril(kk,w,luz+on*.7,11.));
+    if(uPelA>.01)pele=mix(pele,manto(pele,vec2(p.x+(cima?0.:3.7),kk),px,clamp(luz+.12,0.,1.)),uPelA*smoothstep(.05,.13,k)*mix(.12,1.,qt));
     // vinco entalhado
     float gv=.05*canto*(cima?1.:.45)*(.7+.6*vn1(p.x*5.+9.,997.));
     pele=mix(pele,cTinta,aa(abs(k-vz+.012*sin(p.x*3.))-gv*.5,px*1.5)*step(.002,gv)*mix(.35,1.,qt));
@@ -293,5 +357,6 @@ void main(){
     pele=mix(pele,cTinta,aa(abs(k-eb)-(cima?.020:.008)*(.3+canto),px*1.5));
   }
   cor=mix(dent,pele,aa(-k,px*1.4));
-  saida=vec4(cor+grao,1.);
+  float br=uBreu*max(smoothstep(.10,.92,k*(cima?1.:1.75)+.34*(fbm(p*3.4)-.5)),smoothstep(1.16,1.5,abs(p.x)/uW+.12*(fbm(p*3.4)-.5)));cor=mix(cor,vec3(.090,.039,.110),br);
+  saida=vec4(cor+grao*(1.-br),1.);
 }

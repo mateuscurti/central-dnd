@@ -9,7 +9,10 @@ const MZ={modo:'mesa',rod:2,vez:'nara',sel:null,mais:false,aba:'atq',face:'',arm
  log:[],av:[],
  pend:{de:'nara',n:'Bola de Fogo',v:31,tipo:'ígneo',sv:'Destreza',cd:17,meia:1,al:['c1','c2']},
  volta:null,enc:{sineiro:1,cao:2},grupo:{nara:1,brann:1,tessa:1},outros:0,busca:''};
-const PELE0={cPele:'#46175a',cPeleLuz:'#7d3d97',cPeleSombra:'#2c0b3a',cBorda:'#d391bf'};
+const PELE0={cPele:'#46175a',cPeleLuz:'#7d3d97',cPeleSombra:'#2c0b3a',cBorda:'#d391bf',cEscl:'#f3e6f1',cEsclLinha:'#8d5a9b'};
+/* onde fica o olho que encara, e a tinta que segura o texto. O livro dos monstros usa os mesmos */
+const ENCARA=(w,h,L)=>L?{cx:w*.292,cy:h*.385,s:Math.min(w*.140,h*.25)}:{cx:w*.5,cy:148,s:Math.min(w*.235,120)};
+const TINTA=(w,h,L)=>L?`M${w*.615} 0C${w*.585} ${h*.2} ${w*.625} ${h*.40} ${w*.555} ${h*.555}C${w*.49} ${h*.70} ${w*.30} ${h*.655} 0 ${h*.665}V${h}H${w}V0Z`:`M0 236Q${w*.5} 262 ${w} 226V${h}H0Z`;
 const milhar=n=>n.toLocaleString('pt-BR');
 const PRAZOS=[['','sem prazo'],['ini','até o turno começar'],['fim','até o turno acabar'],['min','1 minuto']];
 const Mestre={
@@ -17,7 +20,7 @@ const Mestre={
  inf(k){return MZ.mau[k]||MZ.ex[k]||{}},
  nome(k){return this.inf(k).n||this.g(k).c},
  bic(k){return BICHO(this.inf(k).b)},
- rosto(k){const b=this.bic(k);return b?{pup:b.pup,iris:b.iris}:this.g(k)},
+ rosto(k){const b=this.bic(k);return b?{pup:b.pup,iris:b.iris||TIPOS[b.pup].iris}:this.g(k)},
  ordem(){return[...MZ.ord].sort((a,b)=>b[1]-a[1]).map(o=>o[0])},
  vivo(k){const q=this.g(k);return!q.mau||q.pv>0},
  prox(d=1){const o=this.ordem();let i=o.indexOf(MZ.vez),n=0;do{i=(i+d+o.length)%o.length;n++}while(!this.vivo(o[i])&&n<=o.length);return o[i]},
@@ -26,18 +29,20 @@ const Mestre={
  geo(w,h){const L=largo(),faixa=L?(h<800?148:164):92,topo=L?64:52;
   if(!L)return{L,w,h,faixa,cx:w/2,cy:topo+Math.min(154,w*.4)+2,r:Math.min(154,w*.4),y0:topo,y1:h-faixa};
   const y0=topo,y1=h-faixa,cy=y0+(y1-y0)*.5,r=Math.min((y1-y0)*.335,w*.155,250);return{L,w,h,faixa,cx:w/2,cy,r,y0,y1}},
- cena(w,h){const o=this.o=this.geo(w,h);if(MZ.mais&&MZ.modo=='mesa')return this.encara(w,h);Olho.cores({...PELE0,...CORES});Olho.camera({cx:o.cx,cy:o.cy,s:Math.max(w,h)/.5,tilt:0,w:6,r:.6});Olho.materia(0);Olho.pupila('cheia');Olho.vai({hu:3,hl:3,ps:1.6,gx:0,gy:0,brilho:0,sangue:0,calmo:.5})},
+ cena(w,h){const o=this.o=this.geo(w,h);if(MZ.mais&&MZ.modo=='mesa')return this.encara(w,h);Olho.pele(0);Olho.cores({...PELE0,...CORES});Olho.camera({cx:o.cx,cy:o.cy,s:Math.max(w,h)/.5,tilt:0,w:6,r:.6});Olho.materia(0);Olho.pupila('cheia');Olho.vai({hu:3,hl:3,ps:1.6,gx:0,gy:0,brilho:0,sangue:0,calmo:.5})},
  /* abrir a ficha é olhar no olho da criatura: a pele, a íris e a pupila são dela */
- encara(w,h){const k=this.alvo,q=this.g(k),b=this.bic(k),i=this.inf(k),cs=MZ.cond[k]||[],L=largo(),[c,e,l]=(b||q).iris,p=b?.pele;
-  Olho.cores({...PELE0,...(p?{cPele:p[0],cPeleLuz:p[1],cPeleSombra:p[2],cBorda:p[3]}:{}),cIris:c,cIrisEsc:e,cIrisLuz:l});Olho.pupila((b||q).pup);Olho.materia(0);
-  Olho.camera(L?{cx:w*.292,cy:h*.385,s:Math.min(w*.140,h*.25),tilt:.04,w:1.95,r:.6}:{cx:w*.5,cy:148,s:Math.min(w*.235,120),tilt:.04,w:1.95,r:.6});
-  const fechado=q.pv<=0||cs.includes('Inconsciente')||cs.includes('Cego');Olho.vai({hu:fechado?-.62:i.oc?.34:.8,hl:.66,ps:1,gx:.13,gy:-.02,brilho:1,sangue:(1-q.pv/q.max)*.9,calmo:.2,vinco:.42})},
+ encara(w,h){const k=this.alvo,q=this.g(k),b=this.bic(k),i=this.inf(k),cs=MZ.cond[k]||[],L=largo(),[c,e,l]=q.iris||[],T=b&&veste(b),f=b?formaDe(TIPO_DE(b)):{hu:.8,hl:.66,tilt:.066,r:.6};
+  if(!b){Olho.cores({...PELE0,cIris:c,cIrisEsc:e,cIrisLuz:l});Olho.pupila(q.pup);Olho.pele(0);Olho.materia(0)}
+  Olho.camera({...ENCARA(w,h,L),tilt:f.tilt*.6,w:1.95,r:f.r});Olho.quieta($$('#topo nav button,#topo .marca').concat(L?[]:$$('#topo .lupa')));
+  const fechado=q.pv<=0||cs.includes('Inconsciente')||cs.includes('Cego');Olho.vai({hu:fechado?-f.hl*.94:i.oc?f.hu*.42:f.hu,hl:f.hl,ps:1,gx:.13,gy:-.02,brilho:1,sangue:(1-q.pv/q.max)*.9,calmo:.2,vinco:.42})},
  html(){return`<section class="t me" aria-label="Painel do mestre"><canvas class="ret" aria-hidden="true"></canvas><canvas class="vas" aria-hidden="true"></canvas>
   <div class="alto"></div><div class="rol"><div class="recs"></div><ol class="gen"></ol></div><div class="miolo"></div><div class="faixa"></div><svg class="tinta" aria-hidden="true"><path/></svg><div class="olhar" hidden></div></section>`},
  liga(){MZ.mais=false;this.nv={};this.pul=[];this.tre={};this.o=this.geo(innerWidth,innerHeight);this.pinta();$('.me .rol').addEventListener('scroll',()=>this.vasos(),{passive:true});
   $('.me').addEventListener('input',e=>{const t=e.target;if(t.id=='mq2')MZ.q=t.value.replace(/\D/g,'').slice(0,3),t.value=MZ.q;else if(t.id=='mb'){MZ.busca=t.value;this.gente();this.arruma()}else if(t.id=='mpub')this.inf(this.alvo).pub=t.value;else if(t.id=='mnota')MZ.nota[this.alvo]=t.value;else if(t.id=='mini'){const o=MZ.ord.find(x=>x[0]==this.alvo),v=parseInt(t.value);if(!isNaN(v))o[1]=v}})},
- sai(){cancelAnimationFrame(this.raf);this.raf=0;Olho.cores(PELE0)},
- pinta(){if(!$('.me'))return;const o=this.o=this.geo(innerWidth,innerHeight),s=$('.me').style;$('.me').classList.toggle('enc',MZ.modo=='enc');$('.me').classList.toggle('aberto',MZ.mais);
+ sai(){cancelAnimationFrame(this.raf);this.raf=0;Olho.cores(PELE0);Olho.pele(0)},
+ /* quem joga só vê a pupila do tipo depois que o nome é revelado */
+ mostra(){for(const k in MZ.mau){const m=MZ.mau[k],v=m.pub==m.n,G=GENTE[k];Object.assign(G,v?{pup:BICHO(m.b).pup,iris:BICHO(m.b).iris}:{pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3']})}},
+ pinta(){this.mostra();if(!$('.me'))return;const o=this.o=this.geo(innerWidth,innerHeight),s=$('.me').style;$('.me').classList.toggle('enc',MZ.modo=='enc');$('.me').classList.toggle('aberto',MZ.mais);
   this.alto();this.gente();this.miolo();this.faixa();this.olhar();for(const[k,v]of Object.entries({cx:o.cx,cy:o.cy,r:o.r,y1:o.y1,fx:o.faixa}))s.setProperty('--'+k,v+'px');this.arruma()},
  alto(){const e=$('.me .alto');e.innerHTML=MZ.modo=='enc'?`<h1 class="disp">Montar encontro</h1><p>Toque em quem vai jogar e escolha as criaturas.</p>`:`<h1 class="disp">Rodada ${MZ.rod}</h1><p>${MZ.log[0]||'Só você vê esta tela.'}</p>`},
  gente(){const e=$('.me .gen');if(MZ.modo=='enc')return this.genteEnc(e);const p=MZ.pend,o=this.ordem(),pr=this.prox();
@@ -60,6 +65,7 @@ const Mestre={
  dd(a){return a.d?`${a.d[0]}d${a.d[1]}${a.d[2]?'+'+a.d[2]:''}`:''},
  num(a){return a.at?'+'+a.at:a.cd?'CD '+a.cd:''},
  linha(a){return[this.num(a),a.d?this.dd(a)+(a.v>1?'':' '+a.tp):a.cond||'',a.v>1?a.v+' vezes':''].filter(Boolean).join(', ')||a.alc},
+ miudo(a){return [a.v>1?a.v+' vezes':'',a.alc,a.sv?a.sv+(a.meia?', metade se passar':''):'',a.d&&a.cond?'deixa '+a.cond:'',a.rc?`recarga ${a.rc}\u2060–\u20606`:a.dia?'1 por dia':''].filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('. ')},
  volta1(a){return a.rc?`volta com ${a.rc} ou 6 no d6`:'só amanhã'},
  htAtq(k,q,b){return`<div class="nerv atq"><p class="qd">${k==MZ.vez?'joga agora':'fora da vez'}</p><h2 class="disp">${this.nome(k)}</h2><p class="de">${q.pv} de ${q.max} PV, CA ${q.ca}</p><ul>${b.ac.map((a,i)=>`<li><button data-at="${i}"${this.usado(k,i)?' disabled':''}><b>${a.n}</b><small>${this.usado(k,i)?this.volta1(a):this.linha(a)}</small></button></li>`).join('')}</ul><p class="lks"><button class="lk" data-face="vida">Dano e cura</button><button class="lk" data-mais="cond">Condições</button><button class="lk" data-mais>Ficha</button></p></div>`},
  htAlvo(){const A=MZ.arma,a=this.bic(A.k).ac[A.i];return`<div class="nerv alv"><p class="qd">${this.nome(A.k)}, ${a.n}</p><h2 class="disp">Em quem?</h2><p class="de">${this.linha(a)}</p>${this.htVant()}<p class="lks"><button class="lk" data-larga>Cancelar</button></p></div>`},
@@ -79,14 +85,14 @@ const Mestre={
   MZ.res={k:A.k,a:a.n,al,n,outro,bn:a.at,tot,ca:q.ca,ok,crit,dn,tp:a.tp,cond:ok&&q.pv>0?a.cond:''};MZ.arma=resta>0?{...A,n:resta}:null;diz(`${ok?'Acertou':'Errou'}. ${tot} contra CA ${q.ca}.${ok?` ${dn} de dano.`:''}`);this.pinta();this.bate();($('.me .mirar .qm')||$('.me [data-fecha]'))?.focus({preventScroll:true})},
  /* ---- a ficha: um olho encarando e uma coisa por vez ---- */
  olhar(){const e=$('.me .olhar'),on=MZ.mais&&MZ.modo=='mesa',tn=$('.me .tinta');e.hidden=!on;$('.me .miolo').inert=on;$('.me .faixa').inert=on;if(!on){e.innerHTML='';return}
-  const o=this.o,{w,h}=o,k=this.alvo,q=this.g(k),i=this.inf(k),b=this.bic(k),[c,,l]=(b||q).iris,S=e.style;S.setProperty('--ac',c);S.setProperty('--al',l);
-  $('path',tn).setAttribute('d',o.L?`M${w*.615} 0C${w*.585} ${h*.2} ${w*.625} ${h*.40} ${w*.555} ${h*.555}C${w*.49} ${h*.70} ${w*.30} ${h*.655} 0 ${h*.665}V${h}H${w}V0Z`:`M0 236Q${w*.5} 262 ${w} 226V${h}H0Z`);
+  const o=this.o,{w,h}=o,k=this.alvo,q=this.g(k),i=this.inf(k),b=this.bic(k),[c,,l]=(b?.iris||b&&TIPOS[TIPO_DE(b)].iris||q.iris),S=e.style;S.setProperty('--ac',c);S.setProperty('--al',l);
+  $('path',tn).setAttribute('d',TINTA(w,h,o.L));
   const abas=b?[['atq','Ataques'],['cond','Condições'],['mesa','Na mesa']]:[['atq','O que resta'],['cond','Condições'],['mesa','De olho']],cs=MZ.cond[k]||[];
   e.innerHTML=`<header><h2 class="disp">${this.nome(k)}</h2><p>${b?`${b.tipo}, ND ${b.nd}`:`${q.clt}, nível ${q.nv}`}</p></header><dl class="nums"><div><dd>${q.pv}</dd><dt>de ${q.max} PV</dt></div><div><dd>${q.ca}</dd><dt>CA</dt></div></dl>
    <nav aria-label="Partes da ficha">${abas.map(([a,n])=>`<button data-aba="${a}" aria-pressed="${MZ.aba==a}">${n}${a=='cond'&&cs.length?` <i>${cs.length}</i>`:''}</button>`).join('')}<button class="lk" data-menos>Fechar</button></nav>
    <div class="corpo ${MZ.aba}">${MZ.aba=='cond'?this.htCond(k,cs):MZ.aba=='mesa'?this.htMesa(k,q,i,b):b?this.htFaz(k,b):this.htResta(q)}</div>`},
  htFaz(k,b){const def=[['Resiste',b.res],['Imune',b.imu],['Fraco',b.vul]].filter(x=>x[1].length);
-  return`<ul class="gp2">${b.ac.map((a,i)=>`<li><button data-at="${i}"${this.usado(k,i)?' disabled':''}><span class="nu${a.at?'':' cd'}">${a.at?'+'+a.at:a.cd?`<small>CD</small>${a.cd}`:''}</span><span class="tx"><b>${a.n}</b>${a.d?`<em>${this.dd(a)} ${a.tp}</em>`:a.cond?`<em>${a.cond}</em>`:a.cria?`<em>surge um ${BICHO(a.cria).n}</em>`:''}<small>${this.usado(k,i)?'Usado, '+this.volta1(a):[a.v>1?a.v+' vezes':'',a.alc,a.sv?a.sv+(a.meia?', metade se passar':''):'',a.d&&a.cond?'deixa '+a.cond:'',a.rc?`recarga ${a.rc}–6`:a.dia?'1 por dia':''].filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('. ')}</small></span></button></li>`).join('')}</ul>
+  return`<ul class="gp2">${b.ac.map((a,i)=>`<li><button data-at="${i}"${this.usado(k,i)?' disabled':''}><span class="nu${a.at?'':' cd'}">${a.at?'+'+a.at:a.cd?`<small>CD</small>${a.cd}`:''}</span><span class="tx"><b>${a.n}</b>${a.d?`<em>${this.dd(a)} ${a.tp}</em>`:a.cond?`<em>${a.cond}</em>`:a.cria?`<em>surge um ${BICHO(a.cria).n}</em>`:''}<small>${this.usado(k,i)?'Usado, '+this.volta1(a):this.miudo(a)}</small></span></button></li>`).join('')}</ul>
    ${b.re.map(([n,t])=>`<p class="rea"><b>${n}</b>${t}<small>Reação</small></p>`).join('')}${def.length?`<dl class="def">${def.map(([n,l])=>`<div><dt>${n}</dt><dd>${l.join(', ')}</dd></div>`).join('')}</dl>`:''}`},
  htResta(q){return`<ul class="esp2">${(q.esp_||[]).map((t,j)=>`<li><b>${j+1}º</b><span>${Array.from({length:t},(_,z)=>lasca(z>=q.gasto[j])).join('')}</span></li>`).join('')}</ul><ul class="uso2">${q.usos.map(([n,t])=>`<li><b>${t-(q.uso[n]||0)}<small> de ${t}</small></b><span>${n}</span></li>`).join('')}</ul>`},
  htCond(k,cs){const pz=MZ.prazo[k]||{};return`<div class="cds">${CONDS.map(c=>`<button data-c="${c}" aria-pressed="${cs.includes(c)}">${c}</button>`).join('')}</div>${cs.length?`<div class="pzs"><h3>Quando acaba</h3>${cs.map(c=>`<button class="pz" data-pz="${c}"><b>${c}</b> ${PRAZOS.find(x=>x[0]==(pz[c]||''))[1]}</button>`).join('')}</div>`:''}`},
@@ -101,7 +107,7 @@ const Mestre={
   if(enc)rec=`<p class="lg">Conta do Livro do Mestre: o XP das criaturas contra o que o grupo aguenta.</p>`;
   const vz=enc?`<button class="amendoa" data-poe${tem?'':' disabled'}>Pôr na luta<small>${tem?`${n.q} criatura${n.q>1?'s':''}${largo()?`, escondida${n.q>1?'s':''}`:''}`:'escolha uma criatura'}</small></button>`:`<button class="amendoa" data-prox>Próximo turno<small>${this.nome(this.prox())}</small></button>`;
   const L=largo();r.innerHTML=L?'':rec;r.hidden=L||enc||!(p||MZ.av.length);
-  e.innerHTML=`${L?`<div class="recs">${rec}</div>`:''}${vz}<div class="ir">${MZ.volta?'<button data-desfaz>Desfazer</button>':''}${enc?'<button data-modo="mesa">Voltar à luta</button>':'<button data-ant>Voltar<span> turno</span></button><button data-modo="enc"><span>Montar </span>encontro</button><button data-prepara><span>Preparar </span>mapa</button>'}</div>`},
+  e.innerHTML=`${L?`<div class="recs">${rec}</div>`:''}${vz}<div class="ir">${MZ.volta?'<button data-desfaz>Desfazer</button>':''}${enc?'<button data-modo="mesa">Voltar à luta</button>':'<button data-ant>Voltar<span> turno</span></button><button data-modo="enc"><span>Montar </span>encontro</button><button data-tela="monstros">Monstros</button><button data-prepara><span>Preparar </span>mapa</button>'}</div>`},
  /* ---- encontro: o nervo enche de sangue conforme pesa ---- */
  somaEnc(){let xp=0,q=0;for(const k in MZ.enc){xp+=BICHO(k).xp*MZ.enc[k];q+=MZ.enc[k]}const nv=[...Object.keys(MZ.grupo).filter(k=>MZ.grupo[k]).map(k=>GENTE[k].nv),...Array(MZ.outros).fill(11)];const lim=[0,1,2].map(j=>nv.reduce((s,n)=>s+FOLEGO[Math.min(12,n)-1][j],0));
   return{xp,q,lim,nome:!nv.length?'Sem grupo':!xp?'Vazio':xp<=lim[0]?'Baixa':xp<=lim[1]?'Moderada':xp<=lim[2]?'Alta':'Mortal',n:lim[2]?Math.min(1,xp/(lim[2]*1.25)):0}},
