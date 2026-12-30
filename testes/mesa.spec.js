@@ -1,6 +1,6 @@
 // Combate, mapa e avisos: o que cada pessoa vê e faz na mesa.
 const { test, expect } = require('@playwright/test');
-const { admin, assentada, conta, mesa, entra, abreCampanha, digita } = require('./apoio');
+const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, digita } = require('./apoio');
 
 // mesa com uma jogadora, um mapa mostrado e um combate com uma criatura
 async function comMapa() {
@@ -62,3 +62,21 @@ test('I2: no mapa, o token da criatura também não leva o nome verdadeiro', asy
   await expect.poll(tokens).toContain('Criatura 1');
   expect((await tokens()).join()).not.toContain('secreto');
 });
+
+for (const onde of ['na conta', 'na campanha'])
+  test(`I5: o status diz "Salvando" desde a primeira tecla (ficha ${onde})`, async ({ browser }) => {
+    const j = await conta('ana'), solta = fichaTeste('Solta');
+    if (onde == 'na conta') await admin.poe(`data/users/${j.uid}/${solta.id}`, solta); else await mesa(j);
+    const p = await entra(browser, j), nome = j.ficha ? j.ficha.v.nome : 'Solta';
+    await abreFicha(p, nome, 'eq');
+    await digita(p, '#f-mpp', '1');
+    await expect(p.locator('#est')).toHaveText(j.ficha ? 'Salvo na campanha' : 'Salvo neste navegador e na sua conta');
+    // digita e lê o status no mesmo instante
+    const logo = await p.evaluate(() => {
+      const c = document.querySelector('#f-mpp');
+      c.value = '2'; c.dispatchEvent(new Event('input', { bubbles: true }));
+      return document.querySelector('#est').textContent;
+    });
+    expect(logo).toMatch(/^Salvando na/);
+    await expect(p.locator('#est')).toHaveText(/^Salvo n/);
+  });

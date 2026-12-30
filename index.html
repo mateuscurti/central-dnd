@@ -3125,7 +3125,7 @@ function voltaF(f){const b=BASE[f.id];if(b){for(const a of ARR)f[a]=clone(b[a]);
 function gaveta(id){FK=FV+':'+id;BASE=lsj(BV+':'+id,null)||lsj(BV,{});FS=ler();const a=lsj(FV,null);if(a)for(const i in a)if(boa(a[i])&&(!FS[i]||a[i].at>FS[i].at))FS[i]=a[i];gravaLocal();if(local&&a)try{localStorage.removeItem(FV);localStorage.removeItem(BV)}catch{}}
 const pegaF=i=>FS[i]&&!FS[i].del?FS[i]:OS[i]||PVW[i]||null;
 const msgs={'':'Salvo neste navegador',ok:'Salvo neste navegador e na sua conta',indo:'Salvando na sua conta…',erro:'Salvo neste navegador. A cópia na sua conta falhou.'},msgM={'':'Salvo aqui. Esperando conexão com a campanha.',ok:'Salvo na campanha',indo:'Salvando na campanha…',erro:'Não salvou na campanha. Nova tentativa na próxima mudança.'};
-const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f))?'Não salva: só para ver':f&&f.camp?(ERRM[f.id]&&nuvemM!='indo'?ERRM[f.id].msg:msgM[nuvemM]):local?msgs[nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
+const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f))?'Não salva: só para ver':f&&f.camp?(ERRM[f.id]&&nuvemM!='indo'?ERRM[f.id].msg:msgM[filaM[f.id]&&DB&&NV=='ok'?'indo':nuvemM]):local?msgs[fila[f.id]&&col?'indo':nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
 function gravaLocal(){try{const d=ler();for(const i in d)if(!FS[i]||d[i].at>FS[i].at)FS[i]=d[i];if(Object.keys(FS).length)localStorage.setItem(FK,JSON.stringify(FS));else localStorage.getItem(FK);local=true}catch{local=false}}
 async function escoa(){if(rodando||!col)return;rodando=true;
  for(let i;(i=Object.keys(fila)[0]);){delete fila[i];nuvem='indo';estado();
@@ -3181,8 +3181,8 @@ async function escoaM(){if(rodM||!DB||NV!='ok'||VELHO)return;rodM=true;let pausa
 const AUTOEF={'u-cancao-da-lamina':'ef-lamina','u-furia':'ef-furia'},AUL={};
 function baseEf(f){if(f&&f.v&&!AUL[f.id])AUL[f.id]=Object.fromEntries(Object.keys(AUTOEF).map(k=>[k,+f.v[k]||0]))}
 function autoEf(f){if(!f||!f.v||!AUL[f.id])return;const o=AUL[f.id];for(const[k,e]of Object.entries(AUTOEF)){const n=+f.v[k]||0;if(n>o[k])f.v[e]=true;o[k]=n}}
-let tm,tmM;function salva(f){autoEf(f);const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();estado();
- if(f.camp&&!f.del){filaM[f.id]=1;clearTimeout(tmM);tmM=setTimeout(escoaM,350)}else if(meu){fila[f.id]=1;clearTimeout(tm);tm=setTimeout(escoa,900)}}
+let tm,tmM;function salva(f){autoEf(f);const meu=FS[f.id]===f;if(!meu&&OS[f.id]===f&&f.camp&&!podeG(f))return voltaF(f);f.at=Math.max(Date.now(),f.at+1);if(ERRM[f.id])ERRM[f.id].n=0;if(meu)hNota(f);if(meu)gravaLocal();
+ if(f.camp&&!f.del){filaM[f.id]=1;clearTimeout(tmM);tmM=setTimeout(escoaM,350)}else if(meu){fila[f.id]=1;clearTimeout(tm);tm=setTimeout(escoa,900)}estado()}
 addEventListener('pagehide',()=>{escoa();escoaM()});
 addEventListener('storage',e=>{if(e.key==FK)recebe(Object.values(ler()))});
 const boa=f=>f&&typeof f=='object'&&typeof f.id=='string'&&Number.isFinite(f.at)&&(f.del||f.v&&typeof f.v=='object'&&Array.isArray(f.atk)&&Array.isArray(f.mag));
