@@ -11,6 +11,7 @@ jobs:
         working-directory: testes
     steps:
       - uses: actions/checkout@v7
+        with: { fetch-depth: 0 } # os testes abrem também uma versão antiga do site
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - uses: actions/setup-node@v7
