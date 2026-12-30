@@ -156,3 +156,21 @@ test('I11: toda resistência escrita no código usa um tipo de dano que existe',
   expect(usados.length).toBeGreaterThan(5);
   expect(usados.filter(t => !tipos.includes(t))).toEqual([]);
 });
+
+test('I4: na campanha, cada um vê o nome dos colegas e o combate', async ({ browser }) => {
+  const { j, mestre, camp } = await comMapa(), nova = await conta('bia');
+  await Promise.all([mestre, j, nova].map(q => admin.poe('jogadores/' + q.uid, { nome: q.nome })));
+  const pm = await entra(browser, mestre), pj = await entra(browser, j);
+  await abreCampanha(pj, 'pers');
+  await expect(pj.locator('.mem')).toContainText(mestre.nome);
+  await pj.click('#cv-comb');
+  await expect(pj.locator('main')).toContainText('Boneco');
+  // quem entra depois também vê e é visto
+  const pn = await entra(browser, nova), cod = (await admin.le('campanhas/' + camp)).cod;
+  await pn.click('#nav [data-tab=campanhas]');
+  await pn.fill('#u-ccod', cod);
+  await pn.click('main button:has-text("Entrar")');
+  for (const q of [mestre, j]) await expect(pn.locator('.mem')).toContainText(q.nome);
+  await abreCampanha(pm, 'pers');
+  await expect(pm.locator('.mem')).toContainText(nova.nome);
+});

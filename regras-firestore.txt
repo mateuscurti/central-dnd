@@ -28,9 +28,9 @@ service cloud.firestore {
       allow create: if dentro() && request.resource.data.dono == eu();
       allow read, delete: if dentro() && donoSite();
     }
-    // Nome de cada jogador
+    // Nome de cada jogador: só a própria pessoa e o Painel. Os colegas leem o nome na campanha (campo nomes)
     match /jogadores/{pessoa} {
-      allow read: if dentro();
+      allow read: if dentro() && (eu() == pessoa || donoSite());
       allow write: if dentro() && eu() == pessoa;
     }
     // Campanhas: só quem está nela vê. Entra quem tem o código (ent[eu] igual ao cod)
@@ -42,6 +42,10 @@ service cloud.firestore {
       allow update: if dentro() && request.resource.data.dono == resource.data.dono && (
         resource.data.mestre == eu() || resource.data.dono == eu()
         || (membro() && resource.data.mestre == '' && request.resource.data.mestre == eu())
+        // quem está na campanha põe nela o próprio nome
+        || (membro() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nomes'])
+            && request.resource.data.nomes.diff(resource.data.get('nomes', {})).affectedKeys().hasOnly([eu()])
+            && request.resource.data.nomes[eu()] is string && request.resource.data.nomes[eu()].size() <= 40)
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem', 'ent'])
             && request.resource.data.get('mem', {}).diff(resource.data.get('mem', {})).affectedKeys().hasOnly([eu()])
             && request.resource.data.get('ent', {}).diff(resource.data.get('ent', {})).affectedKeys().hasOnly([eu()])
@@ -57,9 +61,9 @@ service cloud.firestore {
       allow create: if dentro() && manda(request.resource.data.camp);
       allow delete: if dentro() && manda(resource.data.camp);
     }
-    // Combate que os jogadores veem: só o mestre escreve
+    // Combate que os jogadores veem: só quem está na campanha lê; só o mestre escreve
     match /combates/{c} {
-      allow read: if dentro();
+      allow read: if dentro() && campanha(c).get('mem', {}).get(eu(), false) == true;
       allow write: if dentro() && manda(c);
     }
     // Fichas dentro de campanha: só quem está na campanha lê; o dono da ficha e o mestre mudam

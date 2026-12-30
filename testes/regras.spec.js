@@ -95,6 +95,21 @@ test.describe('Funciona hoje', () => {
     expect(await d.podeGravar(dentro.p.mapa, await admin.le(dentro.p.mapa))).toBe(NAO);
     expect(await leituras(d, fora.p, quais.slice(1))).toEqual(todas(quais.slice(1), NAO));
   });
+
+  test('I4: combate e nomes só para quem está na campanha; cada um põe só o próprio nome', async () => {
+    const { p, ana, bia, mestre } = await mesaCheia(), x = banco('estranho'), camp = await admin.le(p.camp);
+    expect(await leituras(x, p, ['combate', 'jogador'])).toEqual({ combate: NAO, jogador: NAO });
+    expect(await leituras(banco(bia.uid), p, ['combate', 'jogador'])).toEqual({ combate: OK, jogador: NAO });
+    expect(await leituras(banco(DONO_SITE), p, ['combate', 'jogador']), 'Painel').toEqual({ combate: NAO, jogador: OK });
+    expect(await banco(ana.uid).podeLer(p.jogador)).toBe(OK);
+    const com = nomes => ({ ...camp, nomes });
+    expect(await banco(ana.uid).podeGravar(p.camp, com({ [ana.uid]: 'Ana' }))).toBe(OK);
+    expect(await banco(bia.uid).podeGravar(p.camp, com({ [ana.uid]: 'Outro nome' }))).toBe(NAO);
+    expect(await banco(bia.uid).podeGravar(p.camp, { ...com({ [ana.uid]: 'Ana', [bia.uid]: 'Bia' }), nome: 'Mudou' })).toBe(NAO);
+    expect(await banco(bia.uid).podeGravar(p.camp, com({ [ana.uid]: 'Ana', [bia.uid]: 'Bia' }))).toBe(OK);
+    expect(await x.podeGravar(p.camp, com({ [ana.uid]: 'Ana', [bia.uid]: 'Bia', estranho: 'x' }))).toBe(NAO);
+    expect(await banco(mestre.uid).podeGravar(p.camp, com({}))).toBe(OK);
+  });
 });
 
 // a conta do dono do site é uma só: estes testes rodam em fila, para um não apagar a conta do outro
@@ -130,13 +145,6 @@ test.describe('Tela do dono do site', () => {
 });
 
 test.describe('Bug conhecido (falha esperada)', () => {
-  for (const [k, oque] of [['combate', 'o combate de uma mesa que não é dele'], ['jogador', 'o nome de jogadores que não conhece']])
-    test(`I4: estranho não lê ${oque}`, async () => {
-      const { p } = await mesaCheia(), r = await banco('estranho').podeLer(p[k]);
-      test.fail(true, 'I4');
-      expect(r).toBe(NAO);
-    });
-
   for (const [k, oque] of [['mapaOculto', 'mapa não mostrado'], ['imgOculta', 'imagem de mapa não mostrado'], ['ficha', 'a ficha inteira de um colega (a tela promete só o resumo)']])
     test(`I4: jogador não lê ${oque}`, async () => {
       const { p, bia } = await mesaCheia(), r = await banco(bia.uid).podeLer(p[k]);
