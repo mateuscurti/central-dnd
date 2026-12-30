@@ -164,4 +164,22 @@ async function confirma(p, acao, alvo) {
   await p.locator(`[data-m=${acao}][data-a="${alvo}"]`).first().dispatchEvent('click');
 }
 
-module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo };
+// mesa com um jogador e um combate já começado, visto pelo mestre
+async function combate(browser, jogadores = 1) {
+  const js = []; for (let i = 0; i < jogadores; i++) js.push(await conta('ana' + i));
+  const m = await mesa(...js), lista = `data/users/${m.mestre.uid}/lists/mestre/${m.camp}`;
+  await admin.poe(lista, { itens: [], cb: { rod: 1, vez: 'm1', log: [], ord: [
+    ...js.map(j => ({ k: 'j' + j.ficha.id, t: 'j', fid: j.ficha.id, ini: '12', cond: [] })), { k: 'm1', t: 'm', n: 'Boneco', pub: 'Boneco', pv: 20, pvm: 20, ca: '10', ini: '9', cond: [] }] } });
+  const pm = await entra(browser, m.mestre);
+  await abreCampanha(pm, 'comb');
+  await expect(pm.locator('main')).toContainText('Boneco');
+  await expect(pm.locator('main')).toContainText(js[0].ficha.v.nome);
+  return { ...m, js, j: js[0], lista, pm };
+}
+const golpe = (p, k, n, q = 'dano') => p.evaluate(([k, n, q]) => {
+  const i = document.querySelector('#u-q-' + k); i.value = n; i.dispatchEvent(new Event('input', { bubbles: true }));
+  document.querySelector(`[data-m=golpeC][data-a="${k},${q}"]`).click();
+}, [k, String(n), q]);
+const boneco = async lista => { const x = await admin.le(lista), e = x.cb.ord.find(e => e.k == 'm1'); return [e.pv, x.cb.log.length]; };
+
+module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco };
