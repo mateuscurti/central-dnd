@@ -3,8 +3,8 @@ const { execFileSync } = require('child_process');
 const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), PROJETO = 'demo-central', SITE = 'http://localhost:5000/';
 const BANCO = `http://127.0.0.1:8080/v1/projects/${PROJETO}/databases/(default)/documents/`;
-// o site como era antes dos ids nas fichas: quem ainda está com ele aberto não pode estragar nada
-const siteAntigo = () => execFileSync('git', ['show', '79bff31:index.html'], { cwd: RAIZ, maxBuffer: 1e8 });
+// o site como era em outro commit (true = antes dos ids nas fichas): quem ainda está com ele aberto não pode estragar nada
+const siteAntigo = v => execFileSync('git', ['show', (v === true ? '79bff31' : v) + ':index.html'], { cwd: RAIZ, maxBuffer: 1e8 });
 const SENHA = 'senha-de-teste';
 const DONO_SITE = /donoSite\(\) \{ return eu\(\) == '(\w+)'/.exec(fs.readFileSync(path.join(RAIZ, 'regras-firestore.txt'), 'utf8'))[1];
 
@@ -113,7 +113,7 @@ async function aparelho(browser, antigo) {
       if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${PROJETO}'}`));
       // só o necessário: o cofre e o livro do mestre nem são abertos
       const arq = { '/': 'index.html', '/version.txt': 'version.txt' }[url.pathname];
-      if (antigo && arq == 'index.html') return r.fulfill({ contentType: 'text/html', body: siteAntigo() });
+      if (antigo && arq == 'index.html') return r.fulfill({ contentType: 'text/html', body: siteAntigo(antigo) });
       return arq ? r.fulfill({ path: path.join(RAIZ, arq), contentType: arq == 'index.html' ? 'text/html' : 'text/plain' }) : r.fulfill({ status: 404 });
     }
     return r.abort();
