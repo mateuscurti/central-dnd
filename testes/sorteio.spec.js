@@ -9,7 +9,7 @@ const copia = x => JSON.parse(JSON.stringify(x));
 
 // o resto da página vira peça falsa: o banco é db.d, e perdeu() diz se a resposta do banco se perdeu no caminho
 const PECAS = `var FS={},BASE={},SAT={},OS={},MS={},EU={id:'u'},fila={},rodando=false,nuvem='',guardado='{}';
-const clone=x=>JSON.parse(JSON.stringify(x)),estado=()=>{},hBase=estado,mexeu=estado,setTimeout=estado,escoaM=estado,mxF=()=>0,juntaM=estado,SAI={};
+const clone=x=>JSON.parse(JSON.stringify(x)),estado=()=>{},hBase=estado,mexeu=estado,setTimeout=estado,clearTimeout=estado,escoaM=estado,guardaFila=estado,deuCerto=estado,mxF=()=>0,juntaM=estado,SAI={};let semNet=false;
 function gravaLocal(){guardado=JSON.stringify(Object.fromEntries(Object.entries(FS).map(([i,f])=>[i,comBase(f)])))}
 var col={doc:()=>({tx:async f=>{const o=f(db.d&&clone(db.d));if(o!==undefined)db.d=clone(o);if(perdeu())throw{code:'unavailable'}}})};`;
 const ACOES = `ap.edita=g=>{const f=FS.f;g(f);marca(f);f.at=Math.max(Date.now(),f.at+1);gravaLocal();fila.f=1};
