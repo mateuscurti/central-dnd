@@ -1,12 +1,22 @@
-/* Criaturas inventadas para o protótipo. Não são de livro nem da campanha. */
+/* Criaturas inventadas para o protótipo. Não são de livro nem da campanha.
+   ac: at = ataque contra a CA; cd = salvaguarda; v = quantas vezes; d = [dados, faces, soma]; rc = volta no d6 a partir de; dia = usos por dia.
+   pele: [pele, linha, sombra, beirada] do olho dela. */
 const BICHOS=[
- {id:'sineiro',n:'Sineiro',tipo:'Constructo Grande',nd:'8',xp:3900,ca:17,pv:140,ini:2,pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3'],res:['trovejante'],imu:['venenoso'],vul:[],ac:[['Badalada','Dois ataques, +8, 1,5 m. 3d8+5 contundente cada.'],['Dobre (recarga 5–6)','Cone de 9 m, Constituição CD 16. 6d8 trovejante e fica Surdo; metade se passar.']],re:[['Eco','Quando erram um ataque nele, o som volta: 2d8 trovejante em quem atacou.']]},
- {id:'afogado',n:'Afogado',tipo:'Morto-vivo Médio',nd:'5',xp:1800,ca:15,pv:92,ini:-1,pup:'Transmutação',iris:['#8fae6b','#38522a','#dcebb8'],res:['ígneo'],imu:['venenoso'],vul:['elétrico'],ac:[['Agarrão molhado','Dois ataques, +7, 1,5 m. 2d8+4 contundente e o alvo fica Contido, CD 15 para sair.'],['Puxar para o fundo','Só em quem está Contido. Constituição CD 15 ou 4d8 gélido.']],re:[]},
- {id:'lodo',n:'Lodo Cego',tipo:'Limo Grande',nd:'3',xp:700,ca:8,pv:76,ini:-3,pup:'Necromancia',iris:['#d9c24a','#5f5212','#f7eeb0'],res:['ácido'],imu:['psíquico'],vul:['gélido'],ac:[['Escorrer','+5, 1,5 m. 2d6+3 ácido. Passa por fresta de 3 cm.']],re:[['Partir em dois','Levou corte e tem 20 PV ou mais: vira dois, cada um com metade.']]},
- {id:'cao',n:'Cão de Cinza',tipo:'Elemental Médio',nd:'2',xp:450,ca:13,pv:39,ini:3,pup:'fenda',iris:['#ff8d5c','#7c2716','#ffe0c4'],res:[],imu:['ígneo'],vul:['gélido'],ac:[['Mordida','+5, 1,5 m. 1d8+3 perfurante mais 1d6 ígneo.']],re:[['Virar fumaça','Some e aparece a 3 m quando um ataque erra.']]},
- {id:'carranca',n:'Carranca',tipo:'Constructo Médio',nd:'4',xp:1100,ca:16,pv:68,ini:0,pup:'bode',iris:['#7fb7d6','#1f4a66','#d9f0fb'],res:['cortante'],imu:['venenoso'],vul:['trovejante'],ac:[['Cuspe do rio','+6, 18 m. 3d6+3 contundente.'],['Encarar','Sabedoria CD 14 ou fica Amedrontado até o fim do próximo turno.']],re:[]},
- {id:'dentista',n:'Coletor de Dentes',tipo:'Fada Média',nd:'6',xp:2300,ca:15,pv:97,ini:4,pup:'Encantamento',iris:['#e58ac0','#6d1f52','#fbdcee'],res:[],imu:[],vul:[],ac:[['Alicate','Três ataques, +8, 1,5 m. 1d10+4 perfurante.'],['Sorriso emprestado','Carisma CD 15 ou fica Enfeitiçado por 1 minuto.']],re:[['Recuar','Anda 4,5 m sem provocar quando alguém chega perto.']]},
- {id:'mae',n:'Mãe do Lodo',tipo:'Limo Enorme',nd:'9',xp:5000,ca:11,pv:184,ini:-2,pup:'Necromancia',iris:['#c9a53a','#4f3d0c','#f5e6ac'],res:['ácido','contundente'],imu:['psíquico'],vul:['gélido'],ac:[['Engolir','+9, 3 m. 4d8+5 ácido e o alvo fica dentro dela.'],['Parir lodo (1 por dia)','Surge um Lodo Cego a até 3 m.']],re:[]}
+ {id:'sineiro',n:'Sineiro',tipo:'Constructo Grande',nd:'8',xp:3900,ca:17,pv:140,ini:2,pup:'redonda',iris:['#e0b56a','#6b431c','#fff0c9'],pele:['#4a4a5c','#8587a0','#24242f','#c9b48e'],res:['trovejante'],imu:['venenoso'],vul:[],
+  ac:[{n:'Badalada',at:8,v:2,d:[3,8,5],tp:'contundente',alc:'1,5 m'},{n:'Dobre',cd:16,sv:'Constituição',d:[6,8,0],tp:'trovejante',meia:1,alc:'cone de 9 m',cond:'Surdo',rc:5}],
+  re:[['Eco','Erraram um ataque nele: quem atacou leva 2d8 trovejante.']]},
+ {id:'afogado',n:'Afogado',tipo:'Morto-vivo Médio',nd:'5',xp:1800,ca:15,pv:92,ini:-1,pup:'Transmutação',iris:['#a9cf7c','#38522a','#eaf6c8'],pele:['#1f4a4c','#4d8c86','#0c2527','#9fc2a4'],res:['ígneo'],imu:['venenoso'],vul:['elétrico'],
+  ac:[{n:'Agarrão molhado',at:7,v:2,d:[2,8,4],tp:'contundente',alc:'1,5 m',cond:'Contido',sai:'CD 15 para sair'},{n:'Puxar para o fundo',cd:15,sv:'Constituição',d:[4,8,0],tp:'gélido',alc:'só em quem está Contido'}],re:[]},
+ {id:'lodo',n:'Lodo Cego',tipo:'Limo Grande',nd:'3',xp:700,ca:8,pv:76,ini:-3,pup:'Necromancia',iris:['#e6cf55','#5f5212','#f7eeb0'],pele:['#4c4a1c','#8f8a3c','#26250c','#c9c27a'],res:['ácido'],imu:['psíquico'],vul:['gélido'],
+  ac:[{n:'Escorrer',at:5,d:[2,6,3],tp:'ácido',alc:'1,5 m'}],re:[['Partir em dois','Levou corte com 20 PV ou mais: vira dois, cada um com metade.']]},
+ {id:'cao',n:'Cão de Cinza',tipo:'Elemental Médio',nd:'2',xp:450,ca:13,pv:39,ini:3,pup:'fenda',iris:['#ff8d5c','#7c2716','#ffe0c4'],pele:['#3a3336','#7a6a68','#1b1718','#c08a78'],res:[],imu:['ígneo'],vul:['gélido'],
+  ac:[{n:'Mordida',at:5,d:[2,8,3],tp:'perfurante e ígneo',alc:'1,5 m'}],re:[['Virar fumaça','Erraram um ataque: ele some e aparece a 3 m.']]},
+ {id:'carranca',n:'Carranca',tipo:'Constructo Médio',nd:'4',xp:1100,ca:16,pv:68,ini:0,pup:'bode',iris:['#8fcbec','#1f4a66','#d9f0fb'],pele:['#5a3324','#a06a4a','#2d1810','#d8a37e'],res:['cortante'],imu:['venenoso'],vul:['trovejante'],
+  ac:[{n:'Cuspe do rio',at:6,d:[3,6,3],tp:'contundente',alc:'18 m'},{n:'Encarar',cd:14,sv:'Sabedoria',alc:'9 m, um alvo',cond:'Amedrontado'}],re:[]},
+ {id:'dentista',n:'Coletor de Dentes',tipo:'Fada Média',nd:'6',xp:2300,ca:15,pv:97,ini:4,pup:'Encantamento',iris:['#f09aca','#6d1f52','#fbdcee'],pele:['#2c3f63','#6a83b0','#131d31','#e0b9d0'],res:[],imu:[],vul:[],
+  ac:[{n:'Alicate',at:8,v:3,d:[1,10,4],tp:'perfurante',alc:'1,5 m'},{n:'Sorriso emprestado',cd:15,sv:'Carisma',alc:'9 m, um alvo',cond:'Enfeitiçado'}],re:[['Recuar','Alguém chegou perto: anda 4,5 m sem provocar.']]},
+ {id:'mae',n:'Mãe do Lodo',tipo:'Limo Enorme',nd:'9',xp:5000,ca:11,pv:184,ini:-2,pup:'Necromancia',iris:['#f0c24a','#5a430a','#fbeeb8'],pele:['#3d3a10','#857c30','#1c1a05','#bda94e'],res:['ácido','contundente'],imu:['psíquico'],vul:['gélido'],
+  ac:[{n:'Engolir',at:9,d:[4,8,5],tp:'ácido',alc:'3 m',cond:'Contido'},{n:'Parir lodo',cria:'lodo',dia:1,alc:'até 3 m'}],re:[]}
 ];
 const BICHO=id=>BICHOS.find(b=>b.id==id);
 /* XP que cada personagem aguenta, por nível, em dificuldade baixa, moderada e alta */

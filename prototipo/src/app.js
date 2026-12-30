@@ -35,7 +35,7 @@ const Combate={
   if(C.lista){this.lente(w,h);return}
   const s=L?Math.min(w*.205,h*(h<740?.285:.305)):Math.min(w*.36,h*.135);
   if(!C.sel){Olho.pupila(this.p.pup);Olho.materia(0)}
-  Olho.camera({cx:L?w*.53:w*.5,cy:L?h*.462:52+62+s*.80,s,tilt:L?.05:.03,w:1.95,r:.6});
+  Olho.camera({cx:L?w*.53:w*.5,cy:L?h*.462:52+62+s*.80,s,tilt:L?.05:.03,w:L?Math.min(2.5,Math.max(1.95,w*.375/s)):1.95,r:.6});
   Olho.vai({calmo:.3,brilho:1,vinco:.42,ps:C.sel?.8:1,sangue:this.sangue(),...this.palpebra()});this.mira()},
  sangue(){return Math.max(0,1-this.p.pv/this.p.max)*1.1},
  /* a pupila abre até engolir o olho: a lista mora no escuro */
@@ -94,11 +94,14 @@ const Combate={
   const pos=(e,p)=>{e.style.setProperty('--x',p[0].toFixed(1)+'px');e.style.setProperty('--y',p[1].toFixed(1)+'px')};
   /* cada rótulo ocupa a largura que tem; a sobra vira respiro */
   const reparte=(els,ini,fim,min)=>{const l=els.map(e=>e.offsetWidth),soma=l.reduce((a,b)=>a+b,0),g=Math.min(Math.max(min,(fim-ini-soma)/Math.max(1,els.length-1)),w*.09);let x=ini+Math.max(0,(fim-ini-soma-g*(els.length-1))/2);return l.map(v=>{const p=x;x+=v+g;return p})};
-  const cil=$$('.cilio',c),px0=L?reparte(cil,Math.max(S.cx-S.s*1.62,w<1200?236:0),Math.min(S.cx+S.s*1.78,w-(w<1200?72:24)),w<1200?6:14):cil.map((e,i)=>S.cx+(-1+i*.5)*(w*.5-46));
+  const cil=$$('.cilio',c),px0=L?reparte(cil,Math.max(S.cx-S.s*S.w*.83,w<1200?236:h<800?250:0),Math.min(S.cx+S.s*S.w*.91,w-(w<1200?72:24)),w<1200?6:14):cil.map((e,i)=>S.cx+(-1+i*.5)*(w*.5-46));
   const G=this.g={L,u,xs:px0.map((v,i)=>(v+(L?34:0)-S.cx)/S.s/1.07),cs:[],xa:[],as:[]};
   cil.forEach((e,i)=>{const x=G.xs[i],kt=(L?.21:.13)+(L&&x<-.9?.03:0);G.cs.push([e.classList.contains('mira'),e.classList.contains('vez'),kt]);pos(e,B(x+x*.07,kt+(L?(x<-.9?.1:.085):.16),true,op))});
   const AB=$$('.acoes button',c);
-  if(L&&AB.length){G.xa=reparte(AB,Math.max(w<1200?262:300,S.cx-S.s*1.5),Math.min(w-(w<1200?22:60),S.cx+S.s*2.02),w<1200?10:w<1400?26:42).map(v=>(v-13*u-S.cx)/S.s);AB.forEach((e,i)=>{const x=G.xa[i],b=B(x,.13,false,op),b2=B(x+.35,.13,false,op),an=Math.atan2(b2[1]-b[1],b2[0]-b[0])*.6;pos(e,[b[0]+13*u,b[1]+2]);e.style.setProperty('--a',an.toFixed(3)+'rad');G.as.push(e.classList.contains('on')?'on':e.classList.contains('gasta')?'':'c')})}
+  if(L&&AB.length){/* todo cílio nasce na pálpebra: o último rótulo pode sair do olho, a raiz dele não. Se não couber, os nomes quebram em duas linhas */
+   const P=S.s*S.w*.80,ini=Math.max(w<1200?262:300,S.cx-P),ac=$('.acoes',c),fim=()=>Math.min(w-20,S.cx+P+AB.at(-1).offsetWidth);let vao=30;
+   ac.classList.remove('quebra');const soma=()=>AB.reduce((a,e)=>a+e.offsetWidth,0);if(soma()+vao*(AB.length-1)>fim()-ini)ac.classList.add('quebra');vao=Math.min(vao,Math.max(4,(fim()-ini-soma())/Math.max(1,AB.length-1)));
+   G.xa=reparte(AB,ini,fim(),vao).map(v=>(v-13*u-S.cx)/S.s);AB.forEach((e,i)=>{const x=G.xa[i],b=B(x,.13,false,op),b2=B(x+.35,.13,false,op),an=Math.atan2(b2[1]-b[1],b2[0]-b[0])*.6;pos(e,[b[0]+13*u,b[1]+2]);e.style.setProperty('--a',an.toFixed(3)+'rad');G.as.push(e.classList.contains('on')?'on':e.classList.contains('gasta')?'':'c')})}
   this.colo();this.fios();Olho.mexeu=()=>tela=='combate'&&this.fios();
   const y=B(0,0,false,op)[1];c.style.setProperty('--vy',Math.round(y+(h<800?50:60))+'px');
   const E=$('.placa.esq',c),D=$('.placa.dir',c),g=Math.max(34,S.s*.2);E.style.setProperty('--g',g+'px');D.style.setProperty('--g',g+'px');

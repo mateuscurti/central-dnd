@@ -6,12 +6,12 @@ Leia este arquivo e o `LEIA-ME.md`. Todo o trabalho está na branch `claude/rela
 - Só protótipo, só em `prototipo/`, com dados inventados. Não mexer no `index.html`, nos testes nem nas regras da central. Sem Firebase, sem merge, sem publicar.
 - Nada de monstros, itens secretos ou spoilers da campanha: tudo que aparecer é inventado.
 - PC primeiro, celular funcionando bem. Agir no combate em até 2 cliques. Nenhuma animação faz esperar.
-- Textos curtos, em português do Brasil, como um mestre falaria. Texto claro sobre fundo liso: ele achou a primeira versão do combate um pouco apagada e bagunçada.
+- Textos curtos, em português do Brasil, como um mestre falaria. Texto claro sobre fundo liso: ele achou a primeira versão do combate um pouco apagada e bagunçada. Também se perde quando a tela é muito texto do mesmo tamanho: precisa de hierarquia forte e uma coisa por vez.
 - Não perguntar sobre gosto: decidir e mostrar. Não pode ter cara de IA nem clichê de fantasia (pergaminho, dourado, moldura medieval).
 - Skills: `/impeccable` manda no visual, `/design-motion-principles` nas animações.
 
 ## Aprovado
-Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre foi feito depois e ainda espera a opinião dele. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
+Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre ele gostou, mas pediu ficha de criatura mais clara, ataques do mestre e cílios dentro do olho. Os três foram feitos e esperam a opinião dele. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
 
 ## Próximo passo
 Desenhar as telas que faltam, no mesmo mundo (a central é um olho só; navegar é chegar mais perto dele), cada uma com composição própria:

@@ -23,7 +23,7 @@ Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 
 **Mapa.** `Preparar mapa` é o lado do mestre: troca a imagem, acerta a grade e risca salas, paredes e portas, que fazem a sombra. A imagem não sai do aparelho e some ao recarregar.
 
-**Mestre.** O disco do meio é quem joga, ou quem você tocar: digite o número e escolha Dano, Curar ou Temporário. Magia lançada por jogador chega com `Falhou` e `Passou` ao lado de cada alvo, já com resistência na conta. `Montar encontro` enche o disco conforme a luta pesa. As criaturas são inventadas (`src/bichos.js`). A vida é a mesma da tela de combate, mas o turno do painel ainda não anda junto com o dela.
+**Mestre.** O disco do meio é quem joga, ou quem você tocar: digite o número e escolha Dano, Curar ou Temporário. Magia lançada por jogador chega com `Falhou` e `Passou` ao lado de cada alvo, já com resistência na conta. Na vez da criatura, o disco vira os ataques dela: toque no ataque e em quem ela vai acertar, e a conta sai com o d20, a CA e o dano. Ataque em área abre `Falhou` e `Passou` para cada um. `Ficha` abre o olho da criatura, com Ataques, Condições e Na mesa separados. `Montar encontro` enche o disco conforme a luta pesa. As criaturas são inventadas (`src/bichos.js`). A vida é a mesma da tela de combate, mas o turno do painel ainda não anda junto com o dela.
 
 **Teclado:** letras abrem a busca de ações no combate, `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa. No mestre: números e `Enter` dão dano, `N` passa o turno, setas trocam de pessoa.
 
