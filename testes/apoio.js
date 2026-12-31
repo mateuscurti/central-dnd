@@ -142,8 +142,11 @@ async function abreFicha(p, nome, aba) {
   await p.click('#fa-' + aba);
 }
 async function abreCampanha(p, aba) {
+  // no visual novo, dentro da campanha, o menu do topo já é o dela
+  const dentro = p.locator(`html.nv #topo [data-m=aba][data-a=${aba}]`).first();
+  if (await dentro.isVisible()) return dentro.click();
   await p.click('#nav [data-tab=campanhas]');
-  const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator('#cv-' + aba);
+  const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator(`#cv-${aba}, html.nv [data-m=aba][data-a=${aba}]`).first();
   await expect(cartao.or(abas).first()).toBeVisible();
   if (!await abas.isVisible()) await cartao.click();
   await abas.click();
@@ -182,4 +185,26 @@ const golpe = (p, k, n, q = 'dano') => p.evaluate(([k, n, q]) => {
 }, [k, String(n), q]);
 const boneco = async lista => { const x = await admin.le(lista), e = x.cb.ord.find(e => e.k == 'm1'); return [e.pv, x.cb.log.length]; };
 
-module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco };
+// ---------- visual novo ----------
+const TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
+// O mesmo aparelho dos outros testes, com o visual ligado e a pasta novo/ servida. "Reduzir movimento" deixa o olho parado.
+const comNovo = (browser, opcoes = {}) => ({
+  newContext: async () => {
+    const c = await browser.newContext({ reducedMotion: 'reduce', ...opcoes }), rota = c.route.bind(c);
+    await c.addInitScript(() => { try { localStorage.setItem('central-visual', 'novo'); } catch {} });
+    // na tela inicial os nomes grandes são o menu, e o de cima some; os ajudantes dos testes clicam no de cima
+    await c.addInitScript(() => addEventListener('DOMContentLoaded', () => setTimeout(() => { const s = document.createElement('style'); s.textContent = 'body[data-tela=inicio] #nav{visibility:visible!important}'; document.head.append(s); }, 0)));
+    let feito = false;
+    c.route = async (...a) => {
+      await rota(...a);
+      if (feito) return; feito = true;
+      await rota(u => u.pathname.startsWith('/novo/'), r => {
+        const arq = path.join(RAIZ, new URL(r.request().url()).pathname);
+        return fs.existsSync(arq) ? r.fulfill({ body: fs.readFileSync(arq), contentType: TIPO[arq.split('.').pop()] }) : r.fulfill({ status: 404 });
+      });
+    };
+    return c;
+  },
+});
+
+module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco, comNovo };

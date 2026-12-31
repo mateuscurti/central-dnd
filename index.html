@@ -4050,11 +4050,18 @@ addEventListener('change',e=>{if(e.target.matches('[data-mpseg]')&&MV){MV.segue=
 const mpCores=[['#b3261e','Vermelho'],['#2d5fa8','Azul'],['#2f6b3a','Verde'],['#a8841a','Dourado'],['#6b3a8a','Roxo'],['#444','Cinza']];
 
 // o papel pode mudar com o mapa aberto; se o banco ainda não souber da troca, tenta de novo
-function ouveOc(c){if(!mpManda(c)){if(TKOU[c]){TKOU[c]();delete TKOU[c];delete TKO[c]}return}if(TKOU[c])return;
- TKOU[c]=DB.collection('campanhas/'+c+'/tokoc').onSnapshot(s=>{TKO[c]={};s.docs.forEach(d=>TKO[c][d.id]=d.data()||{});mpPinta()},()=>{delete TKOU[c];setTimeout(()=>ouveOc(c),3000)})}
+function ouveOc(c){if(!mpManda(c)){if(TKOU[c]){TKOU[c]();delete TKOU[c];delete TKO[c];delete OCQ[c];delete OCV[c+'/tokoc']}return}if(TKOU[c])return;
+ TKOU[c]=DB.collection('campanhas/'+c+'/tokoc').onSnapshot(s=>{TKO[c]={};s.docs.forEach(d=>TKO[c][d.id]=d.data()||{});mpOcVai(c,'tokoc',s);mpPinta()},()=>{delete TKOU[c];setTimeout(()=>ouveOc(c),3000)})}
+// criatura do combate escondida ou revelada: os tokens dela, em qualquer mapa, vão junto. OCQ espera os tokens chegarem do banco
+const OCQ={},OCV={};
+function mpVira(c,id,oc){const de=(oc?TKS:TKO)[c]||{},o=de[id];if(!o)return;delete de[id];((oc?TKO:TKS)[c]||={})[id]=o;o.at=Date.now();const p='campanhas/'+c+'/',[a,b]=oc?['tokoc/','tokens/']:['tokens/','tokoc/'];
+ Promise.all([grava(p+a+id,'set',{...o}),grava(p+b+id,'delete')]).catch(()=>{})}
+function mpOculta(c,k,oc){(OCQ[c]||={})[k]=oc;ouveMapa(c);mpOcVai(c)}
+function mpOcVai(c,col,s){if(col&&!s.metadata.fromCache)OCV[c+'/'+col]=1;const l=OCQ[c];if(!l||!OCV[c+'/tokens']||!OCV[c+'/tokoc'])return;delete OCQ[c];
+ for(const k in l)for(const[id,t]of Object.entries((l[k]?TKS:TKO)[c]||{}))if(t.cb==k)mpVira(c,id,l[k])}
 function ouveMapa(c){if(!DB||NV!='ok')return;ouveOc(c);if(MPU[c])return;MPU[c]=1;const liga=(q,f)=>DB.collection('campanhas/'+c+'/'+q).onSnapshot(f,()=>setTimeout(()=>CP_[c]?liga(q,f):delete MPU[c],5000));
  liga('mapas',s=>{MPS[c]={};s.docs.forEach(d=>MPS[c][d.id]=d.data()||{});if(S.tab=='campanhas'&&S.camp==c&&S.cv=='mapa')mpRedes()});
- liga('tokens',s=>{const k0=Object.keys(TKS[c]||{}).sort().join();TKS[c]={};s.docs.forEach(d=>TKS[c][d.id]=d.data()||{});mpPinta();if(k0!=Object.keys(TKS[c]).sort().join()&&S.tab=='campanhas'&&S.camp==c&&S.cv=='mapa')mpRedes()});
+ liga('tokens',s=>{const k0=Object.keys(TKS[c]||{}).sort().join();TKS[c]={};s.docs.forEach(d=>TKS[c][d.id]=d.data()||{});mpOcVai(c,'tokens',s);mpPinta();if(k0!=Object.keys(TKS[c]).sort().join()&&S.tab=='campanhas'&&S.camp==c&&S.cv=='mapa')mpRedes()});
  const vi={};liga('pings',s=>{for(const d of s.docs){const p=d.data()||{},at=+p.at||0;if(d.id==EU.id||vi[d.id]===at){vi[d.id]=at;continue}const novo=vi[d.id]!==undefined||Date.now()-at<8000;vi[d.id]=at;if(novo&&Date.now()-at<15000&&MV&&MV.c==c)mpMostraPing(p)}})}
 // a tela toda é refeita de vez em quando; durante um toque no mapa isso espera o dedo sair
 const mpRedes=()=>{if(MV&&MV.ptr&&MV.ptr.size){MV.pend=1;return}redes()};
@@ -4241,8 +4248,7 @@ function clicaMapa(m,a,c){if(!/^mp/.test(m))return false;const x=c&&mpVendo(c),m
  const t=mpToks(c,x.id).find(t=>t.id==(a||'').split(',')[0]);if(!t)return true;const col=t.oc?'tokoc':'tokens';
  if(m=='mptam'){const n=Math.max(1,Math.min(4,(+t.t||1)+(+a.split(',')[1])));((t.oc?TKO:TKS)[c][t.id]||{}).t=n;grava('campanhas/'+c+'/'+col+'/'+t.id,'update',{t:n,at:Date.now()}).catch(()=>{});redes();return true}
  if(m=='mptira'){V.conf='';delete(t.oc?TKO:TKS)[c][t.id];MV.sel='';grava('campanhas/'+c+'/'+col+'/'+t.id,'delete').catch(()=>{});redes();return true}
- if(m=='mpoc'){const o={...(t.oc?TKO:TKS)[c][t.id]};delete(t.oc?TKO:TKS)[c][t.id];(t.oc?TKS:TKO)[c]||={};(t.oc?TKS:TKO)[c][t.id]=o;o.at=Date.now();
-  Promise.all([grava('campanhas/'+c+'/'+(t.oc?'tokens':'tokoc')+'/'+t.id,'set',{...o}),grava('campanhas/'+c+'/'+col+'/'+t.id,'delete')]).catch(()=>{});redes();return true}
+ if(m=='mpoc'){const e=t.cb&&ehM(c)&&mz(c).cb&&acha1(c,t.cb);mpVira(c,t.id,!t.oc);if(e&&!!e.oc==t.oc)ocE(c,e,!t.oc);redes();return true}
  return true}
 addEventListener('resize',()=>{if(MV&&MV.cv&&MV.cv.isConnected){mpTam();mpPinta()}});
 // guarda a imagem na hora da escolha: a tela se refaz a cada mudança da mesa e troca o campo, até com a galeria do celular aberta
@@ -4949,7 +4955,7 @@ function pubCb(c){const z=mz(c),cb=z.cb;
 // guarda como o combate (z) e as fichas (f) estavam antes da ação do mestre e, quando ela termina, como ficaram (d e o segundo de cada f)
 // tudo que acontece no mesmo toque é uma ação só ("Todos falharam" mexe em vários)
 const fundo=c=>{if(volta&&volta.c==c&&!volta.d)return;mz(c).apl||=[];const a=volta={c,z:clone(mz(c)),f:{}};queueMicrotask(()=>{a.d=clone(mz(c));for(const i in a.f){const f=pegaF(i);if(f)a.f[i][1]=clone(f.v)}})};
-function desfazCb(c){const{z:a,d,f}=volta,z=mz(c),x=junta3(d,a,clone(z));z.cb=x.cb;z.apl=x.apl;for(const i in f){const g=pegaF(i);if(g&&f[i][1]){desfazF(g,{v:f[i][1]},{v:f[i][0]});salva(g)}}volta=null;gravaCb(c)}
+function desfazCb(c){const{z:a,d,f}=volta,z=mz(c),x=junta3(d,a,clone(z)),oc0=new Map((z.cb?.ord||[]).map(e=>[e.k,!!e.oc]));z.cb=x.cb;for(const e of z.cb?.ord||[])if(oc0.has(e.k)&&oc0.get(e.k)!=!!e.oc)mpOculta(c,e.k,!!e.oc);z.apl=x.apl;for(const i in f){const g=pegaF(i);if(g&&f[i][1]){desfazF(g,{v:f[i][1]},{v:f[i][0]});salva(g)}}volta=null;gravaCb(c)}
 function anota(c,al,t){const cb=mz(c).cb;if(!cb)return;const e=cb.ord.find(x=>x.k==cb.vez);(cb.log||=[]).push([cb.rod,e&&e!=al?nomeC(e):'',nomeC(al),t,al.k]);if(cb.log.length>300)cb.log.shift()}
 const formCr=()=>`<details class="it" data-it="addc"${FO.has('addc')?' open':''}><summary><b>Adicionar criatura</b></summary><div class="itb"><form data-form="criat" class="lin">${u('mn','Nome da criatura',{l:'crl',p:'Digite ou busque'})}${u('mq','Quantas',{n:1,v:'1'})}${u('mp','PV de cada',{n:1})}${u('mc','CA',{n:1})}${u('mi','Iniciativa rolada',{n:1})}${u('mo','Nome que os jogadores veem',{p:'Vazio: Criatura 1, 2, 3…'})}<label class="ck"><input type="checkbox" data-u="moc" id="u-moc"${V.moc?' checked':''}>Escondida dos jogadores</label><button class="btn hot">Adicionar</button></form><datalist id="crl">${criats().map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist>${(x=>x?`<p class="cnt">Ficha encontrada: role 1d20 ${sn(x.ini)} para a iniciativa${V.mi?'':`, ou use ${10+x.ini}`}.</p>`:'')(V.mn&&achaCr({ci:V.mci,cr:V.mn}))}${V.erroC?`<p class="er" role="alert">${V.erroC}</p>`:''}<p class="cnt">A busca tem os seus monstros e os que já vêm na Central. Para colocar mais, use a aba Monstros.</p></div></details>`;
 function combM(c){const cb=mz(c).cb,fs=naCamp(c);if(NV!='ok')return'';if(cb)queueMicrotask(()=>autoIni(c));if(podeLivro()&&!LV.st)setTimeout(abreLivro,0);
@@ -5100,6 +5106,7 @@ function clicaMon(m,a,c){
 // --- o que cada botão faz ---
 const guarda=()=>{if(['ficha','campanhas'].includes(S.tab)&&!S.q)lsg('central-onde',{tab:S.tab,ficha:S.ficha,fa:FAi==S.ficha?FA:'',camp:S.camp,cv:S.cv,at:Date.now()});else if(S.tab=='inicio')lsg('central-onde',{})};
 const vaiT=(t,o={})=>{Object.assign(S,{tab:t,q:''},o);$('#q').value='';V.conf='';history.replaceState(null,'',location.pathname+location.search);draw();scrollTo(0,0)};
+function ocE(c,e,oc){fundo(c);e.oc=oc;gravaCb(c);mpOculta(c,e.k,oc)}
 function acha1(c,k){return mz(c).cb.ord.find(e=>e.k==k)}
 function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)?mz(c):null;if(m!='conf')V.conf='';if(clicaConv(m,a,c))return;if(clicaMapa(m,a,c))return;if(clicaPend(m,a,c))return;
  if(m=='camp')return vaiT('campanhas',{camp:a,cv:CB[a]&&CB[a].on?'comb':'pers'});if(m=='vercb')return vaiT('campanhas',{camp:a,cv:'comb'});if(m=='camps')return vaiT('campanhas',{camp:''});if(m=='inicio')return vaiT('inicio');
@@ -5128,7 +5135,7 @@ function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)
  else if(m=='prox'||m=='ant'){fundo(c);const l=ordem(z.cb),vivo=e=>e.t=='j'||e.pv>0,cb=z.cb,vz0=cb.vez,rd0=cb.rod;if(!cb.rod){const e=l.find(vivo);if(e){cb.rod=1;cb.vez=e.k}}else{const d=m=='prox'?1:-1;let i=l.findIndex(e=>e.k==cb.vez),r=cb.rod;for(let g=0;g<l.length;g++){i+=d;if(i>=l.length){i=0;r++}else if(i<0){if(r<2){i=0;break}i=l.length-1;r--}if(vivo(l[i]))break}if(l[i]&&vivo(l[i])){cb.vez=l[i].k;cb.rod=r}}if(m=='prox'&&(cb.vez!=vz0||cb.rod!=rd0))passaT(c,rd0?vz0:'',cb.vez);gravaCb(c)}
  else if(m=='golpeC'){const[k,q]=a.split(','),e=acha1(c,k);if(e.t=='j')bate(e.fid,q,k);else{const n=Math.abs(REG.nu(V['q-'+k])||0);if(!n)return $('#u-q-'+k)?.focus();fundo(c);const pv0=+e.pv,v={pv:String(e.pv),pvtemp:String(e.tmp||0)},t=golpe(v,+e.pvm,q,n);e.pv=VZ(v.pv)?+e.pvm:+v.pv;e.tmp=+v.pvtemp||0;anota(c,e,t.replace(/ Você está com 0 PV\./,' Caiu.').replace(/\.$/,''));posDano(c,e,q,n,pv0);delete V['q-'+k];gravaCb(c)}}
  else if(m=='cond'){const[k,x]=a.split(','),e=acha1(c,k),l=e.cond||[];fundo(c);e.cond=l.includes(x)?l.filter(y=>y!=x):[...l,x];if(e.cp)delete e.cp[x];anota(c,e,(l.includes(x)?'deixou de estar ':'ficou ')+(x=='Concentração'?'com ':'')+x.toLowerCase());gravaCb(c)}
- else if(m=='oc'){const e=acha1(c,a);fundo(c);e.oc=!e.oc;gravaCb(c)}
+ else if(m=='oc'){const e=acha1(c,a);ocE(c,e,!e.oc)}
  else if(m=='revN'){const e=acha1(c,a);fundo(c);e.pub=e.n;gravaCb(c)}
  else if(m=='cbTira'){fundo(c);if(z.cb.vez==a){const l=ordem(z.cb),i=l.findIndex(e=>e.k==a);z.cb.vez=l.length>1?l[(i+1)%l.length].k:''}z.cb.ord=z.cb.ord.filter(e=>e.k!=a);gravaCb(c)}
  else if(m=='cbMais'){z.cb.ord.push({k:'j'+a,t:'j',fid:a,ini:''});gravaCb(c)}
