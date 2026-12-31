@@ -1,6 +1,8 @@
 // Desfazer tira só o efeito daquela ação. O que outra pessoa mudou depois continua.
 const { test, expect } = require('@playwright/test');
 const { admin, conta, mesa, entra, abreFicha, mestreAbre, digita, combate, golpe, boneco } = require('./apoio');
+// aba aberta continua sincronizando e pesa nos testes seguintes
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 const vida = async j => (await admin.le(j.caminho)).v.pv ?? 'cheia';
 const espera = (j, pv) => expect.poll(() => vida(j)).toBe(pv);

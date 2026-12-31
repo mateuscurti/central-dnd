@@ -1,0 +1,26 @@
+/* Mapa desenhado do zero e o que tapa a visão. Tudo em quadrados do mapa; ninguém aqui grava nada. */
+const T={rocha:'#dcbfdc',risco:'#46175a',parede:'#19061f',piso:'#f3e6f1',sombra:'#b58dbd',grade:'#c3a0c9'};
+export const dist=(s,[x,y])=>{const a=s[2]-s[0],b=s[3]-s[1],t=Math.max(0,Math.min(1,((x-s[0])*a+(y-s[1])*b)/(a*a+b*b||1)));return Math.hypot(s[0]+a*t-x,s[1]+b*t-y)};
+export const perto=(l,m,r)=>{let k=null;for(const s of l){const q=dist(s,m);if(q<r){r=q;k=s}}return k};
+/* a porta abre um vão de um quadrado na parede tocada */
+export const fazPorta=(paredes,portas,w,[x,y])=>{const a=w[2]-w[0],b=w[3]-w[1],l=Math.hypot(a,b),ux=a/l,uy=b/l;paredes.splice(paredes.indexOf(w),1);if(l<=1.3){portas.push([...w,0]);return}const c=Math.max(.5,Math.min(l-.5,Math.floor((x-w[0])*ux+(y-w[1])*uy)+.5)),p=t=>[w[0]+ux*t,w[1]+uy*t];if(c>.55)paredes.push([w[0],w[1],...p(c-.5)]);if(c<l-.55)paredes.push([...p(c+.5),w[2],w[3]]);portas.push([...p(c-.5),...p(c+.5),0])};
+const vao=(w,p)=>{const a=w[2]-w[0],b=w[3]-w[1],l=Math.hypot(a,b);if(l<.01)return[w];const f=q=>[((q[0]-w[0])*a+(q[1]-w[1])*b)/l,Math.abs((q[0]-w[0])*b-(q[1]-w[1])*a)/l],A=f(p),B=f([p[2],p[3]]);if(A[1]>.02||B[1]>.02)return[w];const x=Math.max(0,Math.min(A[0],B[0])),y=Math.min(l,Math.max(A[0],B[0]));if(y-x<.02)return[w];const o=t=>[w[0]+a/l*t,w[1]+b/l*t];return[[0,x],[y,l]].filter(([q,r])=>r-q>.02).map(([q,r])=>[...o(q),...o(r)])};
+export const cruza=(seg,A,B)=>seg.some(s=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),C=[s[0],s[1]],D=[s[2],s[3]];return o(A,B,C)*o(A,B,D)<=0&&o(C,D,A)*o(C,D,B)<0});
+/* o que se enxerga de um ponto: um polígono até a parede ou até o alcance */
+export function visao(seg,x,y,R){const l=seg.filter(s=>dist(s,[x,y])<R+1),an=[];for(const s of l)for(const[a,b]of[[s[0],s[1]],[s[2],s[3]]]){const t=Math.atan2(b-y,a-x);an.push(t-.0006,t,t+.0006)}for(let i=0;i<120;i++)an.push(-Math.PI+i/120*6.2832);an.sort((p,q)=>p-q);
+ return an.map(t=>{const dx=Math.cos(t),dy=Math.sin(t);let m=R*(1+.012*Math.sin(t*17)+.012*Math.sin(t*9+1)),bate=0;for(const s of l){const ex=s[2]-s[0],ey=s[3]-s[1],d=dx*ey-dy*ex;if(Math.abs(d)<1e-9)continue;const u=((s[0]-x)*ey-(s[1]-y)*ex)/d,v=((s[0]-x)*dy-(s[1]-y)*dx)/d;if(u>0&&u<m&&v>=-1e-6&&v<=1+1e-6){m=u;bate=1}}m+=bate*.28;return[x+dx*m,y+dy*m]})}
+export const dentro=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+/* pedra maciça com salas cavadas */
+export const nova=()=>({nome:'',COL:30,LIN:20,salas:[[11,7,8,6]],ris:[],por:[]});
+export function cava(Z){const{COL,LIN,salas,ris,por}=Z,chao=new Uint8Array(COL*LIN),tem=(x,y)=>x>=0&&y>=0&&x<COL&&y<LIN&&!!chao[y*COL+x];for(const[x,y,w,h]of salas)for(let j=Math.max(0,y);j<Math.min(LIN,y+h);j++)for(let i=Math.max(0,x);i<Math.min(COL,x+w);i++)chao[j*COL+i]=1;
+ const seg=[];/* trechos retos já emendados: uma varredura por direção */
+ for(const[dx,dy]of[[0,-1],[0,1]])for(let j=0;j<LIN;j++){let a=-1;for(let i=0;i<=COL;i++){const b=tem(i,j)&&!tem(i,j+dy);if(b&&a<0)a=i;if(!b&&a>=0){const y=dy<0?j:j+1;seg.push([a,y,i,y]);a=-1}}}
+ for(const[dx,dy]of[[-1,0],[1,0]])for(let i=0;i<COL;i++){let a=-1;for(let j=0;j<=LIN;j++){const b=j<LIN&&tem(i,j)&&!tem(i+dx,j);if(b&&a<0)a=j;if(!b&&a>=0){const x=dx<0?i:i+1;seg.push([x,a,x,j]);a=-1}}}
+ let par=[...seg,...ris].map(s=>[...s]);for(const p of por)par=par.flatMap(w=>vao(w,p));return{par,tem}}
+let sem=7;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647};
+export function folha(Z,tem){const{COL,LIN,salas,ris}=Z,K=48;sem=7;const cv=document.createElement('canvas');cv.width=COL*K;cv.height=LIN*K;const c=cv.getContext('2d'),forma=()=>{c.beginPath();salas.forEach(([x,y,w,h])=>c.rect(x*K,y*K,w*K,h*K))};c.fillStyle=T.rocha;c.fillRect(0,0,cv.width,cv.height);c.lineCap='round';c.strokeStyle=T.risco;
+ for(let j=0;j<LIN*2.4;j++)for(let i=0;i<COL*2.4;i++){const x=(i+rnd()*.7)/2.4,y=(j+rnd()*.7)/2.4,a=rnd()*3.14,l=.17+rnd()*.1;let pt=0;for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)if(tem(Math.floor(x+u*.85),Math.floor(y+v*.85)))pt=1;if(!pt)continue;for(let k=-1;k<=1;k++){const ox=-Math.sin(a)*k*.12,oy=Math.cos(a)*k*.12;c.lineWidth=2.6+rnd()*1.6;c.beginPath();c.moveTo((x+ox-Math.cos(a)*l)*K,(y+oy-Math.sin(a)*l)*K);c.lineTo((x+ox+Math.cos(a)*l)*K,(y+oy+Math.sin(a)*l)*K);c.stroke()}}
+ c.lineJoin='round';forma();c.strokeStyle=T.parede;c.lineWidth=15;c.stroke();c.fillStyle=T.piso;c.fill('nonzero');c.save();forma();c.clip();c.strokeStyle=T.sombra;c.lineWidth=2;
+ for(let j=0;j<LIN;j++)for(let i=0;i<COL;i++){if(!tem(i,j))continue;if(!tem(i,j-1))for(let k=0;k<9;k++){const x=(i+k/9)*K;c.beginPath();c.moveTo(x,j*K+6);c.lineTo(x-7,j*K+13+rnd()*13);c.stroke()}if(!tem(i-1,j))for(let k=0;k<9;k++){const y=(j+k/9)*K;c.beginPath();c.moveTo(i*K+6,y);c.lineTo(i*K+13+rnd()*11,y-5);c.stroke()}}
+ c.strokeStyle=T.grade;for(let n=0;n<46;n++){const x=rnd()*COL,y=rnd()*LIN;c.beginPath();let a=x*K,b=y*K;c.moveTo(a,b);for(let k=0;k<4;k++){a+=(rnd()-.5)*32;b+=(rnd()-.3)*20;c.lineTo(a,b)}c.stroke()}
+ if(ris.length){c.strokeStyle=T.parede;c.lineWidth=11;c.beginPath();for(const s of ris){c.moveTo(s[0]*K,s[1]*K);c.lineTo(s[2]*K,s[3]*K)}c.stroke()}c.restore();return cv}

@@ -1,6 +1,8 @@
 // Ficha que entra e sai da campanha.
 const { test, expect } = require('@playwright/test');
 const { admin, assentada, conta, fichaTeste, mesa, noCaminho, entra, abreFicha, abreCampanha, digita, confirma, mestreAbre, usaSiteNovo } = require('./apoio');
+// aba aberta continua sincronizando e pesa nos testes seguintes
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 // jogador com uma ficha solta entra pelo código e leva a ficha; depois muda o ouro para 777
 async function entraEGanhaOuro(browser) {

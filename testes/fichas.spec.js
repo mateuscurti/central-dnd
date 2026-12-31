@@ -1,6 +1,8 @@
 // Junta de fichas: duas pessoas, ou dois aparelhos, mexendo na mesma ficha.
 const { test, expect } = require('@playwright/test');
 const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo } = require('./apoio');
+// aba aberta continua sincronizando e pesa nos testes seguintes
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 // jogador e mestre com a mesma ficha aberta, na mesma aba
 async function doisNaFicha(browser, aba, { extra, antigo } = {}) {

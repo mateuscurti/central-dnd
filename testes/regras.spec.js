@@ -1,6 +1,8 @@
 // Regras de acesso: quem lê e grava o quê. 200 = deixou, 403 = as regras negaram.
 const { test, expect } = require('@playwright/test');
 const { DONO_SITE, admin, banco, conta, mesa, novoId, entra, abreCampanha } = require('./apoio');
+// aba aberta continua sincronizando e pesa nos testes seguintes
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 const OK = 200, NAO = 403;
 
 // Mesa com duas jogadoras e um documento de cada tipo, todos de mentira
