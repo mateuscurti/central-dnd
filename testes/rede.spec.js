@@ -139,7 +139,7 @@ test.describe('C6: a fila do mestre fica no aparelho', () => {
 // o Firebase deste aparelho com um botão de queda: derruba() encerra todas as escutas com erro, como acontece quando o serviço falha
 const QUEDA = `export * from '${SDK}firestore.js?liga';import{onSnapshot as o}from'${SDK}firestore.js?liga';
 const vivas=new Set;let nega=0;window.derruba=(c,n)=>{nega=n;const l=[...vivas];vivas.clear();l.forEach(x=>x(c));return l.length};
-export const onSnapshot=(q,f,e)=>{if(nega){nega--;setTimeout(()=>e({code:'unavailable'}),20);return()=>{}}const off=o(q,f,e),x=c=>{off();e({code:c})};vivas.add(x);return()=>{vivas.delete(x);off()}}`;
+export const onSnapshot=(q,...a)=>{const e=a[a.length-1];if(nega){nega--;setTimeout(()=>e({code:'unavailable'}),20);return()=>{}}const off=o(q,...a),x=c=>{off();e({code:c})};vivas.add(x);return()=>{vivas.delete(x);off()}}`;
 async function comQueda(c) {
   const js = body => ({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body });
   await c.route(SDK + 'firestore.js', r => r.fulfill(js(QUEDA)));

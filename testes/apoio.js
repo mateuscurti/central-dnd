@@ -1,8 +1,10 @@
 // Tudo aqui aponta para o emulador (127.0.0.1) e para um projeto "demo-", que o Firebase nunca liga a um projeto real.
 const { execFileSync } = require('child_process');
-const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
+const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path'), regras = require('./regras-no-emulador');
 const RAIZ = path.join(__dirname, '..'), PROJETO = 'demo-central', SITE = 'http://localhost:5000/';
-const BANCO = `http://127.0.0.1:8080/v1/projects/${PROJETO}/databases/(default)/documents/`;
+// o banco dos testes; as contas são sempre as do PROJETO
+let banco1 = process.env.BANCO || PROJETO;
+const BANCO = () => `http://127.0.0.1:8080/v1/projects/${banco1}/databases/(default)/documents/`;
 // o site como era em outro commit (true = antes dos ids nas fichas): quem ainda está com ele aberto não pode estragar nada
 const siteAntigo = v => execFileSync('git', ['show', (v === true ? '79bff31' : v) + ':index.html'], { cwd: RAIZ, maxBuffer: 1e8 });
 const SENHA = 'senha-de-teste';
@@ -29,7 +31,7 @@ function banco(uid) {
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
   const token = uid === ADMIN ? 'owner' : uid && `${b64({ alg: 'none' })}.${b64({ sub: uid, user_id: uid, aud: PROJETO, iss: 'https://securetoken.google.com/' + PROJETO, iat: 0, exp: 9999999999 })}.`;
   const pede = async (caminho, method = 'GET', doc) => {
-    const r = await fetch(BANCO + caminho, { method, headers: token ? { Authorization: 'Bearer ' + token } : {}, body: doc && JSON.stringify({ fields: campos(doc) }) });
+    const r = await fetch(BANCO() + caminho, { method, headers: token ? { Authorization: 'Bearer ' + token } : {}, body: doc && JSON.stringify({ fields: campos(doc) }) });
     if (![200, 403, 404].includes(r.status)) throw new Error(`${method} ${caminho}: ${r.status} ${await r.text()}`);
     return { status: r.status, corpo: await r.json() };
   };
@@ -38,6 +40,9 @@ function banco(uid) {
     podeLer: async c => (await pede(c)).status,
     podeGravar: async (c, doc) => (await pede(c, 'PATCH', doc)).status,
     podeApagar: async c => (await pede(c, 'DELETE')).status,
+    // lista de uma coleção, inteira ou filtrada como o site pede
+    podeListar: async (pai, col, k, op, v) => (await fetch(BANCO() + pai + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: col }], ...(k && { where: { fieldFilter: { field: { fieldPath: k }, op, value: Number.isInteger(v) ? { integerValue: v } : paraRest(v) } } }) } }) })).status,
     le: async c => { const r = await pede(c); return r.status == 200 ? deCampos(r.corpo.fields) : null; },
     lista: async c => ((await pede(c)).corpo.documents || []).map(d => deCampos(d.fields)),
     poe: async (c, doc) => { const r = await pede(c, 'PATCH', doc); if (r.status != 200) throw new Error('não gravou ' + c); },
@@ -89,6 +94,15 @@ async function mesa(...jogadores) {
   return { mestre, camp, cod };
 }
 
+// Um banco só para este teste, com as regras de antes da etapa 3. Devolve quem publica as regras novas nele; o teste termina com voltaBanco()
+async function bancoAntigo() {
+  banco1 = novoId('demo-');
+  await regras.poe(banco1, execFileSync('git', ['show', '64ec0e7:regras-firestore.txt'], { cwd: RAIZ, encoding: 'utf8' }));
+  const b = banco1;
+  return () => regras.poe(b, fs.readFileSync(path.join(RAIZ, 'regras-firestore.txt'), 'utf8'));
+}
+const voltaBanco = () => { banco1 = process.env.BANCO || PROJETO; };
+
 // ---------- navegador ----------
 const SDK = 'https://www.gstatic.com/firebasejs/13.1.0/firebase-';
 const LIGA = {
@@ -102,6 +116,8 @@ const js = body => ({ contentType: 'text/javascript', headers: { 'access-control
 // Um aparelho novo: abre o site da pasta do repositório, sem servidor e sem internet
 async function aparelho(browser, antigo) {
   const c = await browser.newContext();
+  // o visual novo é o padrão; aqui, fora de comNovo, o aparelho é o de quem escolheu o antigo
+  if (!c.comVisual) await c.addInitScript(() => { try { localStorage.setItem('central-visual', 'antigo'); } catch {} });
   await c.route(() => true, r => {
     const url = new URL(r.request().url());
     if (['127.0.0.1:8080', '127.0.0.1:9099'].includes(url.host)) return r.continue();
@@ -110,7 +126,7 @@ async function aparelho(browser, antigo) {
       return r.fulfill(js(LIGA[parte] && !url.search ? LIGA[parte] : fs.readFileSync(path.join(__dirname, 'node_modules/firebase', `firebase-${parte}.js`), 'utf8')));
     }
     if (url.origin + '/' == SITE) {
-      if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${PROJETO}'}`));
+      if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${banco1}'}`));
       // só o necessário: o cofre e o livro do mestre nem são abertos
       const arq = { '/': 'index.html', '/version.txt': 'version.txt' }[url.pathname];
       if (antigo && arq == 'index.html') return r.fulfill({ contentType: 'text/html', body: siteAntigo(antigo) });
@@ -129,24 +145,29 @@ async function entra(browser, quem, antigo) {
   await p.fill('#u-nome', quem.nome);
   await p.fill('#u-csn', SENHA);
   await p.click('form[data-form=conta] .btn.hot');
-  await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible();
+  await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible({ timeout: 20000 });
   await expect(p.locator('#u-csn')).toHaveCount(0);
   return p;
 }
+// no visual novo sem placa de vídeo, o olho ocupa o processador e o clique comum espera a tela parar: ali o clique vai direto ao botão
+const toca = async alvo => await alvo.page().evaluate(() => document.documentElement.classList.contains('nv')) ? alvo.dispatchEvent('click') : alvo.click();
 async function abreFicha(p, nome, aba) {
-  await p.click('#nav [data-tab=ficha]');
+  await toca(p.locator('#nav [data-tab=ficha]'));
   const volta = p.locator('#volta'), cartao = p.locator('main button', { hasText: nome }).first();
-  await expect(volta.or(cartao).first()).toBeVisible();
-  if (await volta.isVisible()) await volta.click();
-  await cartao.click();
-  await p.click('#fa-' + aba);
+  await expect(volta.or(cartao).first()).toBeVisible({ timeout: 25000 }); // o clique direto não espera a tela assentar; a folga dele passa para cá
+  if (await volta.isVisible()) await toca(volta);
+  await toca(cartao);
+  await toca(p.locator('#fa-' + aba));
 }
 async function abreCampanha(p, aba) {
-  await p.click('#nav [data-tab=campanhas]');
-  const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator('#cv-' + aba);
-  await expect(cartao.or(abas).first()).toBeVisible();
-  if (!await abas.isVisible()) await cartao.click();
-  await abas.click();
+  // no visual novo, dentro da campanha, o menu do topo já é o dela
+  const dentro = p.locator(`html.nv #topo nav [data-m=aba][data-a=${aba}]`).first();
+  if (await dentro.isVisible()) return toca(dentro);
+  await toca(p.locator('#nav [data-tab=campanhas]'));
+  const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator(`#cv-${aba}, html.nv #topo nav [data-m=aba][data-a=${aba}]`).first();
+  await expect(cartao.or(abas).first()).toBeVisible({ timeout: 25000 });
+  if (!await abas.isVisible()) await toca(cartao);
+  await toca(abas);
 }
 // o mestre abre a ficha de um jogador pela campanha
 async function mestreAbre(p, ficha, aba) {
@@ -182,4 +203,30 @@ const golpe = (p, k, n, q = 'dano') => p.evaluate(([k, n, q]) => {
 }, [k, String(n), q]);
 const boneco = async lista => { const x = await admin.le(lista), e = x.cb.ord.find(e => e.k == 'm1'); return [e.pv, x.cb.log.length]; };
 
-module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco };
+// ---------- visual novo ----------
+const TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
+// O mesmo aparelho dos outros testes, com o visual ligado e a pasta novo/ servida. "Reduzir movimento" deixa o olho parado.
+// visual: null é o aparelho de quem nunca escolheu. olho: false é o navegador sem WebGL: sem placa de vídeo, preparar o olho trava
+// cada página por segundos, e quem testa outra coisa não precisa dele.
+const comNovo = (browser, { visual = 'novo', olho = true, ...opcoes } = {}) => ({
+  newContext: async () => {
+    const c = await browser.newContext({ reducedMotion: 'reduce', ...opcoes }), rota = c.route.bind(c);
+    c.comVisual = true;
+    if (visual) await c.addInitScript(v => { try { localStorage.setItem('central-visual', v); } catch {} }, visual);
+    if (!olho) await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t == 'webgl2' ? null : g.call(this, t, ...a); }; });
+    // na tela inicial os nomes grandes são o menu, e o de cima some; os ajudantes dos testes clicam no de cima
+    await c.addInitScript(() => addEventListener('DOMContentLoaded', () => setTimeout(() => { const s = document.createElement('style'); s.textContent = 'body[data-tela=inicio] #nav{visibility:visible!important}'; document.head.append(s); }, 0)));
+    let feito = false;
+    c.route = async (...a) => {
+      await rota(...a);
+      if (feito) return; feito = true;
+      await rota(u => u.pathname.startsWith('/novo/'), r => {
+        const arq = path.join(RAIZ, new URL(r.request().url()).pathname);
+        return fs.existsSync(arq) ? r.fulfill({ body: fs.readFileSync(arq), contentType: TIPO[arq.split('.').pop()] }) : r.fulfill({ status: 404 });
+      });
+    };
+    return c;
+  },
+});
+
+module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco, comNovo, bancoAntigo, voltaBanco };

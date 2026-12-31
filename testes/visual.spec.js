@@ -1,8 +1,7 @@
-// Visual novo (pasta novo/): só desenho. Aqui se confere que ele nasce desligado, que toda tela abre sem erro,
+// Visual novo (pasta novo/): só desenho. Aqui se confere que ele nasce ligado, que o antigo continua a um toque, que toda tela abre sem erro,
 // que o que se faz nele chega ao banco pelas mesmas funções de sempre e que nada do que já existia ficou sem botão.
-const { test, expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
-const { admin, conta, mesa, fichaTeste, entra, abreFicha, abreCampanha, noCaminho, novoId, boneco } = require('./apoio');
-const RAIZ = path.join(__dirname, '..'), TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
+const { test, expect } = require('@playwright/test');
+const { admin, conta, mesa, fichaTeste, entra, abreFicha, abreCampanha, noCaminho, novoId, boneco, comNovo } = require('./apoio');
 
 // Sem placa de vídeo (como no GitHub) o olho é desenhado pelo processador. Por isso: um teste de cada vez neste arquivo,
 // páginas fechadas no fim de cada um e mais prazo para clicar.
@@ -17,41 +16,67 @@ test.afterEach(async ({ browser }) => {
   for (const c of browser.contexts()) await c.close();
 });
 
-// O mesmo aparelho dos outros testes, com o visual ligado e a pasta novo/ servida. "Reduzir movimento" deixa o olho parado.
-const comNovo = (browser, opcoes = {}) => ({
-  newContext: async () => {
-    const c = await browser.newContext({ reducedMotion: 'reduce', ...opcoes }), rota = c.route.bind(c);
-    await c.addInitScript(() => { try { localStorage.setItem('central-visual', 'novo'); } catch {} });
-    // na tela inicial os nomes grandes são o menu, e o de cima some; os ajudantes dos testes clicam no de cima
-    await c.addInitScript(() => addEventListener('DOMContentLoaded', () => setTimeout(() => { const s = document.createElement('style'); s.textContent = 'body[data-tela=inicio] #nav{visibility:visible!important}'; document.head.append(s); }, 0)));
-    let feito = false;
-    c.route = async (...a) => {
-      await rota(...a);
-      if (feito) return; feito = true;
-      await rota(u => u.pathname.startsWith('/novo/'), r => {
-        const arq = path.join(RAIZ, new URL(r.request().url()).pathname);
-        return fs.existsSync(arq) ? r.fulfill({ body: fs.readFileSync(arq), contentType: TIPO[arq.split('.').pop()] }) : r.fulfill({ status: 404 });
-      });
-    };
-    return c;
-  },
-});
 const erros = p => { const l = []; p.on('pageerror', e => l.push(e.message)); p.on('console', m => { if (m.type() == 'error' && !/ERR_FAILED|404|WebGL/.test(m.text())) l.push(m.text()); }); return l; };
 const tela = (p, t) => expect(p.locator('body')).toHaveAttribute('data-tela', t);
 const clica = (p, s) => p.locator(s).first().dispatchEvent('click');
 const mago = f => Object.assign(f.v, { nivel: '11', subclasse: 'Evocador', antecedente: 'Sábio', at3: '18', pv: '40' });
 
-test('desligado para todo mundo: sem ligar, nada da pasta novo/ é baixado e o rodapé oferece a troca', async ({ browser }) => {
-  const ana = await conta('ana'), p = await entra(browser, ana), pedidos = [];
-  p.on('request', r => { if (/\/novo\//.test(r.url())) pedidos.push(r.url()); });
+const APARELHOS = [['PC', { viewport: { width: 1440, height: 900 } }], ['celular', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
+for (const [nome, opcoes] of APARELHOS)
+  test(`ligado para quem nunca escolheu; quem volta ao antigo pelo rodapé fica nele, sem baixar o código do novo (${nome})`, async ({ browser }) => {
+    const ana = await conta('ana'), p = await entra(comNovo(browser, { visual: null, ...opcoes }), ana), l = erros(p), pedidos = [], html = p.locator('html');
+    await expect(html).toHaveClass(/nv pronto/);
+    await expect(p.locator('#visual')).toHaveText('Voltar ao visual antigo');
+    // aqui não há placa de vídeo: o olho é desenhado em meia resolução, para não segurar o resto do site
+    expect(await p.evaluate(() => document.querySelector('#olho').width / innerWidth)).toBeCloseTo(.5, 1);
+    await p.reload();
+    await expect(html).toHaveClass(/nv pronto/);
+    if (nome == 'celular') await clica(p, '#nav [data-tab=ficha]'); // no celular a tela inicial não tem rodapé
+    await p.locator('#visual').click();
+    await expect(p.locator('#visual')).toHaveText('Experimentar o visual novo');
+    p.on('request', r => { if (/\/novo\//.test(r.url())) pedidos.push(r.url()); });
+    await p.goto('http://localhost:5000/');
+    await expect(p.locator('#visual')).toHaveText('Experimentar o visual novo');
+    await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible();
+    expect(await p.evaluate(() => [typeof window.CENTRAL, document.documentElement.className])).toEqual(['undefined', '']);
+    expect(pedidos.filter(u => !/\.css$/.test(u))).toEqual([]); // o estilo fica à espera, desligado; código, nenhum
+    await p.locator('#visual').click();
+    await expect(html).toHaveClass(/nv pronto/);
+    expect(l).toEqual([]);
+  });
+
+test('Gráficos: Alto usa a resolução cheia da tela, Baixo a metade, e a escolha fica no aparelho', async ({ browser }) => {
+  const ana = await conta('ana'), p = await entra(comNovo(browser), ana), l = erros(p), graf = p.locator('#graf');
+  const res = () => p.evaluate(() => document.querySelector('#olho').width / innerWidth);
+  await expect(graf).toHaveValue('');
+  expect(await res()).toBeCloseTo(.5, 1); // automático, sem placa de vídeo
+  await graf.selectOption('alto');
+  expect(await res()).toBe(1);
   await p.reload();
-  await expect(p.locator('#visual')).toHaveText('Experimentar o visual novo');
-  await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible();
-  expect(await p.evaluate(() => [typeof window.CENTRAL, document.documentElement.classList.contains('nv')])).toEqual(['undefined', false]);
-  expect(pedidos.filter(u => !/pele\.css$/.test(u))).toEqual([]);
+  await expect(graf).toHaveValue('alto');
+  expect(await res()).toBe(1);
+  await graf.selectOption('baixo');
+  expect(await res()).toBeCloseTo(.5, 1);
+  await graf.selectOption('');
+  expect(await p.evaluate(() => localStorage.getItem('central-grafico'))).toBeNull();
+  expect(l).toEqual([]);
 });
 
-for (const [nome, opcoes] of [['PC', { viewport: { width: 1440, height: 900 } }], ['celular', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]])
+test('internet lenta: o visual antigo serve enquanto o novo não chega, e depois o novo entra sozinho', async ({ browser }) => {
+  const ana = await conta('ana'); await mesa(ana);
+  const p = await entra(comNovo(browser, { visual: null }), ana), l = erros(p), html = p.locator('html');
+  await p.route('**/novo/novo.js', async r => { await new Promise(ok => setTimeout(ok, 10000)); await r.fallback(); });
+  await p.reload();
+  await expect(html).not.toHaveClass(/nv/);
+  await p.click('#nav [data-tab=ficha]');
+  await expect(p.locator('main')).toContainText(ana.ficha.v.nome);
+  await expect(html).toHaveClass(/nv pronto/, { timeout: 25000 }); // só a demora de propósito já são 10 segundos
+  await tela(p, 'fichas');
+  await expect(p.locator('#nv-pele')).toHaveAttribute('media', 'all');
+  expect(l).toEqual([]);
+});
+
+for (const [nome, opcoes] of APARELHOS)
   test(`mestre: todas as telas abrem sem erro e sem rolar para o lado (${nome})`, async ({ browser }) => {
     const ana = await conta('ana'), m = await mesa(ana); mago(ana.ficha); await admin.poe(ana.caminho, ana.ficha);
     const p = await entra(comNovo(browser, opcoes), m.mestre), l = erros(p);

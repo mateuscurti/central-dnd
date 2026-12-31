@@ -1,8 +1,8 @@
 // Junta de fichas: duas pessoas, ou dois aparelhos, mexendo na mesma ficha.
 const { test, expect } = require('@playwright/test');
-const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo } = require('./apoio');
+const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, bancoAntigo, voltaBanco } = require('./apoio');
 // aba aberta continua sincronizando e pesa nos testes seguintes
-test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); voltaBanco(); });
 
 // jogador e mestre com a mesma ficha aberta, na mesma aba
 async function doisNaFicha(browser, aba, { extra, antigo } = {}) {
@@ -223,6 +223,7 @@ test.describe('C4: moedas, XP e quantidade somam as duas mudanças', () => {
   });
 
   test('ficha guardada pelo site antigo: ao atualizar, nada é somado de novo', async ({ browser }) => {
+    await bancoAntigo(); // as regras novas só vão ao ar depois que todos têm o site novo
     const j = await conta('ana'); await mesa(j);
     const velho = await entra(browser, j, true), c = velho.context();
     await abreFicha(velho, j.ficha.v.nome, 'eq');

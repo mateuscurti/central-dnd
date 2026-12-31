@@ -79,8 +79,11 @@ for(const t of['pointerover','focusin'])document.addEventListener(t,e=>T?.aponta
 for(const t of['pointerout','focusout'])document.addEventListener(t,e=>T?.desaponta?.(e));
 
 /* ---------- liga ---------- */
+if(!Olho.morto){$('#visual').insertAdjacentHTML('afterend',`<label class="graf">Gráficos <select id="graf">${[['','Automático'],['alto','Alto'],['baixo','Baixo']].map(([v,n])=>`<option value="${v}"${v==Olho.grafico?' selected':''}>${n}</option>`).join('')}</select></label>`);
+ $('#graf').onchange=e=>Olho.grafico=e.target.value}
 /* o CSS antigo desce para uma camada: tudo que a pele nova não disser continua valendo */
 const camada=s=>{if(!s.textContent.startsWith('@layer'))s.textContent='@layer velho{'+s.textContent+'}'};
+$('#nv-pele').media='all';document.documentElement.classList.add('nv');
 casca();$$('style').forEach(camada);
 new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.tagName=='STYLE')camada(n)}).observe(document.head,{childList:true});
 document.documentElement.classList.add('pronto');
