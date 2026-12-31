@@ -374,6 +374,46 @@ for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.descri
     expect(await admin.le(c + '/tokens/b')).toMatchObject({ x: 2, y: 2 });
     expect(l).toEqual([]);
   });
+
+  test('mapa: o mestre troca o olho da criatura por uma imagem, repete nas iguais e cria PdM já com imagem', async ({ browser }) => {
+    const ana = await conta('ana'), m = await mesa(ana), c = 'campanhas/' + m.camp, tk = { m: 'm', f: '', dono: '', cor: '#b3261e', t: 2, at: 1 };
+    const goblin = (k, n) => ({ k, t: 'm', n: 'Goblin ' + n, pub: 'Criatura ' + n, pv: 7, pvm: 7, ca: '15', ini: '9', cond: [] });
+    await Promise.all([admin.poe(c + '/mapas/m', { n: 'Mapa de teste', w: 400, h: 300, cols: 20, ox: 0, oy: 0, gr: true, on: 1, at: 1 }),
+      admin.poe(c + '/mapimg/m', { d: 'data:image/png;base64,' + require('fs').readFileSync(require('path').join(__dirname, '../icon-512.png'), 'base64'), at: 1 }),
+      admin.poe(`data/users/${m.mestre.uid}/lists/mestre/${m.camp}`, { itens: [], cb: { rod: 1, vez: 'g1', log: [], ord: [goblin('g1', 1), goblin('g2', 2), { ...goblin('x', 3), n: 'Lobo' }] } }),
+      admin.poe(c + '/tokens/a', { ...tk, x: 6, y: 6, n: 'Criatura 1', cb: 'g1' }), admin.poe(c + '/tokoc/b', { ...tk, x: 10, y: 6, n: 'Criatura 2', cb: 'g2' }), admin.poe(c + '/tokens/l', { ...tk, x: 2, y: 2, n: 'Criatura 3', cb: 'x' })]);
+    const abre = async quem => { const p = await entra(com(browser), quem); await clica(p, '#nav [data-tab=campanhas]'); await clica(p, 'main [data-m=camp]'); await clica(p, '[data-m=aba][data-a=mapa]'); await expect(p.locator('#mapa-box canvas').first()).toBeVisible(); return p; };
+    const p = await abre(m.mestre), l = erros(p), img = async id => (await admin.le(c + '/' + id))?.img || '';
+    const escolhe = async a => { const [g] = await Promise.all([p.waitForEvent('filechooser'), clica(p, `[data-m=mpimg][data-a="${a}"]`)]); await g.setFiles(require('path').join(__dirname, '../icon-180.png')); };
+    await clica(p, '[data-m=mpdr][data-a=comb]'); await clica(p, '[data-m=mpachaE][data-a=g1]'); await clica(p, '[data-m=mpdr][data-a=tok]');
+    await expect(p.locator('[data-m=mpolho][data-a=a]')).toHaveAttribute('aria-pressed', 'true');
+    await escolhe('a');
+    await expect.poll(() => img('tokens/a')).toMatch(/^data:image\/jpeg;base64,/);
+    const posta = await img('tokens/a');
+    expect(posta.length).toBeLessThan(60001);
+    // as iguais só mudam quando ele pede; a escondida continua escondida e o lobo não entra
+    expect(await img('tokoc/b')).toBe('');
+    await clica(p, '[data-m=mpimgT]');
+    await expect.poll(() => img('tokoc/b')).toBe(posta);
+    expect(await img('tokens/l')).toBe('');
+    // quem joga vê a imagem no lugar do olho
+    const pj = await abre(ana), centro = q => q.evaluate(() => { const v = document.querySelector('#mapa-box canvas'), b = v.getBoundingClientRect(), d = v.width / b.width, M = window.CENTRAL?.MV, s = M ? M.s : Math.min(b.width / 400, b.height / 300), tx = M ? M.tx : (b.width - 400 * s) / 2, ty = M ? M.ty : (b.height - 300 * s) / 2; return v.getContext('2d').getImageData(Math.round((tx + 140 * s - 12 * s) * d), Math.round((ty + 140 * s) * d), 1, 1).data.join(); });
+    await expect.poll(() => centro(pj)).not.toBe('0,0,0,0'); // o visual novo só desenha as peças quando a imagem do mapa chega
+    await pj.waitForTimeout(1500);
+    const comImg = await centro(pj);
+    await clica(p, '[data-m=mpolho][data-a=a]');
+    await expect.poll(() => img('tokens/a')).toBe('');
+    await expect.poll(() => centro(pj)).not.toBe(comImg);
+    // PdM criado na hora
+    await clica(p, '[data-m=mpdr][data-a=mesa]');
+    await p.locator('#u-mpn').evaluate(e => { e.closest('details').open = true; });
+    await p.fill('#u-mpn', 'Taverneiro');
+    await escolhe('');
+    await expect(p.locator('[data-m=mpimg][data-a=""]')).toHaveText('Trocar imagem');
+    await clica(p, '[data-m=mpnovo]');
+    await expect.poll(async () => (await admin.lista(c + '/tokens')).find(t => t.n == 'Taverneiro')?.img).toBe(posta);
+    expect(l).toEqual([]);
+  });
 });
 
 // textos e olhos que se atropelam: devolve os pares que se encostam entre os elementos visíveis dos seletores
