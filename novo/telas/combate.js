@@ -154,7 +154,7 @@ export const Combate={fixa:1,
    G.xa=reparte(AB,ini,fim(),vao).map(v=>(v-13*u-S.cx)/S.s);AB.forEach((e,i)=>{const x=G.xa[i],b=B(x,.13,false,op),b2=B(x+.35,.13,false,op),an=Math.atan2(b2[1]-b[1],b2[0]-b[0])*.6;pos(e,[b[0]+13*u,b[1]+2]);e.style.setProperty('--a',an.toFixed(3)+'rad');G.as.push(e.classList.contains('on')?'on':e.classList.contains('gasta')?'':'c')})}
   this.colo();this.fios();Olho.mexeu=()=>this===window.NOVO?.T&&this.fios();
   const y=B(0,0,false,op)[1];both('--vy',Math.round(y+(h<800?50:60))+'px');
-  both('--dy',(L?0:[...$$('.cds2,.cdt',c)].reduce((a,e)=>a+e.offsetHeight,0))+'px');
+  both('--dy',(L?0:[...$$('.cds2,.cdt',c)].reduce((a,e)=>a+e.offsetHeight,0))+'px');both('--ey',(L?0:Math.max(0,Math.min(100,($('.esp2')?.offsetHeight||0)-66)))+'px');
   const E=$('.placa.esq',c),D=$('.placa.dir',c),g=Math.max(34,S.s*.2);E.style.setProperty('--g',g+'px');D.style.setProperty('--g',g+'px');pos(E,[S.cx-S.s*.9,S.cy+S.s*.05]);pos(D,L?[S.cx+S.s*.84,S.cy-S.s*.02]:[0,y+16]);
   both('--gx',L?Math.max(w<1200?318:330,w*.27)+'px':'16px');
   Olho.quieta($$('.rod ul,.cilio,.acoes button,.vida .pv,.vida .passos,.esps,.carta .tx,.grupos,.fim .eco,.fim .liso,.placa>*,#topo nav'))},

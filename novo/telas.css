@@ -694,3 +694,8 @@ body[data-tela=painel]{background:#19061f}@media(min-width:1024px){.px .cx{paddi
 /* ficha no PC: nome e números cabem na pupila em qualquer largura */
 @media(min-width:1024px){.fc h1{font-size:calc(min(68px,8.2vh,var(--a)*.35)*var(--nm,1))}.fc .fenda{gap:min(14px,1.5vh)}.fc .pvs .pvi{font-size:min(150px,16vh)!important}.fc .fenda .amendoa{min-width:150px;min-height:44px}.fc:not(.cheia) .fht{gap:6px 16px;max-width:206px}.fc .fht .tl b,.fc .fht .rl{font-size:27px}}
 @media(min-width:1024px) and (max-width:1279px){.fc .cima{right:24px}.fc .cima .fxc span{display:none}.fc:not(.cheia) .fab2{gap:0}.fc:not(.cheia) .fab2 button{font-size:17px;padding-inline:6px}.fc .atrs .nm,.fc .atrs .nm .tn{font-size:15px}.fc .atrs li{column-gap:6px}.fc .partes{right:16px}.fc .lado{padding-right:24px}.fc .atrs li>.rl{font-size:calc(min(46px,6vh) + var(--m)*5px)}}
+/* combate no celular: poderes em três linhas não encostam nos grupos, e a frase desvia de "Novo turno" */
+@media(max-width:1023px){.cba:not(.com):not(.escuro) .carta{padding-right:122px;box-sizing:border-box}}
+@media(max-width:1023px) and (min-height:800px){.cb .grupos{top:calc(var(--vy) + var(--dy) + var(--ey,0px) + 142px)}.cb .acoes{top:calc(var(--vy) + var(--dy) + var(--ey,0px) + 184px)}}
+.in .espera{position:absolute;right:40px;bottom:44px;margin:0;font-weight:700;color:var(--osso2)}
+@media(max-width:1023px){.in .espera{left:16px;right:16px;bottom:44px}}
