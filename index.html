@@ -3236,7 +3236,7 @@ function fechaSaidas(){for(const c in CPS){const x=CPS[c],s=MSN[c],adm=x.mestre=
   (x.fim?DB.doc('campanhas/'+c).delete():DB.doc('campanhas/'+c).tx(y=>{if(!y||!(EU.id in(y.mem||{})))return;delete y.mem[EU.id];if(y.ent)delete y.ent[EU.id];return y}))
    .then(()=>{delete FEC[c];if(SCP[c]){delete SCP[c];lsg(skS(),SCP)}},()=>setTimeout(()=>{delete FEC[c];fechaSaidas()},8000))}}
 // versão do site: se publicarem uma nova, um aviso com botão; nada recarrega sozinho no meio do jogo
-const VER='1798713117';
+const VER='1798724415';
 // versão já avisada: não insiste depois de "Depois", nem se o servidor ainda entregar o arquivo antigo depois de recarregar
 let AVV='';try{AVV=sessionStorage.getItem('central-ver')||''}catch{}
 function avisaVer(t){AVV=t;$('#velho')?.remove();const d=document.createElement('div');d.id='velho';d.setAttribute('role','alert');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#ff6a4a;color:#27102c;padding:10px 14px;font-weight:600;text-align:center';d.innerHTML='O site foi atualizado. <button class="btn" style="margin-left:8px">Atualizar agora</button> <button class="btn">Depois</button>';const[ja,dep]=d.querySelectorAll('button');ja.onclick=()=>{try{sessionStorage.setItem('central-ver',t)}catch{}location.reload()};dep.onclick=()=>d.remove();document.body.append(d)}
