@@ -11,20 +11,19 @@ Leia este arquivo e o `LEIA-ME.md`. Todo o trabalho está na branch `claude/rela
 - Skills: `/impeccable` manda no visual, `/design-motion-principles` nas animações.
 
 ## Aprovado
-Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre ele gostou, mas pediu ficha de criatura mais clara, ataques do mestre e cílios dentro do olho. Os três foram feitos. Depois ele pediu uma pupila para cada tipo de criatura, como nas escolas de magia: virou o livro dos monstros. Depois vieram os itens, que esperam a opinião dele. Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
+Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre ele gostou, mas pediu ficha de criatura mais clara, ataques do mestre e cílios dentro do olho. Os três foram feitos. Depois ele pediu uma pupila para cada tipo de criatura, como nas escolas de magia: virou o livro dos monstros. Depois vieram os itens e as campanhas, que esperam a opinião dele. **Decisão dele: combate e mapa são de cada campanha, nunca do menu inicial, e pode haver várias campanhas com luta aberta ao mesmo tempo.** Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
 
 ## Próximo passo
-Desenhar as telas que faltam, no mesmo mundo (a central é um olho só; navegar é chegar mais perto dele), cada uma com composição própria:
-1. Campanhas (com notas, rolagens e código de convite)
+Todas as telas do protótipo estão desenhadas. Falta a opinião dele e, só quando ele pedir, levar para o site real, uma tela por vez. Ficou de fora das campanhas: capa com imagem, entrar com mais de um personagem e passar o mestre para outra pessoa.
 
 Itens e monstros são do mestre: entram por links na tela Mestre, para não encher o topo.
 
-Antes de desenhar cada uma, ler no `index.html` só o trecho que mostra o que ela faz hoje, para não perder função. Fazer uma, conferir em 1440 e 390 px, e só então a próxima. O site real só depois, uma tela por vez, quando ele pedir.
+Antes de desenhar cada uma, ler no `index.html` só o trecho que mostra o que ela faz hoje, para não perder função. Conferir em 1440 e 390 px.
 
 ## Como o código está dividido (`src/`)
 - `olho.js`: o olho em WebGL2. `Olho.camera`, `Olho.vai` (pálpebra, olhar, brilho), `Olho.pupila`, `Olho.materia`, `Olho.borda` (ponto na pálpebra), `Olho.rola` (d20), `Olho.pele` (pele do tipo, função `manto` no `olho.glsl`), `Olho.plateia` (vários olhos de uma vez, no escuro).
 - `dados.js`, `livro.js`, `magias.js`: personagens e textos. `conta.js`: a conta da ficha.
-- `app.js`: combate. `telas.js`: início, magias, ficha e mapa. `mestre.js`: painel do mestre (`MZ` é o estado). `tipos.js`: os 14 tipos (cor, pálpebra, pele). `bichos.js`: criaturas inventadas. `monstros.js`: livro dos monstros (`B` é o estado). `gravuras.js`: desenho dos itens e da gota. `itens.js`: itens do mestre (`I` é o estado). `masmorra.js`: desenho do mapa, paredes e visão. `casca.js`: topo, busca e troca de tela.
+- `app.js`: combate. `telas.js`: início, magias, ficha e mapa. `mestre.js`: painel do mestre (`MZ` é o estado). `tipos.js`: os 14 tipos (cor, pálpebra, pele). `bichos.js`: criaturas inventadas. `monstros.js`: livro dos monstros (`B` é o estado). `gravuras.js`: desenho dos itens e da gota. `itens.js`: itens do mestre (`I` é o estado). `masmorra.js`: desenho do mapa, paredes e visão. `mesas.js`: as campanhas; `abreMesa(id)` guarda luta, painel e mapa da que estava aberta e põe os da outra em `C`, `MZ`, `P` e `Masmorra`. `campanhas.js`: lista, campanha (`K` é o estado) e aviso de mesa vazia. Os anéis são `Olho.aneis`. `casca.js`: topo, busca e troca de tela.
 - `python3 prototipo/montar.py` junta tudo em `central-prototipo.html`.
 
 ## Conferir (`conferir/`)
@@ -32,6 +31,7 @@ Antes de desenhar cada uma, ler no `index.html` só o trecho que mostra o que el
 - `node mestre.js`: painel do mestre, no PC e no celular.
 - `node livro-dos-monstros.js pc,novo` e depois `cel,resto,painel`: livro dos monstros.
 - `node itens.js pc,novo`, `node itens.js medidas` e `node itens.js cel,resto`: itens.
+- `node campanhas.js lista,cad`, `mesa,gente`, `medidas` e `cel,resto`: campanhas, e uma mesa não mexe na outra.
 - `node nitidez.js a` e `node nitidez.js b`: o olho não perde nitidez com mouse ou clique, e o redesenho em pedaços não deixa emenda. Ele pediu isso: nunca baixar a resolução para ganhar velocidade.
 - `node troca-de-grupo.js`: a animação dos cílios não trava clique e respeita "reduzir movimento".
 - `node prints.js lista.json`: tira vários prints de uma vez. O formato está na primeira linha do arquivo.

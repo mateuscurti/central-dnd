@@ -16,6 +16,7 @@ uniform vec3 cPele, cPeleLuz, cPeleSombra, cBorda, cEscl, cEsclLinha, cIris, cIr
 uniform float uSangue, uT, uCalmo, uBrilho;
 uniform vec2 uOnda;           // posição, força
 uniform float uMat, uMatA;    // o que aparece dentro da pupila
+uniform vec2 uAn[40];uniform int uAnN; // anéis da íris: raio e luz, um por sessão da campanha
 uniform vec4 uDado;           // centro (unidades, relativo ao globo), raio, faceta 0..1
 uniform float uDadoOn;
 uniform vec3 uN[20], uX[20];
@@ -185,7 +186,7 @@ vec3 manto(vec3 b,vec2 g,float px,float luz){
 }
 
 vec3 iris(vec2 q,float px){ // q em raios do globo
-  float r=length(q),th=atan(q.y,q.x),u=th/TAU+.5;
+  float r=length(q),th=atan(q.y+(abs(q.y)<1e-5?2e-5:0.),q.x),u=th/TAU+.5; // na linha exata do centro o atan pode saltar
   u+=.010*(vn1(u*13.,13.)-.5)+.004*(vn1(u*29.+5.,29.)-.5);float n1=vn1(u*46.,46.),n2=vn1(u*110.+3.,110.),n3=vn1(u*17.,17.);
   float rp=raioPup(th)*uPupS;
   float ond=(vn(vec2(u*40.,r*5.))-.5)*.016+(vn(vec2(u*9.,r*3.))-.5)*.02;
@@ -207,8 +208,21 @@ vec3 iris(vec2 q,float px){ // q em raios do globo
     float ax=(cf*TAU/nc+ond*2.)*r;float fo=abs(ax)-larg;float fx=step(j==0?.38:.5,h1(ci+7.+fj*13.))*step(abs(ay),1.)*calmo*gQ;
     k=mix(k,mix(cIrisEsc,cTinta,.55),aa(fo,px*1.6)*fx);
     k=mix(k,cIrisLuz,aa(abs(ax-larg)-.004,px*1.4)*fx*.8);}
+  if(uAnN>0){ // íris em anéis, como tronco: cada sessão deixou o seu
+    vec2 dr=q/max(r,.01);float bo=smoothstep(.0,.12,r-rp)*smoothstep(0.,.10,1.-r),rr=r+((vn1(u*7.,7.)-.5)*.030+(vn1(u*23.+3.,23.)-.5)*.010)*bo;
+    int b=uAnN;for(int i=0;i<uAnN;i++)if(rr<uAn[i].x){b=i;break;}
+    float a0=b>0?uAn[b-1].x:rp,a1=b<uAnN?uAn[b].x:1.,g=max(a1-a0,.002),tt=clamp((rr-a0)/g,0.,1.),h=h1(float(b)*3.7+1.),lz=b<uAnN&&b>0?uAn[b].y:0.;
+    vec3 fu=mix(cIris,cIrisEsc,b==0||b==uAnN?.62:.02+.80*h*h);k=mix(fu,cIrisLuz,lz*.92);if(b==uAnN)k=mix(cTinta,cIrisEsc,.38*(1.-tt));
+    // lenho: claro onde nasceu, cerrado onde parou
+    float cc=c*(b%2==0?1.:1.5)+h*9.,ww=w*(b%2==0?1.:1.5);
+    k=mix(k,cIrisEsc,buril(cc,ww,smoothstep(.15,1.05,tt+.35*(n1-.5))*(.95-.55*lz)*mix(.75,1.,gQ),7.));
+    k=mix(k,cIrisLuz,buril(cc+.5,ww,smoothstep(.55,.0,tt)*.42*(1.-lz)*gQ*(b==uAnN?.0:1.),7.));
+    // rachaduras que cruzam os anéis
+    for(int j=0;j<3;j++){float fj=float(j),ca=.13+fj*.31+.02*sin(r*9.+fj*4.),da=abs(fract(u-ca+.5)-.5)*TAU*r,cp=smoothstep(.22+.1*fj,.30+.1*fj,r)*smoothstep(.96-.1*fj,.70-.06*fj,r);k=mix(k,cTinta,aa(da-.0065*cp,px*1.5)*step(.01,cp)*gQ);}
+    for(int i=0;i<uAnN;i++){if(abs(rr-uAn[i].x)>.03)continue;float lw=.0022+.0042*h1(float(i)*5.3)*(.5+n1);k=mix(k,cTinta,aa(abs(rr-uAn[i].x)-lw,px*1.5));}
+  }
   // anel do limbo
-  float lim=.925-.05*n2;k=mix(k,cTinta,max(buril(c*2.,w*2.,smoothstep(lim-.07,lim+.02,r)*1.05,6.),aa(lim+.02-r,px*1.6)));
+  float lim=uAnN>0?.985:.925-.05*n2;k=mix(k,cTinta,max(buril(c*2.,w*2.,smoothstep(lim-(uAnN>0?.03:.07),lim+.02,r)*1.05,6.),aa(lim+.02-r,px*1.6)));
   // pupila
   float dp=(r-rp);
   for(int j=0;j<8;j++){vec4 e=uPx[j];if(e.z<.002)continue;dp=min(dp,(length((q/uPupS-e.xy)/e.zw)-1.)*min(e.z,e.w)*uPupS);}

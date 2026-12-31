@@ -7,6 +7,7 @@ Abra `central-prototipo.html` com dois cliques. É um arquivo só, sem internet,
 | Tela | Onde você está | O que muda |
 |---|---|---|
 | Início | pálpebra | os nomes das telas dobram com ela |
+| Campanhas | olhos entreabertos | cada campanha é uma íris em anéis, um por sessão jogada |
 | Combate | olho aberto | iniciativa e ações são cílios; o olho vira o d20 |
 | Magias | branco do olho | cada escola é uma forma de pupila; o efeito aparece dentro |
 | Ficha | íris do personagem | cor e pupila próprias de cada um |
@@ -30,6 +31,8 @@ Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 **Livro dos monstros.** Entra por `Monstros`, no rodapé do painel do mestre. São os 14 tipos de criatura, um olho para cada. Digitar fecha os olhos que não combinam e mostra os nomes embaixo dos que ficaram. A ficha tem Ataques, Corpo e as outras do mesmo tipo. `Pôr na luta` manda a criatura escondida para o painel. `Escrever um monstro` lê o texto linha por linha e troca o olho quando você digita o tipo; some ao recarregar. Na tela dos jogadores, a pupila do tipo só aparece depois que o mestre revela o nome.
 
 **Itens.** Entra por `Itens`, no rodapé do painel do mestre. Só o mestre vê a lista. Tocar numa gota abre o item; tocar no olho de alguém manda, e ele aparece na Mochila da ficha em `Acabou de chegar`. O item continua na lista, com o nome de quem recebeu, então dá para mandar para mais de um. `Escrever um item` escolhe o desenho pelo nome (adaga, anel, bota, sino). No computador, `1`, `2` e `3` mandam para Nara, Brann e Tessa. O que você escrever some ao recarregar.
+
+**Campanhas.** Combate, mapa e painel do mestre moram dentro de cada campanha, com grupo, luta e mapa próprios. Fora dela o topo só tem Campanhas, Fichas e Magias. São duas de exemplo com luta aberta ao mesmo tempo: em `O Poço de Baixo` você é o mestre; em `Sal e Osso` você joga com a Jurema. O código `R4T-9WB` abre uma terceira, ainda sem luta. Dentro da campanha, cada anel da íris é uma sessão, mais grosso quanto mais a mesa anotou: toque para ler. `Caderno` tem as notas e a busca, `Rolagens` as últimas jogadas, `Quem está` o código, as pessoas e a cor. O que você escrever some ao recarregar.
 
 **Teclado:** letras abrem a busca de ações no combate, `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa. No mestre: números e `Enter` dão dano, `N` passa o turno, setas trocam de pessoa.
 
