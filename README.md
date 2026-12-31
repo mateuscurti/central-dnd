@@ -6,6 +6,13 @@ Consulta, fichas automáticas e campanhas para a nossa mesa.
 - `config.js`: liga o site ao projeto do Firebase.
 - `regras-firestore.txt`: regras de segurança do banco de dados.
 - `testes/`: testes automáticos, com o emulador do Firebase e dados fictícios. Nunca usam o banco real.
+- `guia/`: guia do jogador (`guia-do-jogador.html`), com imagens de um cenário inventado.
+
+## Guia do jogador
+
+O texto fica em `guia/texto.html` e o desenho da página em `guia/modelo.html`. Mudou só o texto: `node guia/monta.js`.
+
+Mudou o visual do site: deixe `npm run emulador` aberto em `testes/`, rode `node guia/prints.js` (uns 5 minutos) e depois `node guia/monta.js`. Olhe os prints em `guia/prints/` antes de publicar.
 
 ## Testes
 

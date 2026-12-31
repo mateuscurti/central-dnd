@@ -229,4 +229,4 @@ const comNovo = (browser, { visual = 'novo', olho = true, ...opcoes } = {}) => (
   },
 });
 
-module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco, comNovo, bancoAntigo, voltaBanco };
+module.exports = { aparelho, DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco, comNovo, bancoAntigo, voltaBanco };

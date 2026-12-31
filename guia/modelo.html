@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia do jogador da Central</title>
+<meta name="claude:search" content="Guia ilustrado, em português, para jogadores da Central de D&amp;D 5.5: criar conta, montar a ficha, entrar na campanha, jogar um combate, usar o mapa e subir de nível. Traz sumário fixo, busca, passos numerados e imagens que ampliam. Visual roxo escuro com laranja. Também chamado de manual, tutorial ou ajuda do site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+{{fontes}}
+:root{--bg:#19061f;--ink:#f3e6f1;--mut:#cfb2d2;--linha:#5d3170;--pele:#46175a;--iris:#ff6a4a;--num:#d6ff3f;--disp:Rakkas,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px;background:var(--bg)}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:500 18px/1.5 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
+a{color:var(--ink);text-decoration-color:var(--iris);text-decoration-thickness:2px;text-underline-offset:4px}
+b{font-weight:800}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--num);outline-offset:3px;border-radius:4px}
+.topo{background:var(--pele);padding:56px 48px 0;overflow:hidden}
+.topo>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:end}
+.topo h1{font-size:clamp(44px,6vw,76px)}
+.topo p{font-size:21px;max-width:34ch;margin:18px 0 56px}
+.topo svg{display:block;width:100%;margin-bottom:-12%}
+.casca{max-width:1336px;margin:auto;padding:0 48px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:64px;align-items:start}
+#lateral{position:sticky;top:0;height:100vh;padding:28px 12px 28px 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--linha) transparent}
+#lateral h2{font-size:26px;margin-bottom:12px}
+#busca{width:100%;min-height:44px;background:transparent;border:0;border-bottom:2px solid var(--iris);padding:6px 2px;border-radius:0}
+#busca::placeholder{color:var(--mut);opacity:1}
+#achados{list-style:none;margin:10px 0 0;padding:0}
+#achados a{display:block;padding:8px 0;text-decoration:none;line-height:1.3;border-bottom:1px solid var(--linha)}
+#achados small{display:block;color:var(--mut);font-size:15px}
+mark{background:var(--num);color:#19061f;border-radius:2px}
+.lista{list-style:none;margin:16px 0 0;padding:0}
+.lista ul{list-style:none;margin:0 0 10px;padding:0 0 0 14px}
+.lista a{display:block;text-decoration:none;padding:4px 0;line-height:1.3}
+.lista>li>a{font-family:var(--disp);font-size:19px;padding:6px 0}
+.lista ul a{color:var(--mut);font-size:16px}
+.lista a:hover{text-decoration:underline;color:var(--ink)}
+#lateral .lista>li>a[aria-current]{color:var(--iris)}
+#lateral .lista ul a[aria-current]{color:var(--ink);font-weight:800}
+@media(min-width:1001px){#lateral .lista li:not(.aqui) ul{display:none}}
+#sumario{padding:52px 0 20px}
+#sumario h2{font-size:40px;margin-bottom:20px}
+#sumario .lista{columns:2;column-gap:48px}
+#sumario .lista>li{break-inside:avoid;padding-bottom:14px}
+#sumario .lista>li>a{font-size:23px}
+#sumario .lista ul{padding:0}
+#sumario .lista ul a{font-size:17px}
+section{padding:56px 0 32px;border-top:1px solid var(--linha)}
+section h2{font-size:clamp(34px,4.4vw,48px)}
+section h3{font-size:28px;margin:48px 0 12px}
+p,li,dd{max-width:66ch}
+p{margin:12px 0}
+.abre{font-size:21px;color:var(--mut);margin:14px 0 0}
+ol,ul{margin:12px 0;padding:0}
+section ul{padding-left:22px}section ul li{margin:6px 0}section ul li::marker{color:var(--iris)}
+section ol{list-style:none}
+section ol li{position:relative;padding:3px 0 3px 42px;margin:8px 0;min-height:32px}
+section ol li::before{content:attr(data-n);position:absolute;left:0;top:2px;width:29px;height:29px;border-radius:50%;background:var(--num);color:#19061f;font:800 17px/29px "Alegreya Sans",system-ui,sans-serif;text-align:center}
+.aviso,.dica{padding:14px 18px;border-radius:6px;background:var(--pele)}
+.aviso{background:#5a1a22}
+figure{margin:18px 0 26px}
+figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}
+figure img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--linha)}
+figure.m{max-width:640px}figure.p{max-width:380px}
+.par,.lado{display:grid;gap:24px;align-items:start;margin:14px 0 26px}
+.par{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lado{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.lado.cel{grid-template-columns:minmax(0,1fr) minmax(0,330px)}
+.par figure,.lado figure{margin:0}
+.lado>:first-child{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:14px 0}
+th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-bottom:1px solid var(--linha)}
+th{font:400 19px/1.25 var(--disp);width:34%}
+dt{font:400 21px/1.2 var(--disp);margin-top:22px}dd{margin:6px 0 0}
+.copia{max-width:640px;background:var(--pele);border-radius:6px;padding:18px}
+pre{font:inherit;white-space:pre-wrap;margin:0 0 14px}
+#copiar,#abrir{background:var(--iris);color:#19061f;border:0;border-radius:24px;padding:0 22px;min-height:46px;font-weight:800;cursor:pointer}
+.sobe{display:inline-block;margin-top:44px;padding:10px 0}
+#abrir{display:none}
+footer{border-top:1px solid var(--linha);color:var(--mut);font-size:16px;padding:28px 0 72px}
+#zoom{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0d0212;color:var(--ink)}
+#zoom[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#zoom button{justify-self:end;background:none;border:0;min-height:48px;padding:8px 24px;font-weight:800;text-decoration:underline;text-decoration-color:var(--iris);cursor:pointer}
+#zoom div{overflow:auto;display:grid;place-items:center;padding:0 12px}
+#zoom img{display:block;max-width:100%;max-height:100%;cursor:zoom-out}
+#zoom p{margin:0 auto;padding:12px 20px 20px;text-align:center}
+@media(max-width:1000px){
+ .topo{padding:36px 20px 0}.topo p{margin-bottom:28px}
+ .casca{display:block;padding:0 20px}
+ #lateral{display:none}
+ #lateral.aberto{display:block;position:fixed;inset:0;height:100dvh;z-index:5;background:var(--bg);padding:20px 20px 96px;overscroll-behavior:contain}
+ #lateral.aberto .lista a{padding:9px 0}
+ #abrir{display:block;position:fixed;right:16px;bottom:16px;z-index:6;box-shadow:0 4px 18px #0009}
+ body.preso{overflow:hidden}
+}
+@media(max-width:700px){
+ .topo>div{grid-template-columns:minmax(0,1fr);gap:0}
+ #sumario .lista{columns:1}
+ #sumario .lista ul a{padding:7px 0}
+ .par,.lado,.lado.cel{grid-template-columns:minmax(0,1fr);gap:14px}
+ .lado.cel figure{max-width:300px}
+ section{padding-top:40px}section h3{margin-top:38px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+ @page{margin:14mm}
+ :root{--bg:#fff;--ink:#19061f;--mut:#4d2259;--linha:#c9b3cf;--pele:#f1e6f3}
+ html,body{background:#fff;font-size:11pt}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #lateral,#abrir,.sobe,#copiar,#zoom,.topo svg{display:none!important}
+ .topo{padding:0}.topo>div,.casca{display:block;padding:0;max-width:none}.topo p{margin-bottom:0}
+ .topo h1{font-size:34pt}
+ section{padding:18pt 0 0;break-before:page}
+ #sumario{padding-top:18pt}
+ :focus-visible{outline:none}
+ h2,h3{break-after:avoid}section h3{margin-top:20pt;font-size:16pt}
+ figure,li,tr,.aviso,.dica,dt,.copia{break-inside:avoid}dt{break-after:avoid}
+ figure button{break-inside:avoid}
+ figure img{box-shadow:none;max-height:105mm;width:auto;max-width:100%}
+ .aviso{background:#fbe3df}
+ .lado{grid-template-columns:1fr 1fr}.lado.cel{grid-template-columns:1fr 55mm}
+ .lado,.par{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topo"><div>
+<div><h1>Guia do jogador</h1><p>Tudo para criar sua ficha, entrar na campanha e jogar na Central.</p></div>
+{{olho}}
+</div></header>
+<div class="casca">
+<nav id="lateral" aria-label="Sumário e busca">
+<h2>Sumário</h2>
+<label for="busca" hidden>Buscar no guia</label>
+<input id="busca" type="search" placeholder="Buscar no guia" autocomplete="off" aria-label="Buscar no guia">
+<ul id="achados" aria-live="polite"></ul>
+{{lista}}
+</nav>
+<main>
+<nav id="sumario" aria-labelledby="ts"><h2 id="ts">Sumário</h2>{{lista}}</nav>
+{{texto}}
+<footer>Os personagens, as pessoas e a campanha das imagens são inventados.</footer>
+</main>
+</div>
+<button id="abrir" type="button" aria-expanded="false" aria-controls="lateral">Sumário</button>
+<dialog id="zoom" aria-label="Imagem ampliada"><button type="button">Fechar</button><div><img alt=""></div><p></p></dialog>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const lat = $('#lateral'), abrir = $('#abrir'), busca = $('#busca'), achados = $('#achados'), zoom = $('#zoom');
+
+// sumário: destaca a parte e o subtópico que estão na tela
+const pontos = $$('section, section h3'), links = $$('#lateral .lista a');
+let atual = '';
+const onde = () => {
+  let p = null;
+  for (const x of pontos) if (x.getBoundingClientRect().top < innerHeight * .3) p = x;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) p = pontos.at(-1);
+  if ((p?.id || '') === atual) return;
+  atual = p?.id || '';
+  const parte = p?.closest('section').id;
+  for (const a of links) {
+    const id = a.hash.slice(1), sim = id === atual || id === parte;
+    sim ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+    if (id === parte) $$('#lateral .lista > li').forEach(li => li.classList.toggle('aqui', li.contains(a)));
+    if (id === atual && lat.clientHeight) { const t = a.offsetTop; if (t < lat.scrollTop + 60 || t > lat.scrollTop + lat.clientHeight - 80) lat.scrollTop = t - 140; }
+  }
+  if (!p) $$('#lateral .lista > li').forEach(li => li.classList.remove('aqui'));
+};
+addEventListener('scroll', onde, { passive: true }); addEventListener('resize', onde); onde();
+
+// celular: o botão abre e fecha o sumário
+const painel = v => { lat.classList.toggle('aberto', v); document.body.classList.toggle('preso', v); abrir.textContent = v ? 'Fechar' : 'Sumário'; abrir.setAttribute('aria-expanded', v); };
+abrir.onclick = () => painel(!lat.classList.contains('aberto'));
+lat.addEventListener('click', e => { if (e.target.closest('a')) painel(false); });
+
+// busca: sem acento e sem diferença de maiúscula
+const liso = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const trechos = $$('section h2, section h3').map(h => {
+  let t = '', n = h.nextElementSibling;
+  for (; n && !/^H[23]$/.test(n.tagName); n = n.nextElementSibling) if (!n.matches('.sobe')) t += ' ' + n.innerText.replace(/\s+/g, ' ');
+  return { id: h.id || h.parentElement.id, nome: h.textContent, texto: t.trim() };
+});
+busca.oninput = () => {
+  const q = liso(busca.value.trim()), pal = q.split(/\s+/); achados.replaceChildren();
+  $('#lateral .lista').hidden = q.length > 1;
+  if (q.length < 2) return;
+  const r = trechos.map(t => { const n = liso(t.nome), x = liso(t.texto); return { ...t, p: pal.every(w => n.includes(w)) ? 2 : pal.every(w => n.includes(w) || x.includes(w)) ? 1 : 0, i: x.indexOf(pal.find(w => x.includes(w)) ?? '\0') }; }).filter(t => t.p).sort((a, b) => b.p - a.p);
+  for (const t of r) {
+    const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small'), i = Math.max(0, t.i);
+    a.href = '#' + t.id; a.textContent = t.nome;
+    const de = t.i > 30 ? t.texto.indexOf(' ', t.i - 30) + 1 : 0, w = pal.find(w => liso(t.texto).includes(w));
+    if (t.i >= 0) { const m = document.createElement('mark'); m.textContent = t.texto.slice(i, i + w.length); s.append((de ? '… ' : '') + t.texto.slice(de, i), m, t.texto.slice(i + w.length, i + 60) + ' …'); }
+    a.append(s); li.append(a); achados.append(li);
+  }
+  if (!r.length) { const li = document.createElement('li'); li.textContent = 'Nada encontrado. Tente outra palavra.'; achados.append(li); }
+};
+busca.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); achados.querySelector('a')?.click(); } if (e.key === 'Escape') { busca.value = ''; busca.oninput(); } };
+
+// imagens: clicar amplia
+document.addEventListener('click', e => {
+  const b = e.target.closest('figure button'); if (!b) return;
+  const i = b.querySelector('img'); $('#zoom img').src = i.src; $('#zoom img').alt = i.alt; $('#zoom p').textContent = i.alt; zoom.showModal();
+});
+zoom.onclick = e => { if (!e.target.closest('p')) zoom.close(); };
+
+$('#copiar').onclick = async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText($('#modelo').textContent); b.textContent = 'Copiado'; } catch { b.textContent = 'Selecione o texto e copie'; }
+  setTimeout(() => b.textContent = 'Copiar modelo', 2500);
+};
+}
+</script>
+</body>
+</html>
