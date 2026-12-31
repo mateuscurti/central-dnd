@@ -11,7 +11,15 @@ const folha=(a,b)=>t=>{const c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));let
 const poli=(n,R,g=0)=>t=>{const p=TAU/n,a=((t-g)%p+p)%p-p/2;return R*Math.cos(p/2)/Math.cos(a)};
 /* contorno pela largura em cada altura */
 const perf=(w,b)=>t=>{const c=Math.abs(Math.cos(t)),s=Math.sin(t);let r=0;while(r<1.1&&r*c<=w(r*s)&&Math.abs(r*s)<b)r+=.004;return r};
+/* contorno por pontos, visto do centro */
+const pontos=l=>t=>{const c=Math.cos(t),s=Math.sin(t);let m=0;l.forEach((a,i)=>{const b=l[(i+1)%l.length],ex=b[0]-a[0],ey=b[1]-a[1],q=c*ey-s*ex;if(Math.abs(q)<1e-9)return;const r=(a[0]*ey-a[1]*ex)/q,v=(a[0]*s-a[1]*c)/q;if(r>0&&v>=-1e-6&&v<=1+1e-6)m=Math.max(m,r)});return m};
+const volta=(n,f)=>Array.from({length:n},(_,i)=>f(i/n*TAU));
 const PUP={
+ Gota:polar(pontos([[0,.66],[.07,.42],...volta(40,a=>[Math.sin(a)*.33,Math.cos(a)*.33-.16]).slice(5,36),[-.07,.42]])),
+ Estrela:polar(pontos(volta(10,a=>{const r=Math.round(a/TAU*10)%2?.25:.60;return[Math.sin(a)*r,Math.cos(a)*r]}))),
+ Coração:polar(pontos(volta(60,a=>[16*Math.sin(a)**3/33,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)+2)/33]))),
+ Raio:polar(pontos([[.16,.66],[-.27,-.07],[-.03,-.07],[-.16,-.66],[.27,.09],[.03,.09]])),
+ Duas:polar(()=>.03),
  fenda:polar(folha(.17,.80)),
  redonda:polar(()=>.36),
  bode:polar(t=>Math.min(elipse(.62,.62)(t),.2/Math.max(.02,Math.abs(Math.sin(t))))),
@@ -43,6 +51,7 @@ const PUP={
 /* furos soltos: x, y, rx, ry */
 const roda=(n,R,r,g=0)=>Array.from({length:n},(_,i)=>[Math.cos(g+i/n*TAU)*R,Math.sin(g+i/n*TAU)*R,r,r]);
 const FURO={
+ Duas:[[-.24,0,.15,.30],[.24,0,.15,.30]],
  Aberração:[[.45,.24,.13,.13],[.10,.52,.09,.09],[-.38,.34,.15,.15],[-.50,-.12,.08,.08],[-.24,-.46,.12,.12],[.22,-.50,.075,.075],[.50,-.22,.10,.10]],
  Constructo:roda(7,.70,.042,.2),Celestial:roda(8,.70,.036,TAU/16),
  Monstruosidade:[[0,.60,.12,.10],[0,.21,.15,.125],[0,-.21,.15,.125],[0,-.60,.12,.10]],

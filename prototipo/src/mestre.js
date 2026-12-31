@@ -16,6 +16,7 @@ const TINTA=(w,h,L)=>L?`M${w*.615} 0C${w*.585} ${h*.2} ${w*.625} ${h*.40} ${w*.5
 const milhar=n=>n.toLocaleString('pt-BR');
 const PRAZOS=[['','sem prazo'],['ini','até o turno começar'],['fim','até o turno acabar'],['min','1 minuto']];
 const Mestre={
+ entra(){if(!CP().luta){MZ.modo='enc';for(const k of PJS())MZ.grupo[k]??=1}MZ.conf=''},
  g(k){return GENTE[k]||MZ.ex[k]},
  inf(k){return MZ.mau[k]||MZ.ex[k]||{}},
  nome(k){return this.inf(k).n||this.g(k).c},
@@ -26,7 +27,7 @@ const Mestre={
  prox(d=1){const o=this.ordem();let i=o.indexOf(MZ.vez),n=0;do{i=(i+d+o.length)%o.length;n++}while(!this.vivo(o[i])&&n<=o.length);return o[i]},
  get alvo(){return MZ.sel&&this.g(MZ.sel)&&MZ.ord.some(o=>o[0]==MZ.sel)?MZ.sel:MZ.vez},
  /* ---- lugar ---- */
- geo(w,h){const L=largo(),faixa=L?(h<800?148:164):92,topo=L?64:52;
+ geo(w,h){const L=largo(),faixa=L?(h<800?148:164):MZ.modo=="enc"?92:138,topo=L?64:52;
   if(!L)return{L,w,h,faixa,cx:w/2,cy:topo+Math.min(154,w*.4)+2,r:Math.min(154,w*.4),y0:topo,y1:h-faixa};
   const y0=topo,y1=h-faixa,cy=y0+(y1-y0)*.5,r=Math.min((y1-y0)*.335,w*.155,250);return{L,w,h,faixa,cx:w/2,cy,r,y0,y1}},
  cena(w,h){const o=this.o=this.geo(w,h);if(MZ.mais&&MZ.modo=='mesa')return this.encara(w,h);Olho.pele(0);Olho.cores({...PELE0,...CORES});Olho.camera({cx:o.cx,cy:o.cy,s:Math.max(w,h)/.5,tilt:0,w:6,r:.6});Olho.materia(0);Olho.pupila('cheia');Olho.vai({hu:3,hl:3,ps:1.6,gx:0,gy:0,brilho:0,sangue:0,calmo:.5})},
@@ -38,10 +39,10 @@ const Mestre={
  html(){return`<section class="t me" aria-label="Painel do mestre"><canvas class="ret" aria-hidden="true"></canvas><canvas class="vas" aria-hidden="true"></canvas>
   <div class="alto"></div><div class="rol"><div class="recs"></div><ol class="gen"></ol></div><div class="miolo"></div><div class="faixa"></div><svg class="tinta" aria-hidden="true"><path/></svg><div class="olhar" hidden></div></section>`},
  liga(){MZ.mais=false;this.nv={};this.pul=[];this.tre={};this.o=this.geo(innerWidth,innerHeight);this.pinta();$('.me .rol').addEventListener('scroll',()=>this.vasos(),{passive:true});
-  $('.me').addEventListener('input',e=>{const t=e.target;if(t.id=='mq2')MZ.q=t.value.replace(/\D/g,'').slice(0,3),t.value=MZ.q;else if(t.id=='mb'){MZ.busca=t.value;this.gente();this.arruma()}else if(t.id=='mpub')this.inf(this.alvo).pub=t.value;else if(t.id=='mnota')MZ.nota[this.alvo]=t.value;else if(t.id=='mini'){const o=MZ.ord.find(x=>x[0]==this.alvo),v=parseInt(t.value);if(!isNaN(v))o[1]=v}})},
+  $('.me').addEventListener('input',e=>{const t=e.target;if(t.id=='mq2')MZ.q=t.value.replace(/\D/g,'').slice(0,3),t.value=MZ.q;else if(t.id=='mb'){MZ.busca=t.value;this.gente();this.arruma()}else if(t.id=='mpub'){this.inf(this.alvo).pub=t.value;this.mostra()}else if(t.id=='mnota')MZ.nota[this.alvo]=t.value;else if(t.id=='mini'){const o=MZ.ord.find(x=>x[0]==this.alvo),v=parseInt(t.value);if(!isNaN(v)){o[1]=v;naMesa()}}})},
  sai(){cancelAnimationFrame(this.raf);this.raf=0;Olho.cores(PELE0);Olho.pele(0)},
  /* quem joga só vê a pupila do tipo depois que o nome é revelado */
- mostra(){for(const k in MZ.mau){const m=MZ.mau[k],v=m.pub==m.n,G=GENTE[k];Object.assign(G,v?{pup:BICHO(m.b).pup,iris:BICHO(m.b).iris}:{pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3']})}},
+ mostra(){naMesa();for(const[k,m]of[...Object.entries(MZ.mau),...Object.entries(MZ.ex)]){const v=m.pub==m.n,G=GENTE[k];if(!G)continue;if(k in MZ.mau)G.n=G.c=m.pub;Object.assign(G,v?{pup:BICHO(m.b).pup,iris:BICHO(m.b).iris}:{pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3']})}},
  pinta(){this.mostra();if(!$('.me'))return;const o=this.o=this.geo(innerWidth,innerHeight),s=$('.me').style;$('.me').classList.toggle('enc',MZ.modo=='enc');$('.me').classList.toggle('aberto',MZ.mais);
   this.alto();this.gente();this.miolo();this.faixa();this.olhar();for(const[k,v]of Object.entries({cx:o.cx,cy:o.cy,r:o.r,y1:o.y1,fx:o.faixa}))s.setProperty('--'+k,v+'px');this.arruma()},
  alto(){const e=$('.me .alto');e.innerHTML=MZ.modo=='enc'?`<h1 class="disp">Montar encontro</h1><p>Toque em quem vai jogar e escolha as criaturas.</p>`:`<h1 class="disp">Rodada ${MZ.rod}</h1><p>${MZ.log[0]||'Só você vê esta tela.'}</p>`},
@@ -94,7 +95,7 @@ const Mestre={
  htFaz(k,b){const def=[['Resiste',b.res],['Imune',b.imu],['Fraco',b.vul]].filter(x=>x[1].length);
   return`<ul class="gp2">${b.ac.map((a,i)=>`<li><button data-at="${i}"${this.usado(k,i)?' disabled':''}><span class="nu${a.at?'':' cd'}">${a.at?'+'+a.at:a.cd?`<small>CD</small>${a.cd}`:''}</span><span class="tx"><b>${a.n}</b>${a.d?`<em>${this.dd(a)} ${a.tp}</em>`:a.cond?`<em>${a.cond}</em>`:a.cria?`<em>surge um ${BICHO(a.cria).n}</em>`:''}<small>${this.usado(k,i)?'Usado, '+this.volta1(a):this.miudo(a)}</small></span></button></li>`).join('')}</ul>
    ${b.re.map(([n,t])=>`<p class="rea"><b>${n}</b>${t}<small>Reação</small></p>`).join('')}${def.length?`<dl class="def">${def.map(([n,l])=>`<div><dt>${n}</dt><dd>${l.join(', ')}</dd></div>`).join('')}</dl>`:''}`},
- htResta(q){return`<ul class="esp2">${(q.esp_||[]).map((t,j)=>`<li><b>${j+1}º</b><span>${Array.from({length:t},(_,z)=>lasca(z>=q.gasto[j])).join('')}</span></li>`).join('')}</ul><ul class="uso2">${q.usos.map(([n,t])=>`<li><b>${t-(q.uso[n]||0)}<small> de ${t}</small></b><span>${n}</span></li>`).join('')}</ul>`},
+ htResta(q){return`<ul class="esp2">${(q.esp_||[]).map((t,j)=>!t?'':`<li><b>${j+1}º</b><span>${Array.from({length:t},(_,z)=>lasca(z>=q.gasto[j])).join('')}</span></li>`).join('')}</ul><ul class="uso2">${q.usos.map(([n,t])=>`<li><b>${t-(q.uso[n]||0)}<small> de ${t}</small></b><span>${n}</span></li>`).join('')}</ul>`},
  htCond(k,cs){const pz=MZ.prazo[k]||{};return`<div class="cds">${CONDS.map(c=>`<button data-c="${c}" aria-pressed="${cs.includes(c)}">${c}</button>`).join('')}</div>${cs.length?`<div class="pzs"><h3>Quando acaba</h3>${cs.map(c=>`<button class="pz" data-pz="${c}"><b>${c}</b> ${PRAZOS.find(x=>x[0]==(pz[c]||''))[1]}</button>`).join('')}</div>`:''}`},
  htMesa(k,q,i,b){const fim=`<label class="cp ini">Iniciativa<input id="mini" inputmode="numeric" value="${MZ.ord.find(x=>x[0]==k)[1]}" autocomplete="off"></label><p class="bt">${b?'':'<button class="lk" data-ficha>Abrir a ficha</button>'}<button class="lk" data-tira>${MZ.conf==k?'Tirar mesmo':'Tirar da luta'}</button></p>`;
   return b?`<label class="cp">A mesa lê<input id="mpub" value="${i.pub}" autocomplete="off"></label><p class="bt"><button class="lk" data-oc>${i.oc?'Mostrar na luta':'Esconder da mesa'}</button>${i.pub==i.n?'':'<button class="lk" data-rev>Revelar o nome</button>'}</p><label class="cp">Só você lê<textarea id="mnota" rows="3" placeholder="Anote aqui">${MZ.nota[k]||''}</textarea></label>${fim}`
@@ -103,11 +104,11 @@ const Mestre={
   if(!enc){if(p)rec=`<p><b>${this.nome(p.de)} ${p.mau?'usou':'lançou'} ${p.n}.</b> ${p.v?`${p.v} ${p.tipo}, `:''}${p.sv} CD ${p.cd}.</p><p class="bt">${p.al.length>1?'<button class="lk" data-todos>Todos falharam</button>':''}<button class="lk" data-ignora>Ignorar</button></p>`;
    else if(MZ.av.length)rec=`<p role="status">${MZ.av.slice(-2).join('<br>')}</p><p class="bt"><button class="lk" data-visto>Já vi</button></p>`;
    else rec=MZ.log.length>1?`<p class="lg">${MZ.log.slice(1,4).join('<br>')}</p>`:`<p class="lg">Nada para resolver agora.</p>`}
-  const n=this.somaEnc(),tem=Object.values(MZ.enc).some(Boolean);
+  const n=this.somaEnc(),tem=Object.values(MZ.enc).some(Boolean),lu=CP().luta,gr=PJS().some(k=>MZ.grupo[k]);
   if(enc)rec=`<p class="lg">Conta do Livro do Mestre: o XP das criaturas contra o que o grupo aguenta.</p>`;
-  const vz=enc?`<button class="amendoa" data-poe${tem?'':' disabled'}>Pôr na luta<small>${tem?`${n.q} criatura${n.q>1?'s':''}${largo()?`, escondida${n.q>1?'s':''}`:''}`:'escolha uma criatura'}</small></button>`:`<button class="amendoa" data-prox>Próximo turno<small>${this.nome(this.prox())}</small></button>`;
+  const vz=enc&&!lu?`<button class="amendoa" data-poe${tem&&gr?'':' disabled'}>Começar a luta<small>${!gr?'escolha quem joga':tem?`${nn(n.q,'criatura','criaturas')}${largo()?', iniciativa rolada':''}`:'escolha uma criatura'}</small></button>`:enc?`<button class="amendoa" data-poe${tem?'':' disabled'}>Pôr na luta<small>${tem?`${n.q} criatura${n.q>1?'s':''}${largo()?`, escondida${n.q>1?'s':''}`:''}`:'escolha uma criatura'}</small></button>`:`<button class="amendoa" data-prox>Próximo turno<small>${this.nome(this.prox())}</small></button>`;
   const L=largo();r.innerHTML=L?'':rec;r.hidden=L||enc||!(p||MZ.av.length);
-  e.innerHTML=`${L?`<div class="recs">${rec}</div>`:''}${vz}<div class="ir">${MZ.volta?'<button data-desfaz>Desfazer</button>':''}${enc?'<button data-modo="mesa">Voltar à luta</button>':'<button data-ant>Voltar<span> turno</span></button><button data-modo="enc"><span>Montar </span>encontro</button><button data-tela="monstros">Monstros</button><button data-tela="itens">Itens</button><button data-prepara><span>Preparar </span>mapa</button>'}</div>`},
+  e.innerHTML=`${L?`<div class="recs">${rec}</div>`:''}${vz}<div class="ir">${MZ.volta?'<button data-desfaz>Desfazer</button>':''}${enc?(lu?'<button data-modo="mesa">Voltar à luta</button>'+(L?'':`<button data-acabou>${MZ.conf=='fim'?'Encerrar mesmo':'Encerrar luta'}</button>`):'<button data-tela="campanha">Voltar<span> à campanha</span></button>'):'<button data-ant>Voltar<span> turno</span></button><button data-modo="enc"><span>Montar </span>encontro</button><button data-tela="monstros">Monstros</button><button data-tela="itens">Itens</button><button data-prepara><span>Preparar </span>mapa</button>'+(L?`<button data-acabou>${MZ.conf=='fim'?'Encerrar mesmo':'Encerrar luta'}</button>`:'')}</div>`},
  /* ---- encontro: o nervo enche de sangue conforme pesa ---- */
  somaEnc(){let xp=0,q=0;for(const k in MZ.enc){xp+=BICHO(k).xp*MZ.enc[k];q+=MZ.enc[k]}const nv=[...Object.keys(MZ.grupo).filter(k=>MZ.grupo[k]).map(k=>GENTE[k].nv),...Array(MZ.outros).fill(11)];const lim=[0,1,2].map(j=>nv.reduce((s,n)=>s+FOLEGO[Math.min(12,n)-1][j],0));
   return{xp,q,lim,nome:!nv.length?'Sem grupo':!xp?'Vazio':xp<=lim[0]?'Baixa':xp<=lim[1]?'Moderada':xp<=lim[2]?'Alta':'Mortal',n:lim[2]?Math.min(1,xp/(lim[2]*1.25)):0}},
@@ -180,7 +181,7 @@ const Mestre={
  pulsa(k,v=0,at=0,d=300){this.pul.push({k,v,t:performance.now()+at,d})},
  bate(){$('.me .miolo>*')?.animate({scale:['1','1.045','1']},{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?1:260,easing:'cubic-bezier(.3,0,.2,1)'})},
  /* ---- o que o mestre faz ---- */
- foto(){const cp=structuredClone({...MZ,volta:null}),pv=Object.fromEntries(Object.keys(GENTE).map(k=>[k,GENTE[k].pv]));MZ.volta=()=>{const{modo,mais,sel,aba}=MZ;Object.assign(MZ,cp,{modo,mais,sel,aba,volta:null});for(const k in pv)GENTE[k].pv=pv[k];diz('Desfeito.');this.pinta()}},
+ foto(){const c=CP(),ct={luta:c.luta,O:ORDEM.map(o=>[...o]),C:{eu:C.eu,rod:C.rod,vez:C.vez,alvo:C.alvo,ali:C.ali,minha:C.minha,log:[...C.log]}},cp=structuredClone({...MZ,volta:null}),pv=Object.fromEntries(Object.keys(GENTE).map(k=>[k,GENTE[k].pv]));MZ.volta=()=>{const{modo,mais,sel,aba}=MZ;Object.assign(MZ,cp,{modo,mais,sel,aba,volta:null});for(const k in pv)if(GENTE[k])GENTE[k].pv=pv[k];c.luta=ct.luta;ORDEM.splice(0,ORDEM.length,...ct.O);Object.assign(C,ct.C);Combate.bar=null;if(!c.luta)MZ.modo='enc';diz('Desfeito.');this.pinta()}},
  nota(t){MZ.log.unshift(t);MZ.log.length=Math.min(MZ.log.length,20);diz(t)},
  dano(k,n,at=0){const q=this.g(k),antes=q.pv,nm=this.nome(k),t=Math.min(MZ.temp[k]||0,n);if(t){MZ.temp[k]-=t}q.pv=Math.max(0,q.pv-(n-t));this.tre[k]=performance.now()+at;this.pulsa(k,at?0:1,at,260);this.nota(`${nm} levou ${n} de dano.`);
   const cs=MZ.cond[k]||[];if(cs.includes('Concentração')&&n){if(q.pv<=0){this.solta(k,'Concentração');MZ.av.push(`${nm} caiu e perdeu a Concentração.`)}else MZ.av.push(`<b>${nm} está concentrad${q.clt?.endsWith('a')||q.mau?'a':'o'}:</b> Constituição CD ${Math.min(30,Math.max(10,n>>1))}.`)}
@@ -199,9 +200,14 @@ const Mestre={
   if(d>0&&this.bic(nv))for(const i in MZ.gasto[nv]||{}){const a=this.bic(nv).ac[i];if(!a.rc)continue;const z=1+Math.floor(Math.random()*6);if(z>=a.rc){delete MZ.gasto[nv][i];MZ.av.push(`<b>${a.n} voltou.</b> Tirou ${z} no d6.`)}else MZ.av.push(`${a.n} não voltou. Tirou ${z} no d6.`)}this.pulsa(de,1,0,190);this.pulsa(nv,0,150,300);
   const q=this.g(nv);if(d>0&&!q.mau&&q.pv<=0)MZ.av.push(`<b>${this.nome(nv)} está com 0 PV:</b> rola contra a morte.`);diz(`Vez de ${this.nome(nv)}.`);this.pinta();this.bate()},
  acaba(k,c){this.solta(k,c);MZ.av.push(`${this.nome(k)}: ${c} acabou.`)},
- troca(m){MZ.modo=m;MZ.mais=false;this.limpa();MZ.busca='';this.nv={};$('.me .bus')?.remove();$('.me .miolo').innerHTML='';this.pinta();for(const e of $$('.me .gen li')){const k=e.dataset.k;if(this.nivel(k)){this.nv[k]=0}}this.move()},
- nasce(id,oc,num){const b=BICHO(id),c=Math.max(0,...MZ.ord.map(([k])=>+(/^Criatura (\d+)$/.exec(this.inf(k).pub||'')||[])[1]||0)),ja=MZ.ord.filter(([k])=>this.inf(k).b==id).length,k='x'+(1+Math.max(0,...Object.keys(MZ.ex).map(x=>+x.slice(1)))),nm=num||ja?`${b.n} ${ja+1}`:b.n;MZ.ex[k]={n:nm,c:nm,mau:1,b:id,pub:'Criatura '+(c+1),oc,pv:b.pv,max:b.pv,ca:b.ca};MZ.ord.push([k,10+b.ini]);return nm},
- poe(){this.foto();let q=0;for(const id in MZ.enc)for(let i=0;i<MZ.enc[id];i++){this.nasce(id,1,MZ.enc[id]>1);q++}
+ troca(m){MZ.modo=m;MZ.mais=false;this.limpa();MZ.busca='';this.nv={};$('.me .bus')?.remove();$('.me .miolo').innerHTML='';this.pinta();if($(".me .rol"))$(".me .rol").scrollTop=0;for(const e of $$('.me .gen li')){const k=e.dataset.k;if(this.nivel(k)){this.nv[k]=0}}this.move()},
+ nasce(id,oc,num){const b=BICHO(id),c=Math.max(0,...MZ.ord.map(([k])=>+(/^Criatura (\d+)$/.exec(this.inf(k).pub||'')||[])[1]||0)),ja=MZ.ord.filter(([k])=>this.inf(k).b==id).length,pf=atual=='poco'?'x':atual+'x',k=pf+(1+Math.max(0,...Object.keys(MZ.ex).map(x=>+x.slice(pf.length)))),nm=num||ja?`${b.n} ${ja+1}`:b.n;MZ.ex[k]={n:nm,c:nm,mau:1,b:id,pub:'Criatura '+(c+1),oc,pv:b.pv,max:b.pv,ca:b.ca};MZ.ord.push([k,10+b.ini]);return nm},
+ /* a primeira criatura entra e todo mundo rola iniciativa */
+ comeca(){const c=CP(),g=PJS().filter(k=>MZ.grupo[k]);this.foto();const v=MZ.volta;for(const id in MZ.enc)for(let i=0;i<MZ.enc[id];i++){this.nasce(id,0,MZ.enc[id]>1);MZ.ord.at(-1)[1]+=d(20)-10}
+  for(const k of g)MZ.ord.push([k,d(20)+GENTE[k].ini]);const o=this.ordem();Object.assign(MZ,{enc:{},rod:1,vez:o[0],sel:null,log:[],av:[]});
+  poeE(C,{...structuredClone(ZERO.C),rot:(C.rot||0)+1,eu:g.find(meu)||g[0]});c.luta=1;P.sabe.clear();naMesa();C.alvo=MAUS()[0];Combate.bar=null;MZ.volta=v;this.nota(`A luta começou. ${this.nome(o[0])} abre a rodada.`);this.troca('mesa')},
+ encerra(){const c=CP();this.foto();const v=MZ.volta;C.rot=(C.rot||0)+1;clearTimeout(C.tm);C.minha=true;C.vez=0;Object.assign(MZ,{ord:[],ex:{},mau:{},cond:{},prazo:{},temp:{},nota:{},gasto:{},pend:null,fila:null,av:[],log:[],sel:null,vez:'',rod:1,conf:'',volta:v});ORDEM.length=0;c.luta=0;for(const k of PJS())MZ.grupo[k]??=1;this.troca('enc');diz('A luta acabou.')},
+ poe(){if(!CP().luta)return this.comeca();this.foto();let q=0;for(const id in MZ.enc)for(let i=0;i<MZ.enc[id];i++){this.nasce(id,1,MZ.enc[id]>1);q++}
   MZ.enc={};this.nota(`${q} criatura${q>1?'s entraram':' entrou'} na luta, escondida${q>1?'s':''}.`);this.troca('mesa')},
  clique(e){const b=e.target.closest('button');if(!b){return}const D=b.dataset,k=this.alvo,i=this.inf(k);
   if(D.s&&MZ.arma&&!this.g(D.s).mau)this.bateu(D.s);
@@ -215,6 +221,7 @@ const Mestre={
   else if(D.vt){MZ.arma.vant=+D.vt;this.pinta();$(`.me [data-vt="${D.vt}"]`)?.focus({preventScroll:true})}
   else if('larga' in D||'fecha' in D){MZ.arma=null;MZ.res=null;this.pinta();$('.me .miolo button')?.focus({preventScroll:true})}
   else if(D.aba){MZ.aba=D.aba;this.olhar();$(`.me [data-aba="${D.aba}"]`)?.focus({preventScroll:true})}
+  else if('acabou' in D){if(MZ.conf!='fim'){MZ.conf='fim';this.faixa();$('.me [data-acabou]').focus({preventScroll:true})}else this.encerra()}
   else if('visto' in D){MZ.av=[];this.pinta()}
   else if('prox' in D)this.passa(1);else if('ant' in D)this.passa(-1);
   else if('desfaz' in D)MZ.volta?.();
@@ -232,7 +239,7 @@ const Mestre={
   else if(D.mm){const[id,d]=D.mm.split('|');if(id=='outros')MZ.outros=Math.max(0,Math.min(8,MZ.outros+ +d));else{MZ.enc[id]=Math.max(0,Math.min(12,(MZ.enc[id]||0)+ +d));if(!MZ.enc[id])delete MZ.enc[id]}const kk=id=='outros'?id:'b-'+id;if(+d>0)this.pulsa(kk,1,0,300);this.pinta();this.move();($(`.me [data-mm="${D.mm}"]:not(:disabled)`)||$(`.me [data-mm="${id}|1"]`))?.focus({preventScroll:true})}
   else if('poe' in D)this.poe()},
  fecha(){MZ.mais=false;MZ.conf='';this.abriu();$('.me [data-mais]')?.focus({preventScroll:true})},
- tecla(e){const k=e.key,inp=e.target.matches?.('input,textarea');if(k=='Escape'){if(MZ.mais){this.fecha();return true}if(MZ.arma||MZ.res){MZ.arma=null;MZ.res=null;this.pinta();return true}if(MZ.modo=='enc'){this.troca('mesa');return true}if(MZ.sel){MZ.sel=null;this.pinta();return true}return}
+ tecla(e){const k=e.key,inp=e.target.matches?.('input,textarea');if(k=='Escape'){if(MZ.mais){this.fecha();return true}if(MZ.arma||MZ.res){MZ.arma=null;MZ.res=null;this.pinta();return true}if(MZ.modo=='enc'&&CP().luta){this.troca('mesa');return true}if(MZ.sel){MZ.sel=null;this.pinta();return true}return}
   if(MZ.modo=='enc')return;if(MZ.mais){if((k=='ArrowDown'||k=='ArrowUp')&&!inp){const o=this.ordem(),i=o.indexOf(this.alvo);MZ.sel=o[(i+(k=='ArrowDown'?1:-1)+o.length)%o.length];this.abriu();return true}return}
   if(k=='ArrowDown'||k=='ArrowUp'){const o=this.ordem(),i=o.indexOf(this.alvo);MZ.sel=o[(i+(k=='ArrowDown'?1:-1)+o.length)%o.length];this.pinta();$(`.me [data-s="${MZ.sel}"]`)?.focus({preventScroll:true});return true}
   if(k=='Enter'&&inp){this.golpe('d');return true}if(inp)return;

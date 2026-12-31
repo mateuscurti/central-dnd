@@ -11,6 +11,7 @@ Abra `central-prototipo.html` com dois cliques. É um arquivo só, sem internet,
 | Combate | olho aberto | iniciativa e ações são cílios; o olho vira o d20 |
 | Magias | branco do olho | cada escola é uma forma de pupila; o efeito aparece dentro |
 | Ficha | íris do personagem | cor e pupila próprias de cada um |
+| Ficha nova | o olho nascendo | abre um pouco a cada escolha; formas e cores pendem dos cílios |
 | Mapa | dentro da pupila | só aparece o que o grupo enxerga |
 | Mestre | fundo do olho | cada um da luta é um vaso, e o sangue dentro dele é a vida |
 | Livro dos monstros | olhos no escuro | cada tipo de criatura tem pupila, pele e cor próprias |
@@ -36,6 +37,10 @@ Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 **Itens.** Entra por `Itens`, no rodapé do painel do mestre. Só o mestre vê a lista. Tocar numa gota abre o item; tocar no olho de alguém manda, e ele aparece na Mochila da ficha em `Acabou de chegar`. O item continua na lista, com o nome de quem recebeu, então dá para mandar para mais de um. `Escrever um item` escolhe o desenho pelo nome (adaga, anel, bota, sino). No computador, `1`, `2` e `3` mandam para Nara, Brann e Tessa. O que você escrever some ao recarregar.
 
 **Campanhas.** Combate, mapa e painel do mestre moram dentro de cada campanha, com grupo, luta e mapa próprios. Fora dela o topo tem Campanhas, Fichas, Compêndio e, só para o dono, Painel. São duas de exemplo com luta aberta ao mesmo tempo: em `O Poço de Baixo` você é o mestre; em `Sal e Osso` você joga com a Jurema. O código `R4T-9WB` abre uma terceira, ainda sem luta. Dentro da campanha, cada anel da íris é uma sessão, mais grosso quanto mais a mesa anotou: toque para ler. `Caderno` tem as notas e a busca, `Rolagens` as últimas jogadas, `Quem está` o código, as pessoas e a cor. O que você escrever some ao recarregar.
+
+**Ficha nova.** `Nova ficha`, no alto das Fichas, ou `Criar personagem`, na campanha. Nome, classe, espécie, antecedente e nível; depois a pupila (16 formas), a cor (12 prontas ou qualquer uma) e a arte, que aparece dentro da pupila da ficha e abre inteira com um toque. Cor escura demais clareia sozinha, para o texto continuar legível. Atributos, perícias e magias saem prontos, pelo que a classe usa mais, e mudam em `Editar ficha`. Ali também ficam `Mudar o olho` e, nas criadas, `Apagar ficha`. Cada jogador só vê as fichas dele; o mestre vê as da mesa.
+
+**Campanha nova.** `Combate` e `Mapa` ficam no alto da página da campanha, com o estado de cada um. Em mesa vazia o mestre cria um personagem ou chama três jogadores de teste, monta a luta (iniciativa rolada na hora), encerra quando quiser e cava o mapa sala por sala, ou usa uma imagem.
 
 **Compêndio.** Magias, classes, subclasses, espécies, antecedentes, talentos, equipamento e invocações, com as regras de verdade (SRD). Uma faixa de cor para cada parte. Digitar procura em tudo e fecha as facetas que não servem. `Salvar` guarda em `Salvos` até recarregar. Item mágico não aparece nem é citado. A tela de Magias continua, aberta por `Rolar na tela de magias`.
 

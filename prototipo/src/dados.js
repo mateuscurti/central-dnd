@@ -21,7 +21,7 @@ const GENTE={
   fix:['chama-sagrada','guardioes-espirituais','coluna-de-chamas','curar-ferimentos','palavra-curativa','cura-completa'],fixc:['Preservar a Vida','Discípulo da Vida','Intervenção Divina'],
   usos:[['Canalizar Divindade',3],['Intervenção Divina',1]],
   bolsa:[['Vestindo','Cota de Malha','CA 16. Pesada: Desvantagem em Furtividade.',1],['Vestindo','Escudo','+2 na CA. O símbolo sagrado está pintado nele.',1],['À mão','Maça','1d6 contundente. Maestria: Drenar.',1],['À mão','Poção de Cura Superior','Com uma Ação Bônus, você ou quem você tocar recupera 4d4 + 4 PV.',1],['Na mochila','Diamante','Vale 300 PO. É para o Revivificar, não para vender.',2],['Na mochila','Kit de Curandeiro','Dez usos. Estabiliza sem precisar de teste.',1],['Na mochila','Vela','Uma por pessoa que ela já trouxe de volta.',10]],moedas:'95 PO, 40 PP'},
- jurema:{n:'Jurema Quilha',c:'Jurema',cla:'clerigo',clt:'Clériga',sub:'dominio-da-vida',subt:'Domínio da Vida',esp:'Tiferino',espt:'Tiferina',ant:'Marinheira',nv:5,pup:'Ilusão',iris:['#5cc3cf','#14596b','#cdf3ee'],
+ jurema:{dono:'eu',n:'Jurema Quilha',c:'Jurema',cla:'clerigo',clt:'Clériga',sub:'dominio-da-vida',subt:'Domínio da Vida',esp:'Tiferino',espt:'Tiferina',ant:'Marinheira',nv:5,pup:'Ilusão',iris:['#5cc3cf','#14596b','#cdf3ee'],
   at:{FOR:10,DES:12,CON:14,INT:8,SAB:18,CAR:13},per:{Medicina:1,Intuição:1,Sobrevivência:1,Percepção:1},des:'9 m',arm:{b:18,t:0},
   tal:[{nv:1,n:'Curandeiro'},{nv:4,n:'Aumento no Valor de Atributo',at:{SAB:2}}],
   armas:[{id:'maca',n:'Maça',at:'FOR',d:[1,6],tipo:'contundente',alc:'1,5 m'}],

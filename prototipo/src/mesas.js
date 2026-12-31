@@ -40,8 +40,18 @@ colher:{id:'colher',n:'Treze Colheres',cu:'Colheres',cor:'rosa',cod:'R4T9WB',mes
 };
 for(const c of Object.values(CAMPS)){const a=Date.now();c.rol=c.rol.map(([q,o,d20,t,x,m])=>({q,o,d:d20,t,x,h:a-m*6e4}))}
 let atual='poco';
-const CP=()=>CAMPS[atual],PJS=()=>[...CP().pj],MAUS=()=>CP().mau,minhas=()=>Object.values(CAMPS).filter(c=>!c.fora),souM=(c=CP())=>c.mestre=='eu';
-const TODOS=()=>minhas().flatMap(c=>c.pj),QUEM=()=>dentro?PJS():TODOS();
+const CP=()=>CAMPS[atual],PJS=()=>[...CP().pj],MAUS=()=>ORDEM.map(o=>o[0]).filter(k=>GENTE[k]?.mau),minhas=()=>Object.values(CAMPS).filter(c=>!c.fora),souM=(c=CP())=>c.mestre=='eu';
+/* cada um só vê as fichas que criou. Dentro de uma campanha sua, o mestre vê as da mesa */
+const meu=k=>GENTE[k]?.dono=='eu',MEUS=()=>Object.keys(GENTE).filter(meu),mexe=k=>souM()||meu(k),QUEM=()=>F.ver?[F.q]:dentro&&souM()?PJS():dentro&&PJS().some(meu)?PJS().filter(meu):MEUS();
+const livres=()=>MEUS().filter(k=>!Object.values(CAMPS).some(c=>!c.fora&&c.pj.includes(k)));
+/* alguém senta na mesa: entra no grupo e, se tiver briga, rola iniciativa e entra nela */
+function senta(k,g){const c=CP();if(c.pj.includes(k))return;c.pj.push(k);if(g)c.gente.push({...g,pj:k});else{const e=c.gente.find(g=>g.id=='eu'&&!g.pj);if(e)e.pj=k;else c.gente.push({id:'eu',n:'Você',pj:k})}
+ MZ.grupo[k]=1;P.sel||=k;if(c.luta){MZ.ord.push([k,d(20)+GENTE[k].ini]);naMesa()}}
+/* quem está na lista do mestre e não está escondido aparece para a mesa */
+function naMesa(){const vz=ORDEM[C.vez]?.[0];for(const k in MZ.ex)if(!MZ.ex[k].oc&&!GENTE[k]){let u=MZ.ex[k];const e=()=>MZ.ex[k]?(u=MZ.ex[k]):u;GENTE[k]=Object.defineProperties({mau:1,pup:'redonda',iris:['#b9a6c4','#4b3459','#efe6f3']},Object.fromEntries([['n','pub'],['c','pub'],['pv','pv'],['max','max'],['ca','ca']].map(([a,b])=>[a,{get:()=>e()[b],set:v=>e()[b]=v,enumerable:true}])))}
+ const n=MZ.ord.filter(([k])=>GENTE[k]&&!MZ.ex[k]?.oc).map(o=>[...o]).sort((a,b)=>b[1]-a[1]);if(n+''==ORDEM+'')return;ORDEM.splice(0,ORDEM.length,...n);if(!CP().luta||!n.length)return;
+ const tem=k=>n.some(o=>o[0]==k);if(!tem(C.eu)){C.eu=PJS().find(k=>meu(k)&&tem(k))||PJS().find(tem)||'';Combate.bar=null}if(!tem(C.alvo)||GENTE[C.alvo].pv<=0)C.alvo=MAUS().find(k=>GENTE[k].pv>0)||MAUS()[0]||'';if(!tem(C.ali))C.ali=null;
+ C.vez=Math.max(0,n.findIndex(o=>o[0]==(C.minha?C.eu:vz)))}
 const quemE=(c,id)=>c.gente.find(g=>g.id==id)||{n:'Quem já saiu'};
 /* o que uma mesa nova tem antes de alguém brigar */
 const ZERO={C:{eu:'',rod:1,vez:0,alvo:'',ali:null,sel:null,circ:0,olha:null,grp:'fix',lista:false,q:'',eco:{a:1,b:1,r:1},resta:null,conc:{},testa:0,log:[],placa:null,minha:true,desf:null,pula:0},
@@ -53,9 +63,9 @@ function abreMesa(id){if(id==atual||!CAMPS[id])return;const de=CP();
  clearTimeout(C.tm);C.rot=(C.rot||0)+1;C.resp=null;if(!C.minha&&ORDEM.length){const i=ORDEM.findIndex(o=>o[0]==C.eu);if(C.vez>=i)C.rod++;Object.assign(C,{vez:i,minha:true,eco:{a:1,b:1,r:1}})}Object.assign(C,{placa:null,sel:null,lista:false,resta:null,desf:null});
  de.est={C:{...C},MZ:{...MZ},P:{...P},ORDEM:[...ORDEM],com:I.com,mapa:[Masmorra,Mapa.claro,Mapa.escuro,Mapa.mem,Mapa.lem]};
  atual=id;const n=CP(),e=n.est||{},z=structuredClone(ZERO);poeE(C,{...z.C,...e.C});poeE(MZ,{...z.MZ,...e.MZ});poeE(P,{...z.P,...e.P});ORDEM.splice(0,ORDEM.length,...(e.ORDEM||[]));I.com=e.com||{};
- [Masmorra,Mapa.claro,Mapa.escuro,Mapa.mem,Mapa.lem]=e.mapa||[fazMasmorra(PLANTA[id]||PLANTA.poco)];F.q=n.pj[0]||F.q;Combate.bar=null}
+ [Masmorra,Mapa.claro,Mapa.escuro,Mapa.mem,Mapa.lem]=e.mapa||[fazMasmorra(structuredClone(PLANTA[id]||PLANTA.nova))];F.q=n.pj.find(meu)||n.pj[0]||F.q;Combate.bar=null}
 /* como está a luta de uma mesa, aberta ou não */
-const lutaDe=c=>{if(!c.luta)return null;const x=c.id==atual?C:c.est.C,o=c.id==atual?ORDEM:c.est.ORDEM;return{rod:x.rod,sua:x.minha!==false,tx:x.minha!==false?'sua vez':'vez '+de(o[x.vez][0])}};
+const lutaDe=c=>{if(!c.luta)return null;const x=c.id==atual?C:c.est.C,o=c.id==atual?ORDEM:c.est.ORDEM;return{rod:x.rod,sua:x.minha!==false,tx:x.minha!==false||!o[x.vez]?'sua vez':'vez '+de(o[x.vez][0])}};
 /* toda jogada da mesa cai nas rolagens da campanha */
 function rolou(q,o,d20,t,x='',nada){if(nada)return;const c=minhas().find(c=>c.pj.includes(q))||CP();c.rol.unshift({q,o,d:d20,t,x,h:Date.now()});c.rol.length=Math.min(30,c.rol.length)}
 const faz=h=>{const m=Math.round((Date.now()-h)/6e4);return m<1?'agora':m<60?`há ${m} min`:`há ${Math.round(m/60)} h`};

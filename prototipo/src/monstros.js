@@ -56,7 +56,7 @@ const Monstros={
   if(B.aba=='irm'&&irmaos.length<2)B.aba='atq';
   const abas=[['atq','Ataques'],['corpo','Corpo'],...(irmaos.length>1?[['irm',T.pl]]:[])],ps=B.posto[b.id];
   e.innerHTML=`<header><h2 class="disp" style="--nm:${b.n.length>17?.62:b.n.length>12?.76:1}">${b.n}</h2><p>${b.tipo}</p></header><dl class="nums"><div><dd>${b.pv}</dd><dt>PV</dt></div><div><dd>${b.ca}</dd><dt>CA</dt></div><div><dd>${b.nd}</dd><dt>ND</dt></div></dl>
-   <div class="poe"><button class="amendoa" data-luta>${ps?'Pôr mais uma':'Pôr na luta'}<small>${ps?`${ps} já no painel`:'entra escondida'}</small></button></div>
+   <div class="poe"><button class="amendoa" data-luta>${ps?'Pôr mais uma':'Pôr na luta'}<small>${ps?`${ps} já no painel`:CP().luta?'entra escondida':'fica separada para a próxima'}</small></button></div>
    <nav aria-label="Partes da ficha">${abas.map(([a,n])=>`<button data-aba="${a}" aria-pressed="${B.aba==a}">${n}</button>`).join('')}<button class="lk" data-fora>Voltar</button></nav><div class="corpo ${B.aba}">${B.aba=='corpo'?this.htCorpo(b):B.aba=='irm'?`<ul class="irm">${irmaos.map(x=>`<li><button data-b="${x.id}" aria-current="${x.id==b.id}">${olhinho({pup:t,iris:x.iris||T.iris})}<b>${x.n}</b><span>ND ${x.nd}</span></button></li>`).join('')}</ul>`:this.htAtq(b)}</div>`},
  htAtq(b){return`<ul class="gp2">${b.ac.map(a=>`<li><div class="lin"><span class="nu${a.at?'':' cd'}">${a.at?'+'+a.at:a.cd?`<small>CD</small>${a.cd}`:''}</span><span class="tx"><b>${a.n}</b>${a.d?`<em>${Mestre.dd(a)} ${a.tp}</em>`:a.cond?`<em>${a.cond}</em>`:a.cria?`<em>surge ${BICHO(a.cria).n}</em>`:''}<small>${Mestre.miudo(a)}</small></span></div></li>`).join('')}</ul>${(b.re||[]).map(([n,t])=>`<p class="rea"><b>${n}</b>${t}<small>Reação</small></p>`).join('')}`},
  htCorpo(b){const def=[['Resiste',b.res],['Imune',b.imu],['Fraco',b.vul]].filter(x=>x[1]?.length);
@@ -74,6 +74,7 @@ const Monstros={
   else if(D.b){const de=B.id;this.abre(D.b,'atq');if(de)Olho.pisca(80);$('.bx .olhar [aria-pressed=true]').focus({preventScroll:true})}
   else if(D.aba){B.aba=D.aba;this.pinta();$(`.bx [data-aba="${D.aba}"]`).focus({preventScroll:true})}
   else if('fora' in D)this.fecha();else if('novo' in D)this.novo();else if('guarda' in D)this.guarda();
+  else if('luta' in D&&!CP().luta){MZ.enc[B.id]=(MZ.enc[B.id]||0)+1;B.posto[B.id]=(B.posto[B.id]||0)+1;this.pinta();Olho.pisca(110);$('.bx [data-luta]').focus({preventScroll:true});diz(`${this.b.n} separada para a próxima luta.`)}
   else if('luta' in D){Mestre.foto();const n=Mestre.nasce(B.id,1);Mestre.nota(`${n} entrou na luta, escondida.`);B.posto[B.id]=(B.posto[B.id]||0)+1;this.pinta();Olho.pisca(110);$('.bx [data-luta]').focus({preventScroll:true});diz(`${n} entrou na luta, escondida.`)}},
  tecla(e){const k=e.key,inp=e.target.matches('input,textarea');
   if(k=='Escape'){if(B.id||B.novo){this.fecha();return true}if(B.q){B.q='';$('#bq').value='';this.filtra();return true}return}
