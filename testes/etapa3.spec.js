@@ -240,10 +240,11 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await expect(pj.locator('#est')).toContainText('Salvando');
     await pj.waitForTimeout(900);
     await pj.keyboard.type('2');
-    await muda(v => { v.mpo = '3'; }); // o mestre gasta 10
+    const gasto = muda(v => { v.mpo = '3'; }); // o mestre gasta 10; a gravação dele não pode alongar a pausa entre as teclas
     await pj.waitForTimeout(1200);
     await pj.keyboard.type('0');
     await expect(campo).toHaveValue('120');
+    await gasto;
     await campo.blur();
     await expect.poll(ouro).toBe('110');
     clearInterval(olho);
