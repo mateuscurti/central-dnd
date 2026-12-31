@@ -1,6 +1,6 @@
 // Acesso e combate (etapa 3 do diagnóstico). Cada teste de tela roda nos dois visuais.
 const { test, expect } = require('@playwright/test');
-const { admin, conta, mesa, entra, abreFicha, abreCampanha, combate, comNovo } = require('./apoio');
+const { admin, conta, mesa, entra, abreFicha, abreCampanha, combate, comNovo, banco } = require('./apoio');
 // aba aberta continua sincronizando e pesa nos testes seguintes
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 test.setTimeout(90000);
@@ -109,5 +109,41 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     const l = (await admin.le(rol + j.uid)).l;
     expect(l.length).toBe(10);
     expect(l.map(e => e.i)).toContain('velho');
+  });
+
+  test('5: quem assume a campanha recebe o combate, os itens e os monstros em uso; jogador nenhum lê isso', async ({ browser }) => {
+    const b = com(browser), { camp, js: [ana, bia], mestre, lista, pm } = await combate(b, 2), c = 'campanhas/' + camp, listaDe = j => `data/users/${j.uid}/lists/mestre/${camp}`;
+    const monstro = { t: 'Nome: Boneco de palha\nCA: 10\nPV: 20', ok: true }, z = await admin.le(lista);
+    z.cb.ord.find(e => e.k == 'm1').ci = 'mo1';
+    await Promise.all([admin.poe(c, { ...await admin.le(c), dono: ana.uid }), admin.poe(`data/users/${mestre.uid}/lists/monstros/mo1`, monstro), admin.poe(`data/users/${mestre.uid}/lists/monstros/outra`, monstro), admin.poe(lista, { ...z, itens: [{ n: 'Lanterna de teste', d: '' }] })]);
+    await expect(pm.locator('main')).toContainText('Boneco');
+    const dano = async (p, n) => { await p.locator('details:has(#u-q-m1)').evaluateAll(l => l.forEach(d => d.open = true)); await p.locator('#u-q-m1').first().fill(String(n)); await clica(p, '[data-m=golpeC][data-a="m1,dano"]'); };
+    const pv = async j => (await admin.le(listaDe(j)))?.cb?.ord.find(e => e.k == 'm1').pv, publico = async () => (await admin.le('combates/' + camp))?.ord.length;
+    await dano(pm, 5);
+    await expect.poll(async () => +(await admin.le(c + '/tokoc/mesa'))?.z.cb.ord.find(e => e.k == 'm1').pv).toBe(15);
+    expect(await banco(ana.uid).podeLer(c + '/tokoc/mesa')).toBe(403);
+    expect(await publico()).toBe(3);
+    await pm.close();
+    // quem criou a campanha assume, com o mestre de antes longe
+    const pa = await entra(b, ana);
+    await abreCampanha(pa, 'pers');
+    await clica(pa, `[data-m=conf][data-a="daM${ana.uid}"]`); await clica(pa, `[data-m=daM][data-a="${ana.uid}"]`);
+    await expect.poll(async () => +await pv(ana)).toBe(15);
+    expect((await admin.le(listaDe(ana))).itens.map(i => i.n)).toEqual(['Lanterna de teste']);
+    expect((await admin.le(`data/users/${ana.uid}/lists/monstros/mo1`)).t).toBe(monstro.t);
+    expect(await admin.le(`data/users/${ana.uid}/lists/monstros/outra`)).toBeNull(); // o que não é desta campanha fica com o dono
+    await abreCampanha(pa, 'comb');
+    await dano(pa, 3);
+    await expect.poll(async () => +await pv(ana)).toBe(12);
+    expect(await publico()).toBe(3);
+    // o mestre larga e outra pessoa assume
+    await abreCampanha(pa, 'pers');
+    await clica(pa, `[data-m=conf][data-a="largaM${camp}"]`); await clica(pa, `[data-m=largaM][data-a="${camp}"]`);
+    await expect.poll(async () => (await admin.le(c)).mestre).toBe('');
+    const pb = await entra(b, bia);
+    await abreCampanha(pb, 'pers');
+    await clica(pb, '[data-m=souM]');
+    await expect.poll(async () => +await pv(bia)).toBe(12);
+    expect(await publico()).toBe(3);
   });
 });

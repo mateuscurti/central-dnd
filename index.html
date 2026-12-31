@@ -3371,7 +3371,7 @@ async function mandaOp(p,o){if(o.m)return refaz(p,o);if(o.d===null){await DB.doc
    const r={...fixaD(p,junta3(o.b,semOps(cur),o.d))};if(cur&&igual(r,semOps(cur)))return;if(o.k)r.ops=[...l,o.i].slice(-40);return r})))}
  // documento que ainda não existe (campanha nova): o banco não deixa ler antes de criar, então cria direto
  catch(e){if(o.b||!e||e.code!='invalid_argument')throw e;await DB.doc(p).set(o.d);return o.d}}
-async function poeDoc(p,d){const q=PQ[p]||={l:[]},u=q.l[q.l.length-1],x=d===null?null:semOps(clone(d));
+async function poeDoc(p,d){const lm=/\/lists\/mestre\/(.+)$/.exec(p);if(lm&&d)queueMicrotask(()=>espelha(lm[1]));const q=PQ[p]||={l:[]},u=q.l[q.l.length-1],x=d===null?null:semOps(clone(d));
  if(u&&u!==q.v)u.d=x;else q.l.push({i:novoOp(),b:u?u.d:SB[p]&&semOps(clone(SB[p])),d:x,k:contaOps(p)});
  guardaFila();if(q.r)return q.pr;q.r=1;q.pr=(async()=>{
  while(q.l.length){const o=q.v=q.l[0];
@@ -3407,7 +3407,7 @@ function rodaRQ(){if(!DB||NV!='ok')return;for(const p in RQ)if(!RQ[p].on){const 
     l.shift();guardaFila()}
   const c=(/\/lists\/mestre\/([^/]+)$/.exec(p)||[])[1];if(c)PUB[c]=1;delete RQ[p];guardaFila();refazPub()})()}}
 // o combate que os jogadores veem sai do combate do mestre: publica de novo o que não deu tempo
-function refazPub(){fechaSaidas();if(!mzOk||!cpOk)return;for(const c in PUB){const p='data/users/'+EU.id+'/lists/mestre/'+c;if(RQ[p]||PQ[p])continue;delete PUB[c];if(ehM(c))pubCb(c);guardaFila()}}
+function refazPub(){fechaSaidas();if(!mzOk||!cpOk)return;for(const c in PUB){const p='data/users/'+EU.id+'/lists/mestre/'+c;if(RQ[p]||PQ[p])continue;delete PUB[c];if(ehM(c)){pubCb(c);espelha(c)}guardaFila()}}
 // gravação direta (mapa): set, update ou delete, com cópia na fila até o banco confirmar
 function grava(p,m,d){const o={m,d,a:Date.now()},l=DI[p]||=[],fim=()=>{l.splice(l.indexOf(o),1);if(!l.length&&DI[p]===l)delete DI[p];guardaFila()};l.push(o);guardaFila();return DB.doc(p)[m](d).then(fim,e=>{fim();throw e})}
 // repete uma gravação do mapa que ficou para trás, se ninguém mexeu depois dela
@@ -3427,7 +3427,7 @@ const ouve=(p,o,fim,nega)=>DB.collection(p).onSnapshot(s=>{const v={};s.docs.for
  // a lista de nomes é só do dono do site (Painel); com as regras novas, os outros leem o próprio nome aqui e o dos colegas na campanha
  ouve('jogadores',JG,s=>{if(jg||s.metadata.fromCache)return;jg=true;meuN()},()=>DB.doc('jogadores/'+id).get().then(x=>{if(x)JG[id]=x;meuN();mexeu()}).catch(()=>{}));
  if(DB.query)ouveQ(id);else{ouve('campanhas',CP_);ouve('combates',CB)}
- ouve('data/users/'+id+'/lists/mestre',MZ,s=>{mzVeio=true;if(!s.metadata.fromCache){mzOk=true;refazPub();for(const c in RG)guardaPed(c)}});rodaRQ();ouve('data/users/'+id+'/lists/monstros',MO);
+ ouve('data/users/'+id+'/lists/mestre',MZ,s=>{mzVeio=true;if(!s.metadata.fromCache){mzOk=true;ouveCx();refazPub();for(const c in RG)guardaPed(c)}});rodaRQ();ouve('data/users/'+id+'/lists/monstros',MO);
  if(!DB.query)DB.collection('mesa').onSnapshot(recebeMesa,()=>{NV='caiu';mexeu()});
  const k=db.collection('data/users/'+id);
  const escuta=()=>k.onSnapshot(s=>{recebe(s.docs.map(d=>d.data()));if(s.metadata.fromCache)return;
@@ -3888,7 +3888,20 @@ function poeRes(){for(const c in RSD){if(!MSN[c]||MSN[c].metadata.fromCache)cont
   for(const i in MS){const f=pegaF(i);if(MS[i].camp!=c||!f||f.sai||f.entra||!tudo&&FS[i]!==f)continue;vi[i]=1;const v=resumoF(f),k=JSON.stringify(v);if(RSP[i]===k)continue;RSP[i]=k;
    if(!R[i]||sj(R[i].v)!==sj(v))DB.doc(p+i).set({dono:MS[i].dono,camp:c,at:f.at,v}).catch(()=>{delete RSP[i]})}
   for(const i in R)if(!vi[i]&&(tudo||R[i].dono==EU.id)){delete R[i];delete RSP[i];DB.doc(p+i).delete().catch(()=>{})}}}
-function syncMesa(){if(!fechado())return;for(const c of Object.keys({...CP_,...CPS})){if(MSU[c]&&MSM[c]!==tudoV(c)){MSU[c]();delete MSU[c];for(const i in OS)if(OS[i].camp==c)for(const o of[OS,BASE,SAT,MS,filaM])delete o[i]}if(!MSU[c])ouveF(c)}
+// Espelho do que o mestre tem na conta dele para a campanha (combate, itens, pedidos, encontro e as fichas de monstro em uso), num lugar que só o mestre da
+// campanha lê: quem assume continua dali, mesmo que o mestre de antes não esteja por perto. CXU: o último espelho que este aparelho viu ou gravou
+const CXP=c=>'campanhas/'+c+'/tokoc/mesa',CXU={},pLM=c=>'data/users/'+EU.id+'/lists/mestre/'+c;
+function espelha(c){const z=MZ[c],mo={};if(!z||!ehM(c)||typeof CXU[c]!='object')return;
+ for(const i of[...(z.cb&&z.cb.ord||[]).map(e=>e.ci),...(z.enc||[]).map(e=>e[0])])if(MO[i])mo[i]=MO[i];
+ const d={u:EU.id,z:semOps(clone(z)),mo:clone(mo)};if(igual(CXU[c],d))return;CXU[c]=d;return grava(CXP(c),'set',d).catch(()=>{delete CXU[c]})}
+function assume(c,x){const eu=mz(c),it=x.z.itens||[];volta=null;MZ[c]={...clone(x.z),itens:[...it,...(eu.itens||[]).filter(i=>!it.some(y=>igual(y,i)))]};
+ for(const i in x.mo||{})if(!MO[i]){MO[i]=x.mo[i];poeDoc(pMO()+'/'+i,MO[i])}
+ if(MZ[c].cb)gravaCb(c);else{gravaZ(c);poeDoc('combates/'+c,null)}}
+function ouveCx(){if(!mzOk||!fechado())return;for(const c in CXU)if(!ehM(c))delete CXU[c];
+ for(const c in CP_)if(ehM(c)&&!CXU[c]){CXU[c]=1;DB.doc(CXP(c)).get().then(x=>{if(!ehM(c)||CXU[c]!==1)return;CXU[c]=x||{};
+  if(x&&x.z&&x.u!=EU.id)assume(c,x);else if(!x&&!SB[pLM(c)]&&!mz(c).cb&&CB[c])poeDoc('combates/'+c,null);// o mestre de antes não deixou nada: o combate dele acaba
+  espelha(c);mexeu()}).catch(()=>{delete CXU[c];setTimeout(ouveCx,5000)})}}
+function syncMesa(){if(!fechado())return;ouveCx();for(const c of Object.keys({...CP_,...CPS})){if(MSU[c]&&MSM[c]!==tudoV(c)){MSU[c]();delete MSU[c];for(const i in OS)if(OS[i].camp==c)for(const o of[OS,BASE,SAT,MS,filaM])delete o[i]}if(!MSU[c])ouveF(c)}
  for(const c in MSU)if(!CP_[c]&&!CPS[c]){try{typeof MSU[c]=='function'&&MSU[c]()}catch{}delete MSU[c];delete MSN[c];delete RSD[c]}juntaM()}
 function juntaM(){if(!cpOk)return;const l=Object.values(MSN);recebeMesa({metadata:{fromCache:l.some(s=>!s||s.metadata.fromCache)},docs:l.flatMap(s=>s?s.docs:[])},c=>!CP_[c]&&!CPS[c]||!!MSN[c]&&!MSN[c].metadata.fromCache);poeRes();refazPub()}
 // grava a campanha e depois o código que leva até ela
@@ -3905,7 +3918,7 @@ function blocoCod(c,x,m){if(!fechado())return'';const pode=m||x.dono==EU.id||!x.
  return`<div class="ccod"><span>Código para entrar</span><b translate="no">${fmtC(x.cod)}</b><button class="btn" data-m="copiaC" data-a="${esc(x.cod)}">${V.copiou==x.cod?'Copiado':'Copiar'}</button>${m||x.dono==EU.id?conf2('trocaC','Trocar código',c,'Trocar mesmo'):''}</div><p class="cnt">${V.conf=='trocaC'+c?'O código antigo para de funcionar. Quem já entrou continua na campanha.':'Passe para os jogadores. Quem tiver o código entra na campanha.'}</p>`}
 // quem está na campanha: o mestre pode tirar; cada um pode sair
 function blocoMem(c,x,m){if(!fechado())return'';const l=Object.keys(x.mem||{}).filter(u=>x.mem[u]===true&&u!=EU.id&&(x.ent||{})[u]!='saiu'),eu=(x.mem||{})[EU.id]===true;
- return`<h3>Quem está na campanha</h3><ul class="li mem">${[EU.id,...l].filter(u=>u!=EU.id||eu).map(u=>`<li><span>${esc(u==EU.id?(EU.nome||'Você')+' (você)':nomeJ(u))}${u==x.mestre?' · mestre':''}</span>${m&&u!=EU.id?conf2('tiraJ','Tirar',u,'Tirar mesmo'):!m&&x.dono==EU.id&&u!=x.mestre?conf2('daM','Tornar mestre',u,'Trocar mesmo'):''}</li>`).join('')}</ul>${String(V.conf||'').startsWith('daM')?'<p class="cnt">O novo mestre passa a mandar no mapa e a ver o que está escondido. O combate em andamento termina.</p>':''}${!m&&eu?`<div class="bar">${conf2('saiC','Sair da campanha',c,'Sair mesmo')}</div>${V.conf=='saiC'+c?'<p class="cnt">Seus personagens voltam para você. Para entrar de novo, precisa do código.</p>':''}`:''}`}
+ return`<h3>Quem está na campanha</h3><ul class="li mem">${[EU.id,...l].filter(u=>u!=EU.id||eu).map(u=>`<li><span>${esc(u==EU.id?(EU.nome||'Você')+' (você)':nomeJ(u))}${u==x.mestre?' · mestre':''}</span>${m&&u!=EU.id?conf2('tiraJ','Tirar',u,'Tirar mesmo'):!m&&x.dono==EU.id&&u!=x.mestre?conf2('daM','Tornar mestre',u,'Trocar mesmo'):''}</li>`).join('')}</ul>${String(V.conf||'').startsWith('daM')?'<p class="cnt">O novo mestre passa a mandar no mapa e a ver o que está escondido. Recebe o combate em andamento, os itens e os monstros em uso.</p>':''}${!m&&eu?`<div class="bar">${conf2('saiC','Sair da campanha',c,'Sair mesmo')}</div>${V.conf=='saiC'+c?'<p class="cnt">Seus personagens voltam para você. Para entrar de novo, precisa do código.</p>':''}`:''}`}
 function clicaConv(m,a,c){const x=CP_[c];
  if(m=='copiaC'){const ok=()=>{V.copiou=a;redes();setTimeout(()=>{if(V.copiou==a){delete V.copiou;redes()}},2500)};try{navigator.clipboard.writeText(fmtC(a)).then(ok,()=>{V.copiou='';redes()})}catch{}return true}
  if(!x)return false;
@@ -3913,7 +3926,7 @@ function clicaConv(m,a,c){const x=CP_[c];
  if(m=='tiraJ'&&ehM(c)){const mem={...(x.mem||{})},ent={...(x.ent&&typeof x.ent=='object'?x.ent:{})};
   // com ficha na mesa, continua podendo ler até o aparelho dele levar a ficha embora
   if(Object.values(MS).some(y=>y.camp==c&&y.dono==a))ent[a]='saiu';else{delete mem[a];delete ent[a]}x.mem=mem;x.ent=ent;poeDoc('campanhas/'+c,x);const z=mz(c);if(z.cb&&z.cb.ord.some(e=>e.t=='j'&&MS[e.fid]&&MS[e.fid].dono==a)){z.cb.ord=z.cb.ord.filter(e=>!(e.t=='j'&&MS[e.fid]&&MS[e.fid].dono==a));gravaCb(c)}juntaM();redes();return true}
- if(m=='daM'&&x.dono==EU.id&&(x.mem||{})[a]===true){x.mestre=a;poeDoc('campanhas/'+c,x);poeDoc('combates/'+c,null);redes();return true}
+ if(m=='daM'&&x.dono==EU.id&&(x.mem||{})[a]===true){x.mestre=a;poeDoc('campanhas/'+c,x);redes();return true}
  if(m=='saiC'){SCP[c]=1;lsg(skS(),SCP);for(const f of naCamp(c))if(FS[f.id])marcaSai(f);CPS[c]=x;delete CP_[c];fechaSaidas();vaiT('campanhas',{camp:''});return true}
  return false}
 // ---------- Livro dos Monstros: arquivo trancado; a chave fica no banco, só para quem o dono do site marcou como mestre ----------
@@ -5157,7 +5170,7 @@ function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)
  else if(m=='gvf'){V.gvf=a;V.gvn=''}else if(m=='gvn')V.gvn=a;else if(m=='gvLimpa'&&z){z.gast=[];poeDoc('data/users/'+EU.id+'/lists/mestre/'+c,z)}
  else if(m=='aba')S.cv=a;
  else if(m=='souM'){if(CP_[a]&&!CP_[a].mestre){CP_[a].mestre=EU.id;poeDoc('campanhas/'+a,CP_[a])}}
- else if(m=='largaM'){if(z&&z.cb){delete z.cb;gravaCb(a)}CP_[a].mestre='';poeDoc('campanhas/'+a,CP_[a])}
+ else if(m=='largaM')Promise.resolve(espelha(a)||PQ[pLM(a)]?.pr).then(()=>{if(!ehM(a))return;CP_[a].mestre='';poeDoc('campanhas/'+a,CP_[a]);mexeu()})
  else if(m=='apagaC'){const x=CP_[a],ck=x&&x.cod;if(!x)return;x.fim=Date.now();x.cod='';/* quem criou passa a mandar na mesa: só quem vê todas as fichas sabe quando a última saiu */if(!ehM(a))x.mestre='';poeDoc('campanhas/'+a,x);poeDoc('combates/'+a,null);if(ehM(a))poeDoc('data/users/'+EU.id+'/lists/mestre/'+a,null);if(ck)poeDoc('codigos/'+ck,null);for(const u2 of RGD[a]||[])poeDoc('campanhas/'+a+'/rolagens/'+u2,null);CPS[a]=x;delete CP_[a];delete CB[a];delete MZ[a];S.camp='';juntaM()}
  else if(m=='entraF'){const f=FS[a];if(!f||SAI[a])return;f.camp=c;f.entra=1;f.env=BASE[a]?[{h:BASE[a].h||[],d:{}}]:[];delete BASE[a];salva(f);MS[a]={id:a,dono:EU.id,camp:c,at:f.at}}
  else if(m=='novaF'){const f=nova();f.v.nivel='1';f.camp=c;f.entra=1;salva(f);MS[f.id]={id:f.id,dono:EU.id,camp:c,at:f.at};W=null;S.deCamp=c;vaiT('ficha',{ficha:f.id,ult:f.id});return wAbre('cria')}
