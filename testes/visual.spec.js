@@ -27,6 +27,8 @@ for (const [nome, opcoes] of APARELHOS)
     const ana = await conta('ana'), p = await entra(comNovo(browser, { visual: null, ...opcoes }), ana), l = erros(p), pedidos = [], html = p.locator('html');
     await expect(html).toHaveClass(/nv pronto/);
     await expect(p.locator('#visual')).toHaveText('Voltar ao visual antigo');
+    // aqui não há placa de vídeo: o olho é desenhado em meia resolução, para não segurar o resto do site
+    expect(await p.evaluate(() => document.querySelector('#olho').width / innerWidth)).toBeCloseTo(.5, 1);
     await p.reload();
     await expect(html).toHaveClass(/nv pronto/);
     if (nome == 'celular') await clica(p, '#nav [data-tab=ficha]'); // no celular a tela inicial não tem rodapé
@@ -51,7 +53,7 @@ test('internet lenta: o visual antigo serve enquanto o novo não chega, e depois
   await expect(html).not.toHaveClass(/nv/);
   await p.click('#nav [data-tab=ficha]');
   await expect(p.locator('main')).toContainText(ana.ficha.v.nome);
-  await expect(html).toHaveClass(/nv pronto/);
+  await expect(html).toHaveClass(/nv pronto/, { timeout: 25000 }); // só a demora de propósito já são 10 segundos
   await tela(p, 'fichas');
   await expect(p.locator('#nv-pele')).toHaveAttribute('media', 'all');
   expect(l).toEqual([]);

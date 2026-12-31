@@ -5,7 +5,7 @@ const { admin, conta, mesa, entra, abreFicha, abreCampanha, combate, comNovo, ba
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 test.setTimeout(90000);
 test.use({ actionTimeout: 20000 });
-const VISUAIS = [['antigo', b => b], ['novo', comNovo]];
+const VISUAIS = [['antigo', b => b], ['novo', (b, o) => comNovo(b, { olho: false, ...o })]];
 const clica = (p, s) => p.locator(s).first().dispatchEvent('click');
 // no visual novo os botões da criatura ficam na ficha dela, aba "Na mesa"
 async function botoesDe(p, k) {

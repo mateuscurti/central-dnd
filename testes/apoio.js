@@ -206,12 +206,14 @@ const boneco = async lista => { const x = await admin.le(lista), e = x.cb.ord.fi
 // ---------- visual novo ----------
 const TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
 // O mesmo aparelho dos outros testes, com o visual ligado e a pasta novo/ servida. "Reduzir movimento" deixa o olho parado.
-// visual: null é o aparelho de quem nunca escolheu.
-const comNovo = (browser, { visual = 'novo', ...opcoes } = {}) => ({
+// visual: null é o aparelho de quem nunca escolheu. olho: false é o navegador sem WebGL: sem placa de vídeo, preparar o olho trava
+// cada página por segundos, e quem testa outra coisa não precisa dele.
+const comNovo = (browser, { visual = 'novo', olho = true, ...opcoes } = {}) => ({
   newContext: async () => {
     const c = await browser.newContext({ reducedMotion: 'reduce', ...opcoes }), rota = c.route.bind(c);
     c.comVisual = true;
     if (visual) await c.addInitScript(v => { try { localStorage.setItem('central-visual', v); } catch {} }, visual);
+    if (!olho) await c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t == 'webgl2' ? null : g.call(this, t, ...a); }; });
     // na tela inicial os nomes grandes são o menu, e o de cima some; os ajudantes dos testes clicam no de cima
     await c.addInitScript(() => addEventListener('DOMContentLoaded', () => setTimeout(() => { const s = document.createElement('style'); s.textContent = 'body[data-tela=inicio] #nav{visibility:visible!important}'; document.head.append(s); }, 0)));
     let feito = false;

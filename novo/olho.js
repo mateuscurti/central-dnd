@@ -5,6 +5,8 @@ export const Olho=(()=>{
 const cv=document.getElementById('olho');
 const calmo=matchMedia('(prefers-reduced-motion:reduce)');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
+/* sem placa de vídeo quem desenha é o processador, e o resto do site espera: meia resolução custa 4 vezes menos. A placa que se mostrar lenta também passa a ela */
+let fraca=/swiftshader|llvmpipe|softpipe|basic render/i.test(gl&&gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??gl.RENDERER));
 const N=128,TAU=Math.PI*2;
 /* ---- pupilas: raio em função do ângulo. Uma forma por escola, gente e bicho. ---- */
 const polar=f=>Array.from({length:N},(_,i)=>Math.max(.03,f(i/N*TAU-(i/N*TAU>Math.PI?TAU:0))));
@@ -111,7 +113,7 @@ function numeros(){ /* atlas 5×4 com os números do dado */
 }
 /* a nitidez é sempre a mesma, parado ou em movimento. Para não pesar, redesenha só o que mudou. */
 let chave='',pv=null,qv=0,lento=false;const iv=[];
-function mede(){W=innerWidth;H=innerHeight;chave='';pv=null;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+function mede(){W=innerWidth;H=innerHeight;chave='';pv=null;dpr=fraca?.5:Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
 function tam(){mede();acorda()}
 const sai=t=>1-Math.pow(2,-10*t)*(1-t),lin=(a,b,t)=>a+(b-a)*t;
 const cubicaSai=t=>1-(1-t)**4;
@@ -135,7 +137,7 @@ function passo(agora){
  if(Math.abs(E.hu-hvi)+Math.abs(E.hl-lvi)>.003){hvi=E.hu;lvi=E.hl;api.mexeu&&api.mexeu(E)}
  pinta();
  /* placa muito fraca: a mediana dos quadros manda, um engasgo só não conta. Aí o olho deixa de seguir o mouse. */
- if(anda&&!document.hidden){const c=agora-(passo.a||agora);passo.a=agora;if(c>0&&c<400){iv.push(c);if(iv.length>15)iv.shift();if(iv.length>14)lento=[...iv].sort((a,b)=>a-b)[7]>80}}else passo.a=0;
+ if(anda&&!document.hidden){const c=agora-(passo.a||agora);passo.a=agora;if(c>0&&c<400){iv.push(c);if(iv.length>15)iv.shift();if(iv.length>14){lento=[...iv].sort((a,b)=>a-b)[7]>80;if(lento&&!fraca){fraca=true;iv.length=0;mede();pinta()}}}}else passo.a=0;
  if(anda)acorda();
 }
 let hvi=0,lvi=0;let raf=0;const acorda=()=>{if(!raf&&!morto){if(!passo.a)ult=performance.now();raf=requestAnimationFrame(passo)}};
