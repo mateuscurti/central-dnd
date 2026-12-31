@@ -32,6 +32,7 @@ Antes de desenhar cada uma, ler no `index.html` só o trecho que mostra o que el
 - `node mestre.js`: painel do mestre, no PC e no celular.
 - `node livro-dos-monstros.js pc,novo` e depois `cel,resto,painel`: livro dos monstros.
 - `node itens.js pc,novo`, `node itens.js medidas` e `node itens.js cel,resto`: itens.
+- `node nitidez.js a` e `node nitidez.js b`: o olho não perde nitidez com mouse ou clique, e o redesenho em pedaços não deixa emenda. Ele pediu isso: nunca baixar a resolução para ganhar velocidade.
 - `node troca-de-grupo.js`: a animação dos cílios não trava clique e respeita "reduzir movimento".
 - `node prints.js lista.json`: tira vários prints de uma vez. O formato está na primeira linha do arquivo.
 - Rodar no máximo 4 navegadores ao mesmo tempo: sem placa de vídeo, mais que isso dá falha falsa.

@@ -23,7 +23,7 @@ const Inicio={
   for(let i=0;i<27;i++){const x=-1.7+i*.131,v=((i*37)%10)/10;if(L)f+=fio(B(x,-.015),B(x+x*.09,.045+.05*v),(6+2*v)*u,'',.16*Math.sign(x||1));else f+=fio(B(x,-.015),B(x+x*.14,.13+.10*v),(7+3*v)*u,'',.16*Math.sign(x||1))}
   for(let i=0;i<30;i++){const x=-1.5+i*.103;f+=fio(B(x,-.005,false),B(x*1.03,.07+.03*((i*7)%4)/3,false),3.4*u,'',.12*Math.sign(x||1))}
   e.innerHTML=f},
- olha(e){if(Olho.calmo)return;const S=Olho.alvo,x=(e.clientX-S.cx)/innerWidth,y=(e.clientY-S.cy)/innerHeight;Olho.vai({gx:Math.max(-.34,Math.min(.34,x*.8)),gy:Math.max(-.13,Math.min(.13,-y*.35))})},
+ olha(e){if(Olho.calmo||Olho.lento)return;const S=Olho.alvo,x=(e.clientX-S.cx)/innerWidth,y=(e.clientY-S.cy)/innerHeight;Olho.vai({gx:Math.max(-.34,Math.min(.34,x*.8)),gy:Math.max(-.13,Math.min(.13,-y*.35))})},
  aponta(k){const f={combate:['cheia',9],magias:['Evocação',1],ficha:['fenda',0],mapa:['bode',4]}[k];if(!f)return;Olho.pupila(f[0]);Olho.vai({ps:k=='magias'?1.05:k=='combate'?.72:1,hu:largo()?.70:.56});Olho.materia(f[1],4)},
  desaponta(){Olho.pupila('fenda');Olho.materia(0);Olho.vai({ps:1,hu:largo()?.60:.52})},
  clique(e){const b=e.target.closest('[data-ir]');if(b){F.q=b.dataset.ir;vai('ficha')}}

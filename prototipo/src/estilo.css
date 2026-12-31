@@ -410,10 +410,10 @@ body[data-tela=itens]{--fg:var(--osso);--topo:var(--osso);--topo-f:#170a1c;--foc
 .im .pend{position:absolute;inset:0;transition:opacity .16s}.im.um .pend,.im.um .base{opacity:0;visibility:hidden}
 .im .pend li{position:absolute;transform:translateX(-50%)}
 .im [data-i]{display:grid;justify-items:center;text-align:center;width:max-content;max-width:190px;border-radius:40% 40% 8px 8px}
-.im [data-i] svg{transform-origin:50% 0;transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
+.im .cai svg{transform-origin:50% 0}.im [data-i] .solta{transform-origin:0 0;transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
 .im [data-i] b{font:400 22px/1.02 var(--disp);max-width:172px;margin-top:7px;text-wrap:balance}.im [data-i] small{font-weight:700;font-size:16px;color:#c9a9cd;margin-top:3px}
 .im .foi .agua{fill:#5d3d68}
-@media(hover:hover){.im [data-i]:hover svg{transform:scale(1.05,1.07)}.im [data-i]:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
+@media(hover:hover){.im [data-i]:hover .solta{transform:scale(1.05,1.07)}.im [data-i]:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
 .im .cai svg{animation:pinga .85s var(--at) cubic-bezier(.3,1.35,.45,1) backwards}.im .cai b,.im .cai small{animation:chega .2s calc(var(--at) + .3s) backwards}
 @keyframes pinga{from{transform:scale(.12,.02)}40%{transform:scale(.3,.42)}}
 .im .base{position:absolute;left:40px;right:40px;bottom:30px;display:grid;grid-template-columns:min(340px,26vw) 1fr auto;align-items:end;gap:26px;pointer-events:none}.im .base>*{pointer-events:auto}

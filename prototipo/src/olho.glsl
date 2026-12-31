@@ -270,7 +270,10 @@ void main(){
   float kU=palp(pu,uHU),kL=palp(pl,uHL);
   bool cima=kU>kL;float k=max(kU,kL);
   vec3 cor;
-  float qt=1.;for(int i=0;i<28;i++){if(i>=uQn)break;vec2 b=abs(fr-uQ[i].xy)-uQ[i].zw;float db=length(max(b,0.))+min(max(b.x,b.y),0.);qt=min(qt,smoothstep(-.15,1.,db/uQd+.25*(vn(fr/uQd*.9)-.5)));}
+  // escuro cheio não precisa de gravura: sai antes da conta cara
+  float br=0.;if(uBreu>0.){float fb=fbm(p*3.4)-.5;br=uBreu*max(smoothstep(.10,.92,k*(cima?1.:1.75)+.34*fb),smoothstep(1.16,1.5,abs(p.x)/uW+.12*fb));if(br>=.999){saida=vec4(.090,.039,.110,1.);return;}}
+  float qt=1.,dq0=1e6;for(int i=0;i<28;i++){if(i>=uQn)break;vec2 b=abs(fr-uQ[i].xy)-uQ[i].zw;dq0=min(dq0,length(max(b,0.))+min(max(b.x,b.y),0.));}
+  if(uQn>0&&dq0<uQd*1.2)qt=smoothstep(-.15,1.,dq0/uQd+.25*(vn(fr/uQd*.9)-.5));
   qt=mix(1.,qt,uQf);gQ=qt;
   float grao=h2(floor(fr*.75))*.02-.01;
 
@@ -357,6 +360,6 @@ void main(){
     pele=mix(pele,cTinta,aa(abs(k-eb)-(cima?.020:.008)*(.3+canto),px*1.5));
   }
   cor=mix(dent,pele,aa(-k,px*1.4));
-  float br=uBreu*max(smoothstep(.10,.92,k*(cima?1.:1.75)+.34*(fbm(p*3.4)-.5)),smoothstep(1.16,1.5,abs(p.x)/uW+.12*(fbm(p*3.4)-.5)));cor=mix(cor,vec3(.090,.039,.110),br);
+  cor=mix(cor,vec3(.090,.039,.110),br);
   saida=vec4(cor+grao*(1.-br),1.);
 }

@@ -37,7 +37,7 @@ const Monstros={
  mede(){if(!this.gente)return;for(const g of this.gente){const r=$(`.bx [data-t="${g.t}"] .vulto`)?.getBoundingClientRect();if(!r)continue;g.o.cx=r.x+r.width/2;g.o.cy=r.y+r.height/2;g.o.s=r.width/3.9}},
  abertos(){for(const g of this.gente||[]){const l=this.bate(g.t);g.quer=l&&!l.length?0:g.t==this.sob?1.22:1}Olho.acorda()},
  /* mola curta na pálpebra; o olhar segue o ponteiro */
- vive(dt){const t=performance.now()-this.t0,calmo=Olho.calmo;let anda=false;const p=B.ptr&&Olho.escala>.6?B.ptr:[this.w*.5,this.h*.52];
+ vive(dt){const t=performance.now()-this.t0,calmo=Olho.calmo;let anda=false;const p=B.ptr&&!Olho.lento?B.ptr:[this.w*.5,this.h*.52];
   for(const g of this.gente){if(calmo){g.a=g.quer}else if(t<g.at){anda=true;g.a=0}else{for(let r=dt;r>0;r-=.016){const h=Math.min(r,.016);g.v+=((g.quer-g.a)*210-g.v*21)*h;g.a+=g.v*h}if(Math.abs(g.quer-g.a)+Math.abs(g.v)*.05>.002)anda=true;else{g.a=g.quer;g.v=0}}
    const o=g.o;o.hu=-o.hl*.97+(g.hu+o.hl*.97)*Math.max(0,g.a);const dx=p[0]-o.cx,dy=o.cy-p[1],m=Math.hypot(dx,dy)+260,gx=B.ptr?dx/m*.40:.05,gy=B.ptr?dy/m*.18:-.02,k=calmo?1:1-Math.exp(-dt*9);
    if(Math.abs(gx-o.gx)+Math.abs(gy-o.gy)>.003){o.gx+=(gx-o.gx)*k;o.gy+=(gy-o.gy)*k;anda=!calmo||anda}}

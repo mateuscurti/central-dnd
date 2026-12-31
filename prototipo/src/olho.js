@@ -2,7 +2,7 @@
 const Olho=(()=>{
 const cv=document.getElementById('olho');
 const calmo=matchMedia('(prefers-reduced-motion:reduce)');
-const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
 const N=128,TAU=Math.PI*2;
 /* ---- pupilas: raio em função do ângulo. Uma forma por escola, gente e bicho. ---- */
 const polar=f=>Array.from({length:N},(_,i)=>Math.max(.03,f(i/N*TAU-(i/N*TAU>Math.PI?TAU:0))));
@@ -81,7 +81,7 @@ const corA=structuredClone(cor);
 const FIXO=/[?&]fixo/.test(location.search);
 let pup=PUP.fenda.slice(),pupA=PUP.fenda,fur=new Float32Array(32),furA=new Float32Array(32),plat=null;
 let q=[0,0,0,1],face=-1,rol=null,tw=null,mola=true;
-let W=innerWidth,H=innerHeight,dpr=1,esc=1,sujo=true,vivo=0,tempo=0,ult=0,morto=false;
+let W=innerWidth,H=innerHeight,dpr=1,sujo=true,vivo=0,tempo=0,ult=0,morto=false;
 let U={},prog,tex;
 
 function compila(){
@@ -97,9 +97,9 @@ function numeros(){ /* atlas 5×4 com os números do dado */
  for(let i=0;i<20;i++){const t=String(NUM[i]);x.font=(t.length>1?86:98)+'px Rakkas,serif';const m=x.measureText(t),cx=(i%5+.5)*S,cy=((i/5|0)+.5)*S;x.fillText(t,cx,cy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);if(NUM[i]==6||NUM[i]==9)x.fillRect(cx-22,cy+44,44,7)}
  tex=tex||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);sujo=true;
 }
-/* em movimento usa a resolução que a placa aguenta; parado, desenha um quadro inteiro e nítido */
-let nitido=false,tn=0;
-function mede(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2)*(nitido?1:esc);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+/* a nitidez é sempre a mesma, parado ou em movimento. Para não pesar, redesenha só o que mudou. */
+let chave='',pv=null,qv=0,lento=false;const iv=[];
+function mede(){W=innerWidth;H=innerHeight;chave='';pv=null;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
 function tam(){mede();acorda()}
 const sai=t=>1-Math.pow(2,-10*t)*(1-t),lin=(a,b,t)=>a+(b-a)*t;
 const cubicaSai=t=>1-(1-t)**4;
@@ -120,22 +120,30 @@ function passo(agora){
  if(rol)anda=passoDado(agora)||anda;
  if(vivo>0&&!calmo.matches){vivo-=dt;tempo+=dt*Math.min(1,vivo/1.2);anda=true}
  if(Math.abs(E.hu-hvi)+Math.abs(E.hl-lvi)>.003){hvi=E.hu;lvi=E.hl;api.mexeu&&api.mexeu(E)}
- if(anda&&nitido){nitido=false;mede()}
- pinta();if(!anda&&esc<1&&!nitido)tn=setTimeout(()=>{nitido=true;mede();pinta()},120);
- /* qualidade: baixa a resolução se a placa não acompanha */
- if(anda&&!document.hidden){const c=agora-(passo.a||agora);passo.a=agora;if(c>0&&c<400){passo.m=(passo.m||16)*.9+c*.1;passo.n=(passo.n||0)+1;if(passo.n>14&&passo.m>30&&esc>.46&&!FIXO){esc=Math.max(.45,esc*.76);passo.n=0;passo.m=16;tam()}}}else passo.a=0;
+ pinta();
+ /* placa muito fraca: a mediana dos quadros manda, um engasgo só não conta. Aí o olho deixa de seguir o mouse. */
+ if(anda&&!document.hidden){const c=agora-(passo.a||agora);passo.a=agora;if(c>0&&c<400){iv.push(c);if(iv.length>15)iv.shift();if(iv.length>14)lento=[...iv].sort((a,b)=>a-b)[7]>80}}else passo.a=0;
  if(anda)acorda();
 }
-let hvi=0,lvi=0;let raf=0;const acorda=()=>{clearTimeout(tn);if(!raf&&!morto){if(!passo.a)ult=performance.now();raf=requestAnimationFrame(passo)}};
+let hvi=0,lvi=0;let raf=0;const acorda=()=>{if(!raf&&!morto){if(!passo.a)ult=performance.now();raf=requestAnimationFrame(passo)}};
 
 /* plateia: vários olhos no escuro, cada um no seu canto. O mais claro vence, então um não tapa o outro. */
 function pinta(){
  if(morto||!prog)return;gl.viewport(0,0,cv.width,cv.height);
- if(!plat)return quadro(E,cor,pup,fur);
- gl.clearColor(.090,.039,.110,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);
- for(const o of plat.olhos){const a=o.s*o.w*1.62*dpr,b=o.s*2.05*dpr,x=o.cx*dpr,y=cv.height-o.cy*dpr;if(y+b<0||y-b>cv.height)continue;gl.scissor(Math.floor(x-a),Math.floor(y-b),Math.ceil(a*2),Math.ceil(b*2));quadro(o,o.cor,o.pup,o.fur)}
+ if(!plat){pv=null;
+  /* só o globo mudou (olhar, pupila, dado)? Então a pele fica como está */
+  const k=[E.cx,E.cy,E.s,E.tilt,E.w,E.hu,E.hl,E.vinco,E.calmo,E.ondaP,E.ondaF,E.pel,E.pelA,E.breu,E.qf,qv,E.pel==8&&E.pelA>0?tempo:0,...Object.values(cor).flat()].join(),so=k==chave;chave=k;
+  if(so){gl.enable(gl.SCISSOR_TEST);corta(globo(E))}quadro(E,cor,pup,fur);gl.disable(gl.SCISSOR_TEST);return}
+ chave='';
+ const L=plat.olhos.map(o=>({o,r:[o.cx-o.s*o.w*1.62,o.cy-o.s*2.05,o.cx+o.s*o.w*1.62,o.cy+o.s*2.05],c:[o.cx,o.cy,o.s,o.hu].join(),g:o.gx+','+o.gy}));
+ let sujas=[[0,0,W,H]];if(pv&&pv.length==L.length)sujas=L.flatMap((l,i)=>l.c!=pv[i].c?(pv[i].o.cx==l.o.cx&&pv[i].r[1]==l.r[1]?[l.r]:[l.r,pv[i].r]):l.g!=pv[i].g?[globo(l.o)]:[]);pv=L;
+ gl.clearColor(.090,.039,.110,1);gl.enable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);
+ for(const s of sujas){if(!corta(s))continue;gl.clear(gl.COLOR_BUFFER_BIT);for(const{o,r}of L)if(corta([Math.max(r[0],s[0]),Math.max(r[1],s[1]),Math.min(r[2],s[2]),Math.min(r[3],s[3])]))quadro(o,o.cor,o.pup,o.fur)}
  gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
 }
+/* recorte em px de tela: [x0,y0,x1,y1]. Arredonda igual para todos, então as beiradas casam */
+function corta([a,b,c,d]){a=Math.max(0,Math.floor(a*dpr));c=Math.min(cv.width,Math.ceil(c*dpr));b=Math.max(0,Math.floor(b*dpr));d=Math.min(cv.height,Math.ceil(d*dpr));if(c<=a||d<=b)return false;gl.scissor(a,cv.height-d,c-a,d-b);return true}
+function globo(o){const s=Math.abs(Math.sin(o.tilt)),p=.03+5/o.s,x=o.w+Math.max(o.hu,o.hl,0)*s+p;return[o.cx-x*o.s,o.cy-(Math.max(o.hu,0)+s*o.w+p)*o.s,o.cx+x*o.s,o.cy+(Math.max(o.hl,0)*1.17+s*o.w+p)*o.s]}
 function quadro(E,cor,pup,fur){
  const u=(n,v)=>U[n]&&gl.uniform1f(U[n],v),d=dpr;
  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform2f(U.uC,E.cx*d,E.cy*d);u('uS',E.s*d);u('uTilt',E.tilt);u('uHU',E.hu);u('uHL',E.hl);u('uW',E.w);u('uVinco',E.vinco);
@@ -181,17 +189,17 @@ function pele(id){if(id){if(E.pel!=id){E.pelA=0;E.pel=id;alvo.pel=id}vai({pelA:1
 function olho(nome,o,cs){const c={};for(const k in PELE)c[k]=hex(cs[k]||PELE[k]);for(const k of['cIris','cIrisEsc','cIrisLuz'])c[k]=hex(cs[k]);return{...E,ondaF:0,don:0,qf:0,sangue:0,calmo:0,brilho:1,mat:0,matA:0,gx:0,gy:0,breu:1,pelA:1,ps:1,...o,cor:c,pup:PUP[nome],fur:plano(nome)}}
 function plateia(p){plat=p;acorda()}
 /* sai da plateia já dentro de um dos olhos */
-function entra(o){plat=null;for(const k in E)if(k in o)E[k]=alvo[k]=o[k];pup=o.pup.slice();pupA=o.pup;fur=o.fur.slice();furA=o.fur;for(const c in cor){cor[c]=o.cor[c].slice();corA[c]=o.cor[c].slice()}qn=0;vai({breu:0})}
+function entra(o){plat=null;for(const k in E)if(k in o)E[k]=alvo[k]=o[k];pup=o.pup.slice();pupA=o.pup;fur=o.fur.slice();furA=o.fur;for(const c in cor){cor[c]=o.cor[c].slice();corA[c]=o.cor[c].slice()}qn=0;qv++;vai({breu:0})}
 function materia(id,seg=5){if(id){if(E.mat!=id){E.matA=Math.min(E.matA,.2);E.mat=id}vivo=seg;tempo=tempo||3;vai({matA:1})}else vai({matA:0})}
 function cores(o){for(const k in o){corA[k]=hex(o[k]);if(calmo.matches)cor[k]=hex(o[k])}acorda()}
-function quieta(els,f=1){qn=0;for(const e of els){if(qn>=28)break;const r=e.getBoundingClientRect();if(!r.width)continue;quieto.set([r.x+r.width/2,r.y+r.height/2,r.width/2,r.height/2],qn*4);qn++}vai({qf:f})}
+function quieta(els,f=1){qv++;qn=0;for(const e of els){if(qn>=28)break;const r=e.getBoundingClientRect();if(!r.width)continue;quieto.set([r.x+r.width/2,r.y+r.height/2,r.width/2,r.height/2],qn*4);qn++}vai({qf:f})}
 let pisc=0;function pisca(fechado=90){if(calmo.matches)return;clearTimeout(pisc);const h=alvo.hu;pisca.h=pisca.h??h;alvo.hu=-alvo.hl*.96;acorda();pisc=setTimeout(()=>{alvo.hu=pisca.h;pisca.h=null;acorda()},fechado)}
 function onda(f=1){if(calmo.matches)return;E.ondaP=0;E.ondaF=f;acorda()}
 /* ponto da borda da pálpebra em px de tela. x em unidades, k = distância para fora */
 function borda(x,k=0,cima=true,st=alvo){const h=cima?st.hu:st.hl;let y=h+k-h*x*x/(st.w*st.w)/(1+.55*k);if(!cima)y=-y*(1+.16*x/st.w);const c=Math.cos(st.tilt),s=Math.sin(st.tilt);return[st.cx+(x*c-y*s)*st.s,st.cy-(x*s+y*c)*st.s]}
-if(gl){compila();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();morto=true});cv.addEventListener('webglcontextrestored',()=>{morto=false;tex=null;U={};compila();acorda()})}else morto=true;
+if(gl){compila();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();morto=true});cv.addEventListener('webglcontextrestored',()=>{morto=false;tex=null;U={};chave='';pv=null;compila();acorda()})}else morto=true;
 if(morto)document.documentElement.classList.add('sem-gl');
 addEventListener('resize',tam);tam();
-const api={mexeu:null,ja,E,alvo,PUP,quieta,caminhoPup,camera,vai,pupila,pele,olho,plateia,entra,materia,cores,pisca,onda,borda,rola,apressa,guarda,numeros,acorda,get calmo(){return calmo.matches},get rolando(){return rol&&rol.fase=='gira'},get dado(){return!!rol},get escala(){return esc},get morto(){return morto}};
+const api={mexeu:null,refaz(){chave="";pv=null;pinta()},ja,E,alvo,PUP,quieta,caminhoPup,camera,vai,pupila,pele,olho,plateia,entra,materia,cores,pisca,onda,borda,rola,apressa,guarda,numeros,acorda,get calmo(){return calmo.matches},get rolando(){return rol&&rol.fase=='gira'},get dado(){return!!rol},get lento(){return lento},get morto(){return morto}};
 return api;
 })();
