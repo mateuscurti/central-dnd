@@ -13,6 +13,7 @@ import{Monstros}from'./telas/monstros.js';
 import{Itens}from'./telas/itens.js';
 import{Painel}from'./telas/painel.js';
 import{geral}from'./telas/geral.js';
+import{ligaCartao}from'./telas/cartao.js';
 import{TIPOS,TIPO_DE}from'./tipos.js';
 
 const TELAS={entrar:Entrar,inicio:Inicio,compendio:Compendio,cofre:Cofre,fichas:Fichas,ficha:Ficha,campanhas:Campanhas,campanha:Campanha,combate:Combate,mestre:Mestre,mapa:Mapa,monstros:Monstros,itens:Itens,painel:Painel};
@@ -83,6 +84,7 @@ const camada=s=>{if(!s.textContent.startsWith('@layer'))s.textContent='@layer ve
 casca();$$('style').forEach(camada);
 new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.tagName=='STYLE')camada(n)}).observe(document.head,{childList:true});
 document.documentElement.classList.add('pronto');
+ligaCartao();
 C.usa(gancho);
 document.fonts.load('40px Rakkas').then(()=>{Olho.morto||Olho.numeros();Olho.acorda()});
 document.fonts.ready.then(()=>{(T?.pinta||T?.arruma)?.call(T,'')});
