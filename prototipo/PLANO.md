@@ -32,13 +32,31 @@ Nada nas regras do Firebase para as etapas abaixo:
 | 8 | Virar o padrão | visual novo para todos; o antigo fica à mão por umas semanas e só depois sai | só com o sim do Mateus |
 
 ## O que o site faz hoje e o protótipo não desenhou
-Cada item entra na etapa da sua tela. Nenhuma etapa fecha com item faltando.
-- **Ficha:** Descanso Curto e Longo, Inspiração Heroica, rolador livre com últimas jogadas, efeitos ativos, "Falta escolher", ataque e magia à mão, lembretes, PDF, copiar como texto e por código, cartão com moldura, avisos em "Confira", XP, equipamento inicial.
-- **Pular níveis:** escolher o nível final e resolver só o que falta. O motor já sabe listar isso (`R.falta`); o passo a passo de subir é que hoje vai de um em um.
-- **Campanha:** capa e cor, post-its, limpar rolagens, transformar criatura em ficha, passar o mestre, mais de uma ficha por pessoa.
-- **Combate:** prazos das condições, iniciativas que faltam, texto pronto para copiar, encontros montados.
-- **Mapa:** vários mapas por campanha, mostrar para a mesa, esconder token, sinal, tela cheia, seguir a vez.
-- **Compêndio:** todos os livros da mesa, as 396 magias, com os filtros de hoje (classe, círculo, escola, livro, dano, salvaguarda, concentração e ritual); salvos na conta de hoje (`central-salvos`).
+Conferido em 31/12/2026, passando por abas, janelas, formulários e botões do `index.html`. Cada item entra na etapa da sua tela, com desenho próprio. Nenhuma etapa fecha com item faltando.
+
+**Telas inteiras sem desenho**
+- **Entrar:** entrar, criar conta, trocar nome e senha, consultar sem conta, e as fichas que ficaram guardadas só no navegador. (etapa 1)
+- **Criatura de magia:** a ficha do que a magia invoca (familiar, montaria, morto-vivo e outras), que muda com o círculo. (etapa 2, e de novo no combate)
+- **Subir vários níveis:** escolher o nível final e resolver tudo do caminho. O motor já lista o que falta (`R.falta`); o passo a passo de hoje é que vai de um em um. (etapa 3)
+
+**Por tela**
+- **Compêndio:** as 447 magias, 70 subclasses, 145 talentos e 190 equipamentos de todos os livros; todos os filtros; salvos; maestrias e propriedades de arma.
+- **Ficha, vida:** Descanso Curto e Longo, Dados de Vida, vida máxima que muda com motivo, exaustão, contra a morte, sangrando.
+- **Ficha, jogar:** Inspiração Heroica, rolador livre com últimas jogadas, efeitos ativos que somam na conta, ações comuns, lembretes, vantagem marcada sozinha, "ver a conta" de cada número.
+- **Ficha, montar:** as três formas de gerar atributo, "Falta escolher", avanços por nível, XP, equipamento inicial, ataque, item e magia à mão, avisos em "Confira", moedas, peso, idiomas e ferramentas.
+- **Ficha, guardar:** história, aparência, alinhamento, cartão com moldura, PDF, texto, código, excluir.
+- **Campanha:** capa e cor, post-its, limpar rolagens, passar o mestre, mais de uma ficha por pessoa, transformar criatura em ficha.
+- **Combate:** iniciativas que faltam, voltar turno, fila de dano para o mestre aprovar, prazos, exaustão no d20, avisos de concentração e de morte.
+- **Mapa:** vários mapas, mostrar ou esconder da mesa, token escondido, régua, sinal, tela cheia, tamanho do token, dado só do mestre.
+- **Painel:** histórico completo, recursos gastos por jogador, abrir ficha só para ver.
+- **Em toda tela:** desfazer, "Salvando", sem internet, "O site foi atualizado".
+
+## Regras
+As contas são as do site: classes, espécies, talentos, magias e efeitos continuam no mesmo motor, sem reescrever. O que **nem o site de hoje tem**:
+- **Multiclasse:** só o texto de consulta. A ficha aceita uma classe.
+- **O que cada condição faz:** o site marca Caído, Contido e as outras, mas não explica.
+
+Nenhum dos dois é visual. Condições é texto curto e cabe na etapa 5. Multiclasse mexe em todas as contas: só com pedido do Mateus, e depois da troca.
 
 ## Como cada etapa é conferida
 1. Os testes de hoje passam sem mudar nenhum, com a chave desligada.
