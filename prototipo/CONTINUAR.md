@@ -13,6 +13,11 @@ Leia este arquivo e o `LEIA-ME.md`. Todo o trabalho está na branch `claude/rela
 ## Aprovado
 Início, combate, magias, ficha e mapa, com o grupo no nível 11. O painel do mestre ele gostou, mas pediu ficha de criatura mais clara, ataques do mestre e cílios dentro do olho. Os três foram feitos. Depois ele pediu uma pupila para cada tipo de criatura, como nas escolas de magia: virou o livro dos monstros. Depois vieram os itens e as campanhas, que esperam a opinião dele. **Decisão dele: combate e mapa são de cada campanha, nunca do menu inicial, e pode haver várias campanhas com luta aberta ao mesmo tempo.** Último ajuste: ao trocar de grupo no combate, a pálpebra aperta, engole os cílios velhos e solta os novos em onda.
 
+## Não perder na versão real
+- Pular níveis de uma vez (ele citou do 1 ao 11). No protótipo a ficha criada só sobe de um em um. Na central de hoje, o campo Nível da ficha já vai de 1 a 20 direto, e o passo a passo de subir é de um em um. Na versão real: escolher o nível final e resolver as escolhas do caminho numa vez só.
+- Tudo que a central de hoje já faz e o protótipo simplificou (magias completas, filtros, trocar classe e espécie, bônus de item na conta, capa da campanha, mais de um personagem por mesa, passar o mestre).
+- O que só faz sentido com cada um no seu aparelho: turno do mestre junto com a tela dos jogadores e a pergunta de reação.
+
 ## Próximo passo
 Por último ele pediu, e foi feito: criar combate e mapa em campanha nova, criar ficha escolhendo forma e cor da pupila e pondo a arte do personagem, cada jogador só ver as próprias fichas, e combate e mapa visíveis dentro da página da campanha. Espera a opinião dele.
 
