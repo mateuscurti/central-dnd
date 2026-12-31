@@ -42,7 +42,7 @@ function casca(){const h=$('header');h.id='topo';
 const CVN=c=>[['comb','Combate'],['mapa','Mapa'],['pers','Mesa'],...(C.ehM(c)?[['mons','Monstros'],['itens','Itens']]:[])];
 function topo(){const S=C.S,c=S.tab=='campanhas'&&S.camp&&C.CP_[S.camp]&&!S.q?S.camp:'';
  $$('#nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',PALP));
- $('#topo').classList.toggle('dentro',!!c);const b=$('#nv-camp'),nc=$('#nvc');b.hidden=nc.hidden=!c;
+ $('#topo').classList.toggle('dentro',!!c);const b=$('#nv-camp'),nc=$('#nvc');b.hidden=nc.hidden=!c;$('#nav').style.setProperty('display',c?'none':'flex','important');nc.style.setProperty('display',c?'flex':'none','important');
  if(c){const n=C.CP_[c].nome||'Campanha';b.textContent=n;b.title=n;nc.innerHTML=CVN(c).map(([k,t])=>`<button data-m="aba" data-a="${k}"${(S.cv||'pers')==k||k=='pers'&&['nota','rol'].includes(S.cv)?' aria-current="page"':''}>${PALP}${t}</button>`).join('')}}
 
 /* ---------- gancho no draw() do site ---------- */

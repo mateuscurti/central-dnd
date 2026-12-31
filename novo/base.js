@@ -21,7 +21,7 @@ export function olhoF(f){const v=f&&f.v||{},cl=C.CLASSES.find(c=>c.n==v.classe),
 /* quem só aparece pelo nome (criatura, colega sem ficha): cor sempre a mesma para o mesmo nome */
 export const CINZA={pup:'redonda',iris:['#b7a6bf','#5d4668','#efe4f2']};
 export const coresIris=i=>({cIris:i[0],cIrisEsc:i[1],cIrisLuz:i[2]});
-export const RUBRO={cIris:'#ff6a4a',cIrisEsc:'#a31f1c',cIrisLuz:'#ffc19a'},PELE0={cPele:'#46175a',cPeleLuz:'#7d3d97',cPeleSombra:'#2c0b3a',cBorda:'#d391bf',cEscl:'#f3e6f1',cEsclLinha:'#8d5a9b',cTinta:'#19061f'};
+export const RUBRO={cIris:'#ff6a4a',cIrisEsc:'#a31f1c',cIrisLuz:'#ffc19a'},CORES0=RUBRO,PELE0={cPele:'#46175a',cPeleLuz:'#7d3d97',cPeleSombra:'#2c0b3a',cBorda:'#d391bf',cEscl:'#f3e6f1',cEsclLinha:'#8d5a9b',cTinta:'#19061f'};
 
 /* pálpebra = quanto de vida resta */
 export function olhinho(p,{a=1,cls='olhinho',mira=0,sg=0}={}){
