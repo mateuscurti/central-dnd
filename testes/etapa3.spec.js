@@ -133,7 +133,7 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await clica(pa, `[data-m=conf][data-a="daM${ana.uid}"]`); await clica(pa, `[data-m=daM][data-a="${ana.uid}"]`);
     await expect.poll(async () => +await pv(ana)).toBe(15);
     expect((await admin.le(listaDe(ana))).itens.map(i => i.n)).toEqual(['Lanterna de teste']);
-    expect((await admin.le(`data/users/${ana.uid}/lists/monstros/mo1`)).t).toBe(monstro.t);
+    await expect.poll(async () => (await admin.le(`data/users/${ana.uid}/lists/monstros/mo1`))?.t).toBe(monstro.t);
     expect(await admin.le(`data/users/${ana.uid}/lists/monstros/outra`)).toBeNull(); // o que não é desta campanha fica com o dono
     await abreCampanha(pa, 'comb');
     await dano(pa, 3);
