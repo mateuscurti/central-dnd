@@ -9,7 +9,13 @@ const RAIZ = path.join(__dirname, '..'), TIPO = { js: 'text/javascript', css: 't
 test.describe.configure({ mode: 'default' });
 test.use({ actionTimeout: 25000 });
 test.setTimeout(120000);
-test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
+// quanto levou cada passo: em máquina lenta, separa demora de travamento
+let passos = [];
+const passo = n => passos.push([n, Date.now()]);
+test.afterEach(async ({ browser }) => {
+  if (passos.length) { passo('fim'); console.log('Tempo de cada passo (ms): ' + passos.slice(0, -1).map(([n, t], i) => `${n} ${passos[i + 1][1] - t}`).join(' | ')); passos = []; }
+  for (const c of browser.contexts()) await c.close();
+});
 
 // O mesmo aparelho dos outros testes, com o visual ligado e a pasta novo/ servida. "Reduzir movimento" deixa o olho parado.
 const comNovo = (browser, opcoes = {}) => ({
@@ -218,6 +224,7 @@ for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.descri
   const noBanco = j => admin.le(j.caminho);
 
   test('fichas de formatos antigos, na conta e neste navegador: abrem sem perder nem duplicar nada', async ({ browser }) => {
+    test.setTimeout(240000); // 70 passos: no GitHub já levou 104 s, e o ritmo de lá varia quase 50%
     const j = await conta('ana'), at = Date.now() - 1e6, corpo = { eq: [{ id: '', n: 'Corda de teste', q: '2' }, { id: '', n: 'Tocha de teste', q: '1' }, { id: '', n: 'Tocha de teste', q: '1' }], atk: [['Soco', '+2', '1d4', ''], ['Soco', '+2', '1d4', '']], mag: [{ id: '', n: 'Magia de teste' }, { id: 'bola-de-fogo', n: 'Bola de Fogo', l: 1 }] };
     const velha = (n, extra) => ({ id: 'velha' + n + j.uid.slice(0, 6), at, ...JSON.parse(JSON.stringify(corpo)), v: { nivel: '3', nome: 'Velha ' + n, classe: 'Mago', at3: '15', mpo: '1.000', pv: '7', equip: 'texto antigo', notas: 'linha 1\nlinha 2', ca: '12', mod3: '2' }, ...extra });
     const conta1 = velha(1), semConta = velha(2), gaveta = velha(3), nosDois = velha(4), semItens = velha(5); delete semItens.eq;
@@ -225,17 +232,23 @@ for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.descri
     await admin.poe(onde(conta1), conta1); await admin.poe(onde(semItens), semItens); await admin.poe(onde(nosDois), nosDois);
     const daqui = { ...JSON.parse(JSON.stringify(nosDois)), at: at + 5000 }; daqui.v.mpo = '900';
     const semeado = { newContext: async () => { const c = await com(browser).newContext(); await c.addInitScript(([u, a, b]) => { if (localStorage.semeado) return; localStorage.semeado = 1; localStorage.setItem('central-fichas', a); localStorage.setItem('central-fichas:' + u, b); }, [j.uid, JSON.stringify({ [semConta.id]: semConta }), JSON.stringify({ [gaveta.id]: gaveta, [nosDois.id]: daqui })]); return c; } };
+    passo('entrar');
     const p = await entra(semeado, j), l = erros(p), todas = [conta1, semConta, gaveta, { ...nosDois, v: daqui.v }, { ...semItens, eq: [] }];
     const igual = async () => { for (const f of todas) { const x = await admin.le(onde(f)); expect(confere(x), f.v.nome).toEqual(confere(f)); expect(x.v, f.v.nome).toEqual(f.v); } };
+    passo('juntar no banco');
     await expect.poll(async () => { for (const f of todas) if (!await admin.le(onde(f))) return f.v.nome; return (await admin.le(onde(nosDois))).v.mpo; }, { timeout: 20000 }).toBe('900');
     for (let i = 0; i < 2; i++) {
+      passo(`volta ${i + 1} lista`);
       await p.click('#nav [data-tab=ficha]');
       for (const f of todas) await expect(p.locator('main button', { hasText: f.v.nome }), 'uma só na lista').toHaveCount(1);
-      for (const f of todas) for (const aba of ['comb', 'mag', 'eq', 'car', 'pers', 'ed']) { if (aba == 'comb') await abreFicha(p, f.v.nome, aba); else await clica(p, '#fa-' + aba); }
+      for (const f of todas) for (const aba of ['comb', 'mag', 'eq', 'car', 'pers', 'ed']) { passo(`${i + 1}/${f.v.nome}/${aba}`); if (aba == 'comb') await abreFicha(p, f.v.nome, aba); else await clica(p, '#fa-' + aba); }
+      passo(`volta ${i + 1} conferir`);
       await p.waitForTimeout(1500); await igual();
+      passo(`volta ${i + 1} recarregar`);
       await p.reload();
     }
     // e uma mudança leva só ela
+    passo('mudar uma e conferir todas');
     await abreFicha(p, 'Velha 1', 'eq'); await p.fill('#f-mpp', '4'); await p.locator('#f-mpp').blur();
     await expect.poll(async () => (await admin.le(onde(conta1))).v.mpp).toBe('4');
     conta1.v.mpp = '4'; await igual();
