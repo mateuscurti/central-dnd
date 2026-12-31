@@ -17,7 +17,7 @@ export const TIPOS={
  'Monstruosidade':{pl:'Monstruosidades',pel:12,hu:.80,hl:.74,tilt:.05,r:.72,escl:['#dfe6c8','#5f7a45'],pele:['#24503f','#6fae74','#0d2620','#b8c97a'],iris:['#b9c94a','#3f5a1a','#f6ffc0'],lug:[24.5,82,3.7]},
  'Planta':{pl:'Plantas',pel:4,hu:.76,hl:.62,tilt:-.08,r:.64,mat:0,escl:['#eef2d8','#6f8a4e'],pele:['#1f4a2c','#6aa052','#0d2415','#c4d68a'],iris:['#8fc25a','#2c5a22','#f0ffd0'],lug:[93,87,3]}
 };
-export const TIPO_DE=b=>Object.keys(TIPOS).find(t=>String(b&&b.tipo||"").startsWith(t))||"Humanoide";
+export const TIPO_DE=b=>{const s=String(b&&b.tipo||''),k=Object.keys(TIPOS);return k.find(t=>s.startsWith(t))||k.find(t=>s.toLowerCase().includes(t.toLowerCase())||s.toLowerCase().includes(TIPOS[t].pl.toLowerCase()))||'Humanoide'};
 export const coresDe=(t,b={})=>{const T=TIPOS[t],p=b.pele||T.pele,i=b.iris||T.iris;return{cPele:p[0],cPeleLuz:p[1],cPeleSombra:p[2],cBorda:p[3],cEscl:T.escl[0],cEsclLinha:T.escl[1],cIris:i[0],cIrisEsc:i[1],cIrisLuz:i[2]}};
 export const formaDe=t=>{const{hu,hl,tilt,r,pel}=TIPOS[t];return{hu,hl,tilt,r,pel}};
 /* o olho grande vira o da criatura */
