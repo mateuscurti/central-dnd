@@ -4,6 +4,13 @@ const { test, expect } = require('@playwright/test'), fs = require('fs'), path =
 const { admin, conta, mesa, entra, abreFicha, abreCampanha, noCaminho, boneco } = require('./apoio');
 const RAIZ = path.join(__dirname, '..'), TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
 
+// Sem placa de vídeo (como no GitHub) o olho é desenhado pelo processador. Por isso: um teste de cada vez neste arquivo,
+// páginas fechadas no fim de cada um e mais prazo para clicar.
+test.describe.configure({ mode: 'default' });
+test.use({ actionTimeout: 25000 });
+test.setTimeout(120000);
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
+
 // O mesmo aparelho dos outros testes, com o visual ligado e a pasta novo/ servida. "Reduzir movimento" deixa o olho parado.
 const comNovo = (browser, opcoes = {}) => ({
   newContext: async () => {

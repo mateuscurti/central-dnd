@@ -20,6 +20,8 @@ Nada nas regras do Firebase para as etapas abaixo:
 **Limite da sombra:** a imagem do mapa vai inteira para o aparelho do jogador, como hoje. A sombra esconde na tela, mas não segura quem souber fuçar no navegador. Criatura secreta continua protegida em `tokoc`, que só o mestre lê.
 
 ## Etapas
+Situação: as etapas 1 a 7 estão feitas em `novo/`, sem publicar. Falta a 8 (virar o padrão), que depende do sim dele.
+
 | # | Etapa | O que entra | Risco |
 |---|---|---|---|
 | 1 | Porta de entrada | chave, olho, topo, início, entrar na conta | baixo |

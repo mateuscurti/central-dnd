@@ -21,6 +21,18 @@ Ele aprovou o protótipo inteiro. O plano está em `PLANO.md`: chave por aparelh
 - Tudo que a central de hoje já faz e o protótipo simplificou (magias completas, filtros, trocar classe e espécie, bônus de item na conta, capa da campanha, mais de um personagem por mesa, passar o mestre).
 - O que só faz sentido com cada um no seu aparelho: turno do mestre junto com a tela dos jogadores e a pergunta de reação.
 
+## O visual novo no site real (pasta `novo/`)
+Feito, só nesta branch. Não teve merge nem publicação: ele pediu para esperar, porque há bugs de gravação para corrigir antes.
+- **Desligado por padrão.** Liga por aparelho no botão do rodapé ou com `?visual=novo`; `?visual=velho` desliga. Virar o padrão de todos só com o sim dele.
+- **Só desenho.** `index.html` ganhou linhas (o botão, dois links de CSS e a ponte `window.CENTRAL`), nenhuma linha antiga foi reescrita. Salvar, sincronizar, somar e desfazer são as funções de sempre, chamadas pelos mesmos `data-m`, `data-mx`, `data-form` e ids.
+- **Campos novos no banco**, gravados pelas funções que já existiam: `v.pup` e `v.iris` na ficha; sombra, paredes e portas (`som`, `par`, `por`) no documento do mapa.
+- Cada tela é um arquivo em `novo/telas/`. `novo.js` escolhe a tela; se uma falhar, entra a `geral.js`, que mostra a de sempre com a roupa nova.
+- Usou um nome novo de `C.` (a ponte)? Rode `python3 novo/ponte.py`.
+- Testes: `testes/visual.spec.js`, com o visual ligado. Os outros rodam com ele desligado.
+- PDF, texto, código da ficha e a etiqueta 5E continuam; ele pediu atenção a esse tipo de detalhe.
+
+Visto e não mexido (é do site de hoje): com o cursor num campo da ficha, as mudanças que chegam de outro aparelho só aparecem na tela quando o cursor sai. Depois de aplicar dano, o cursor volta para o campo sozinho, então o jogador pode ficar vendo PV velho. O banco está certo.
+
 ## Próximo passo
 Por último ele pediu, e foi feito: criar combate e mapa em campanha nova, criar ficha escolhendo forma e cor da pupila e pondo a arte do personagem, cada jogador só ver as próprias fichas, e combate e mapa visíveis dentro da página da campanha. Espera a opinião dele.
 
