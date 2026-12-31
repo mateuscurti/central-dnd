@@ -150,7 +150,7 @@ body[data-tela=ficha]:not(:has(.ol2)){--topo:var(--tinta);--topo-f:var(--dono)}
 .ol2 .tintas{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px 6px}.ol2 .tintas>*{display:grid;justify-items:center;gap:4px;font-weight:700;font-size:15px;color:var(--osso2);cursor:pointer;position:relative}.ol2 .tintas i{width:62px;height:34px;background:var(--c);-webkit-mask:var(--olho-ab) center/contain no-repeat;mask:var(--olho-ab) center/contain no-repeat;transition:transform .18s var(--sai)}.ol2 .tintas [aria-pressed=true] i{transform:scale(1.22)}.ol2 .tintas [aria-pressed=true]{color:#fff}.ol2 .livre input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.ol2 .livre:focus-within{outline:3px solid var(--iris-l)}
 @media(max-width:1023px){.ol2 .esc{left:0;right:0;top:300px;padding:0 16px 24px}.ol2 h2{font-size:36px}}
 .fc .pvs .pvi{margin-bottom:-.22em!important}.fc .pvs p{position:relative}
-.fc .fht{max-width:calc(var(--a)*1.5)}.fc.cheia .fht{max-width:calc(var(--a)*1.62)}.fc:not(.cheia) .fab2 button{font-size:21px;padding-inline:11px}
+.fc .fht{max-width:calc(var(--a)*1.24)}.fc.cheia .fht{max-width:calc(var(--a)*1.62)}.fc:not(.cheia) .fab2 button{font-size:21px;padding-inline:11px}
 .fc .lado .pend{margin:0 0 4px}.fc .lado .avs{margin-bottom:14px}.fc .skg small{white-space:nowrap}
 .ol2 .esc{background:linear-gradient(90deg,transparent,#2c0b3ae8 9%,#2c0b3a 30%);padding-left:7vw;left:50vw;top:64px;padding-top:20px;bottom:var(--acb,0)}
 @media(max-width:1023px){.ol2 .esc{left:0;top:290px;padding:10px 16px 24px;background:#2c0b3a}}
@@ -687,3 +687,10 @@ body[data-tela=painel]{background:#19061f}@media(min-width:1024px){.px .cx{paddi
 @media(max-width:1023px){.in .senha form,.in .senha .lin{display:block}}
 @media(max-width:1023px){.in:has(.senha) .eu{z-index:15}.in:has(.senha) .eu b{display:none}}
 .t header .campo svg{top:auto;right:0;bottom:-6px;width:100%;opacity:1}
+/* contra a morte: "Rolar" sobe para a linha do título e não encosta nos cílios */
+.cb .vida .mor{width:250px;display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:0 16px}.cb .vida .mor>span{grid-column:1/-1}.cb .vida .mor>button{grid-row:1;grid-column:2}
+@media(min-width:1024px) and (max-width:1279px){.itn .campo input{font-size:30px}.itn .pe{grid-template-columns:min(340px,36vw) 1fr auto}}
+@media(min-width:1024px){.t.mp .abas button[aria-pressed=true]{color:#f3e6f1!important;padding-left:16px;padding-right:16px}.t.mp .abas button[aria-pressed=true]::before{inset:0}}
+/* ficha no PC: nome e números cabem na pupila em qualquer largura */
+@media(min-width:1024px){.fc h1{font-size:calc(min(68px,8.2vh,var(--a)*.35)*var(--nm,1))}.fc .fenda{gap:min(14px,1.5vh)}.fc .pvs .pvi{font-size:min(150px,16vh)!important}.fc .fenda .amendoa{min-width:150px;min-height:44px}.fc:not(.cheia) .fht{gap:6px 16px;max-width:206px}.fc .fht .tl b,.fc .fht .rl{font-size:27px}}
+@media(min-width:1024px) and (max-width:1279px){.fc .cima{right:24px}.fc .cima .fxc span{display:none}.fc:not(.cheia) .fab2{gap:0}.fc:not(.cheia) .fab2 button{font-size:17px;padding-inline:6px}.fc .atrs .nm,.fc .atrs .nm .tn{font-size:15px}.fc .atrs li{column-gap:6px}.fc .partes{right:16px}.fc .lado{padding-right:24px}.fc .atrs li>.rl{font-size:calc(min(46px,6vh) + var(--m)*5px)}}

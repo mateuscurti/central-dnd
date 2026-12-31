@@ -77,7 +77,7 @@ export const Ficha={fixa:()=>largo()||FI.olhar,
  liga(de){if(FI.olhar)return this.ligaOlhar();this.pinta()},
  pinta(){const c=$('.fc'),o=this.o,L=largo();if(!c||!o)return;const p=olhoF(this.f),s=c.style;for(const k of['cx','cy','a','b'])s.setProperty('--'+k,o[k]+'px');
   $$('.atrs li',c).forEach((e,i)=>{if(L){const y0=112,fim=innerHeight-(parseFloat(getComputedStyle(document.body).getPropertyValue('--acb'))||0)-14,pa=(fim-y0)/6,y=y0+pa*(i+.5),x=o.cx-this.meia(o,y-o.cy,p)-26;e.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-100%,-50%)`}else{const esq=i%2==0,y=130+(i>>1)*128;e.style.transform=`translate(${esq?14:innerWidth-14}px,${y}px) translate(${esq?0:-100}%,0)`;e.classList.toggle('e',esq)}});
-  Olho.quieta([...$$('.fc .quem,.fc .lado,.fc .partes,.fc .atrs li'),...$$('#topo .marca,#topo nav,#topo .lupa')])},
+  Olho.quieta([...$$('.fc .cima .ftop,.fc .cima .fxc,.fc .quem,.fc .lado,.fc .partes,.fc .atrs li'),...$$('#topo .marca,#topo nav,#topo .lupa')])},
  rolou(){if(largo()||FI.olhar||!this.o||this.cheia())return;Olho.camera({cy:this.o.cy-scrollY},{seco:true})},
  sai(){document.body.style.removeProperty('--dono')},
  clique(e){const t=e.target,b=t.closest('button');if(!b)return;const D=b.dataset;

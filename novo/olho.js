@@ -203,7 +203,7 @@ function pele(id){if(id){if(E.pel!=id){E.pelA=0;E.pel=id;alvo.pel=id}vai({pelA:1
 function olho(nome,o,cs){const c={};for(const k in PELE)c[k]=hex(cs[k]||PELE[k]);for(const k of['cIris','cIrisEsc','cIrisLuz'])c[k]=hex(cs[k]);return{...E,ondaF:0,don:0,qf:0,sangue:0,calmo:0,brilho:1,mat:0,matA:0,gx:0,gy:0,breu:1,pelA:1,ps:1,...o,cor:c,pup:PUP[nome],fur:plano(nome)}}
 /* anel novo nasce fininho na beirada e empurra os outros */
 function aneis(l,seco){anA=l;if(!l.length){an=[];chave='';acorda();return}if(seco||calmo.matches||!an.length)an=l.map(a=>[a[0],a[1],0]);else{while(an.length<l.length)an.push([an.at(-1)[0]+.002,1,0]);an.length=l.length}acorda()}
-function plateia(p){plat=p;acorda()}
+function plateia(p){plat=p;chave='';pv=null;acorda()} // os olhos podem ter mudado de lugar: repinta tudo, senão sobra um pedaço do desenho antigo
 /* sai da plateia já dentro de um dos olhos */
 function entra(o){plat=null;for(const k in E)if(k in o)E[k]=alvo[k]=o[k];pup=o.pup.slice();pupA=o.pup;fur=o.fur.slice();furA=o.fur;an=(o.an||[]).map(a=>[...a]);anA=an.map(a=>[...a]);for(const c in cor){cor[c]=o.cor[c].slice();corA[c]=o.cor[c].slice()}qn=0;qv++;vai({breu:0})}
 function materia(id,seg=5){if(id){if(E.mat!=id){E.matA=Math.min(E.matA,.2);E.mat=id}vivo=seg;tempo=tempo||3;vai({matA:1})}else vai({matA:0})}

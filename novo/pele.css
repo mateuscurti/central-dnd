@@ -212,3 +212,4 @@ table{font-size:16px}th,td{border:0;padding:6px 10px 6px 0;text-align:left}thead
 @media(max-width:600px){.acbi{padding:4px 96px calc(6px + env(safe-area-inset-bottom)) 14px}.acg{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.t *{transition:none}}
 .cri h4{display:flex;align-items:center;gap:16px}.cri h4 .olhinho{width:104px;height:46px;flex:none}
+input[type=file]::file-selector-button{font:700 17px/1.2 "Alegreya Sans",sans-serif;color:var(--osso,#f3e6f1);background:#6d2f80;border:0;border-radius:0;padding:9px 16px;margin-right:12px;clip-path:polygon(0 50%,9% 8%,50% 0,91% 8%,100% 50%,91% 92%,50% 100%,9% 92%);cursor:pointer}
