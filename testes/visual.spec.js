@@ -148,6 +148,9 @@ async function luta(browser, n = 1) {
   await clica(pm, '#nav [data-tab=campanhas]'); await tela(pm, 'campanhas'); await clica(pm, '.cs [data-m=camp]'); await tela(pm, 'campanha');
   await clica(pm, '[data-m=aba][data-a=comb]'); await tela(pm, 'mestre');
   await expect(pm.locator('.me .gen')).toContainText('Boneco');
+  // a vida de cada um chega depois da lista; até lá a tela mostra 0 e o golpe não tem em quem bater
+  for (const j of js) await expect(pm.locator(`.me .gen li[data-k="j${j.ficha.id}"]`)).toContainText('de 20 PV');
+  await expect(pm.locator('.me .gen li.caiu')).toHaveCount(0);
   return { ...m, js, j: js[0], lista, pm };
 }
 async function bate(p, k, n, q = 'dano') {
@@ -250,10 +253,10 @@ for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.descri
     await clica(a, '#apaga'); await clica(a, '#apaga');
     await expect.poll(vivas).toEqual(['Fica', 'Outra', 'Longe']);
     await expect(b.locator('#apaga')).toHaveCount(0);
-    await abreFicha(b, 'Fica', 'pers'); await clica(b, '#apaga');
-    await expect(b.locator('#apaga')).toHaveText(/Confirmar/);
-    // os dois apagam ao mesmo tempo, cada um a sua
-    await abreFicha(a, 'Outra', 'pers'); await clica(a, '#apaga');
+    await abreFicha(b, 'Fica', 'pers'); await abreFicha(a, 'Outra', 'pers');
+    // os dois apagam ao mesmo tempo, cada um a sua; a confirmação vale 5 s, então só arma com as duas fichas abertas
+    await Promise.all([clica(a, '#apaga'), clica(b, '#apaga')]);
+    for (const p of [a, b]) await expect(p.locator('#apaga')).toHaveText(/Confirmar/);
     await Promise.all([clica(a, '#apaga'), clica(b, '#apaga')]);
     await expect.poll(vivas).toEqual(['Longe']);
     // B mexe, sem internet, na ficha que A apaga: ela não volta, e a outra continua inteira
