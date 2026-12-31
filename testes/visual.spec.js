@@ -1,7 +1,7 @@
 // Visual novo (pasta novo/): só desenho. Aqui se confere que ele nasce desligado, que toda tela abre sem erro,
 // que o que se faz nele chega ao banco pelas mesmas funções de sempre e que nada do que já existia ficou sem botão.
 const { test, expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
-const { admin, conta, mesa, fichaTeste, entra, abreFicha, abreCampanha, noCaminho, boneco } = require('./apoio');
+const { admin, conta, mesa, fichaTeste, entra, abreFicha, abreCampanha, noCaminho, novoId, boneco } = require('./apoio');
 const RAIZ = path.join(__dirname, '..'), TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
 
 // Sem placa de vídeo (como no GitHub) o olho é desenhado pelo processador. Por isso: um teste de cada vez neste arquivo,
@@ -350,3 +350,27 @@ for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.descri
     expect(l).toEqual([]);
   });
 });
+
+// textos e olhos que se atropelam: devolve os pares que se encostam entre os elementos visíveis dos seletores
+const atropelos = (p, sel) => p.evaluate(sel => {
+  const v = [...document.querySelectorAll(sel)].map(e => ({ e, r: e.getBoundingClientRect(), n: (e.innerText || e.className || '').trim().slice(0, 24) })).filter(x => x.r.width && x.r.height);
+  const cruza = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, l = [];
+  v.forEach((a, i) => v.slice(i + 1).forEach(b => { if (!a.e.contains(b.e) && !b.e.contains(a.e) && cruza(a.r, b.r)) l.push(a.n + ' x ' + b.n); }));
+  return l;
+}, sel);
+
+for (const [nome, tam] of [['PC', { width: 1366, height: 800 }], ['celular', { width: 390, height: 844 }]])
+  test(`lista de campanhas: nome de um lado, olho do outro, alternando e sem texto por cima (${nome})`, async ({ browser }) => {
+    const eu = await conta('zeca'), outro = await conta('lia'), nomes = ['Abc', 'Luz de Teste', 'Os Caçadores de Coisas Compridas'];
+    for (const [i, n] of nomes.entries()) {
+      const c = novoId('c'), m = i ? outro : eu;
+      await admin.poe('campanhas/' + c, { nome: n, mestre: m.uid, dono: m.uid, at: Date.now() - i * 1000, cod: c.slice(-6).toUpperCase(), mem: { [eu.uid]: true, [outro.uid]: true } });
+    }
+    const p = await entra(comNovo(browser), eu);
+    await p.setViewportSize(tam);
+    await clica(p, '#nav [data-tab=campanhas]'); await tela(p, 'campanhas');
+    await expect(p.locator('.cs [data-m=camp]')).toHaveCount(3);
+    await expect.poll(() => atropelos(p, '.cs .dz > *, .cs .fresta')).toEqual([]);
+    const lado = await p.evaluate(() => [...document.querySelectorAll('.cs [data-m=camp] .fresta')].map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 > innerWidth / 2 ? 'direita' : 'esquerda'; }));
+    expect(lado).toEqual(['direita', 'esquerda', 'direita']);
+  });

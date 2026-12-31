@@ -76,10 +76,10 @@ export const Combate={fixa:1,
   const tx=$$('p.cnt',o).map(p=>p.innerHTML),op=$$('.bar .btn:not([data-bac]):not([data-ver-it])',o),cd=$('.cd',o);
   /* círculos que dá para gastar */
   let cs='';if(m&&sp.length){const vivos=sp.filter(b=>!b.disabled),pref='eg'+C.cirM(m);if(!sp.some(b=>b.dataset.bac==LU.circ&&!b.disabled))LU.circ=(vivos.find(b=>b.dataset.bac==pref)||vivos[0]||sp[0]).dataset.bac;
-   if(sp.length>1)cs=`<span class="cs" role="group" aria-label="Que espaço gastar">${sp.map(b=>{const k=b.dataset.bac,n=/^eg(\d)/.exec(k);return`<button data-circ="${esc(k)}"${b.disabled?' disabled':''} aria-pressed="${k==LU.circ}">${n?n[1]+'º':esc(b.childNodes[0].textContent.trim())}</button>`}).join('')}</span>`}
+   if(sp.length>1)cs=`<span class="circs" role="group" aria-label="Que espaço gastar">${sp.map(b=>{const k=b.dataset.bac,n=/^eg(\d)/.exec(k);return`<button data-circ="${esc(k)}"${b.disabled?' disabled':''} aria-pressed="${k==LU.circ}">${n?n[1]+'º':esc(b.childNodes[0].textContent.trim())}</button>`}).join('')}</span>`}
   const mx=m?this.alvs(x):0,s=m&&C.ALV[m.id],nn=s?s.size:0,g=this.gasto(x,tu),ax=this.b.ord.find(e=>e.k==this.alvo()),nmA=ax?C.nomeC(ax):'';
   const quem=mx==1?(nn?C.nomeC(this.b.ord.find(e=>s.has(e.k))):this.bom(m)?'em você':m.teste||m.dano?'em '+nmA:''):mx>1?(nn?`${nn} alvo${nn>1?'s':''}`:mx>=99?'marque quem pegou':`até ${mx} alvos`):'';
-  const esp=/^eg(\d)/.exec(LU.circ||''),acao=x.g=='atk'?['Atacar',nmA?'em '+nmA:'']:m?['Lançar',[quem,m.c&&esp?`espaço de ${esp[1]}º`:''].filter(Boolean).join(', ')]:x.pts?['Usar',`${x.pts[0]} de ${x.pts[1]}`]:op.length==1?['Usar',TIPO[x.c]?.[0]||'']:null;
+  const esp=/^eg(\d)/.exec(LU.circ||''),acao=x.g=='atk'?['Atacar',nmA?'em '+nmA:'']:m?['Lançar',[quem,m.c&&esp&&!cs?`espaço de ${esp[1]}º`:''].filter(Boolean).join(', ')]:x.pts?['Usar',`${x.pts[0]} de ${x.pts[1]}`]:op.length==1?['Usar',TIPO[x.c]?.[0]||'']:null;
   const inf=[m&&m.a,m&&m.conc?'concentração':'',g].filter(Boolean).map(esc).join('. ');
   /* os botões do site: o que rola e gasta mais que o principal continua à vista */
   const extra=m&&rl.length==1&&acao?[]:x.g!='atk'&&!m?rl:x.g=='atk'?rl.filter((b,i)=>i&&b.dataset.r!='atk'):m?rl:[];
@@ -139,6 +139,8 @@ export const Combate={fixa:1,
   this.placas();this.arruma()},
 
  /* ================= geometria (a mesma do protótipo) ================= */
+ cabeNoCelular(a,c,h){for(const e of[a,c])e.classList.remove('aperta','semesp');const l=$('.acoes',a),k=$('.carta',a);if(!l||!k||!a.classList.contains('com')||a.classList.contains('alheia'))return;
+  const passa=()=>Math.max(...$$('button',l).map(e=>e.getBoundingClientRect().bottom))>k.getBoundingClientRect().top-4;for(const q of['aperta','semesp']){if(!passa())break;for(const e of[a,c])e.classList.add(q)}},
  arruma(){const L=largo(),w=innerWidth,h=innerHeight,c=$('#out .cb'),a=$('.cba');if(!c)return;const S=Olho.alvo,B=Olho.borda,both=(k,v)=>{c.style.setProperty(k,v);a?.style.setProperty(k,v);if(k=='--vy')document.documentElement.style.setProperty(k,v)};
   if(LU.lista||LU.ler){this.colo();this.g=null;$('.cb .fios').innerHTML='';Olho.mexeu=null;const x=L?Math.max(w<1200?318:330,w*.27):16;both('--gx',x+'px');if(L){both('--cx',S.cx+'px');both('--cy',S.cy+'px');both('--s',S.s+'px')}Olho.quieta($$('.rod ul,.vida .pv,.vida .passos,.esps,.carta .tx,.grupos,.fim .eco,.fim .liso'));return}
   const op=this.op={...S,hu:.8,hl:.68},u=S.s/300,pos=(e,p)=>{e.style.setProperty('--x',p[0].toFixed(1)+'px');e.style.setProperty('--y',p[1].toFixed(1)+'px')};
@@ -156,7 +158,8 @@ export const Combate={fixa:1,
   const y=B(0,0,false,op)[1];both('--vy',Math.round(y+(h<800?50:60))+'px');
   both('--dy',(L?0:[...$$('.cds2,.cdt',c)].reduce((a,e)=>a+e.offsetHeight,0))+'px');both('--ey',(L?0:Math.max(0,Math.min(100,($('.esp2')?.offsetHeight||0)-66)))+'px');
   const E=$('.placa.esq',c),D=$('.placa.dir',c),g=Math.max(34,S.s*.2);E.style.setProperty('--g',g+'px');D.style.setProperty('--g',g+'px');pos(E,[S.cx-S.s*.9,S.cy+S.s*.05]);pos(D,L?[S.cx+S.s*.84,S.cy-S.s*.02]:[0,y+16]);
-  both('--gx',L?Math.max(w<1200?318:330,w*.27)+'px':'16px');
+  const er=L?Math.max(0,...$$('.cb .esp2 button').map(e=>e.getBoundingClientRect().right)):0;both('--gx',L?Math.round(Math.max(w<1200?318:330,w*.27,er+22))+'px':'16px');
+  if(!L&&a)this.cabeNoCelular(a,c,h);
   Olho.quieta($$('.rod ul,.cilio,.acoes button,.vida .pv,.vida .passos,.esps,.carta .tx,.grupos,.fim .eco,.fim .liso,.placa>*,#topo nav'))},
  colo(){const L=largo(),w=innerWidth,h=innerHeight,p=$('.cb .colo path');if(!p)return;if((LU.lista||LU.ler)&&!L){p.setAttribute('d','');return}const S=Olho.alvo,m=L?LU.lista||LU.ler?S.cy+S.s*1.02:S.cy+S.s*.93+58:Olho.borda(0,0,false,this.op||S)[1]+22,l=L?Math.min(h-300,S.cy+S.s*.42):m-26;p.setAttribute('d',L?`M0 ${l}C${w*.2} ${l} ${w*.24} ${m} ${w*.5} ${m}S${w*.8} ${l+30} ${w} ${l+30}V${h}H0Z`:`M0 ${l}Q${w/2} ${m+22} ${w} ${l}V${h}H0Z`)},
  fios(){const e=$('.cb .fios');if(!e||!this.g)return;const{L,u,xs,cs,xa,as}=this.g,op=this.op,st={...op,hu:Olho.E.hu,hl:Olho.E.hl},B=Olho.borda;let f='';
