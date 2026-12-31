@@ -154,7 +154,7 @@ const toca = async alvo => await alvo.page().evaluate(() => document.documentEle
 async function abreFicha(p, nome, aba) {
   await toca(p.locator('#nav [data-tab=ficha]'));
   const volta = p.locator('#volta'), cartao = p.locator('main button', { hasText: nome }).first();
-  await expect(volta.or(cartao).first()).toBeVisible();
+  await expect(volta.or(cartao).first()).toBeVisible({ timeout: 25000 }); // o clique direto não espera a tela assentar; a folga dele passa para cá
   if (await volta.isVisible()) await toca(volta);
   await toca(cartao);
   await toca(p.locator('#fa-' + aba));
@@ -165,7 +165,7 @@ async function abreCampanha(p, aba) {
   if (await dentro.isVisible()) return toca(dentro);
   await toca(p.locator('#nav [data-tab=campanhas]'));
   const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator(`#cv-${aba}, html.nv #topo nav [data-m=aba][data-a=${aba}]`).first();
-  await expect(cartao.or(abas).first()).toBeVisible();
+  await expect(cartao.or(abas).first()).toBeVisible({ timeout: 25000 });
   if (!await abas.isVisible()) await toca(cartao);
   await toca(abas);
 }
