@@ -190,4 +190,37 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await p.tap('[data-m=mpfs]'); // o botão continua tirando da tela cheia
     await expect.poll(cheia).toBe(false);
   });
+
+  test('8: enquanto a ficha não chega, o mestre vê "Carregando" e os botões esperam; quando ela chega, funcionam', async ({ browser }) => {
+    const { camp, j, mestre, lista, pm } = await combate(com(browser)), k = 'j' + j.ficha.id;
+    await admin.poe(`campanhas/${camp}/rolagens/${mestre.uid}`, { l: [{ i: 'r1', n: 'Teste', o: 'Rajada', tp: '', tot: 1, det: '', t: Date.now(), al: [k], an: ['x'] }] });
+    // segura só o pedido das fichas da campanha: o combate chega antes delas
+    let solta, visto = 0; const porta = new Promise(r => { solta = r; });
+    await pm.context().route(/\/Listen\/channel/, async r => {
+      if (decodeURIComponent(r.request().postData() || '').includes('"collectionId":"fichas"')) { visto++; await porta; }
+      await r.fallback();
+    });
+    await pm.reload();
+    const main = pm.locator('main'), botao = pm.locator(`[data-m=golpeC][data-a="${k},dano"]`).first(), campo = pm.locator(`[id="u-q-${k}"]`).first();
+    await expect.poll(() => visto).toBeGreaterThan(0);
+    await expect(main).toContainText('Boneco');
+    if (visual == 'novo') await clica(pm, `[id="ms-${k}"]`);
+    await expect(main).toContainText('Carregando');
+    await expect(main).not.toContainText(/undefined|caiu/);
+    await expect(botao).toBeDisabled();
+    // uma jogada para aplicar também espera
+    await pm.evaluate(() => { for (const b of document.querySelectorAll('main [data-m=pdAp][data-a$="|f"]')) b.click(); });
+    solta();
+    await expect(botao).toBeEnabled();
+    await expect(main).not.toContainText('Carregando');
+    await expect(main).toContainText('10 de 20');
+    await expect(pm.locator('[data-m=pdAp][data-a$="|f"]').first()).toBeEnabled();
+    await clica(pm, '[data-m=pdAp][data-a$="|f"]');
+    await expect.poll(async () => (await admin.le(j.caminho)).v.pv).toBe('9');
+    await pm.locator(`details:has([id="u-q-${k}"])`).evaluateAll(l => l.forEach(d => d.open = true));
+    await campo.fill('3');
+    await clica(pm, `[data-m=golpeC][data-a="${k},dano"]`);
+    await expect.poll(async () => (await admin.le(j.caminho)).v.pv).toBe('6');
+    expect((await admin.le(lista)).cb.ord.length).toBe(2);
+  });
 });
