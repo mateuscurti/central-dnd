@@ -309,8 +309,8 @@ void main(){
       float lado=smoothstep(.35,1.,abs(p.x)/uW);
       float vv=1e3;for(int i=0;i<2;i++){float fi=float(i);vec2 z=p*vec2(1.3,3.4+fi*2.)+vec2(fi*7.3,fi*3.1);z.y+=1.6*vn(p*vec2(3.5,2.)+fi*5.);
         float nn=abs(vn(z)-.5);vv=min(vv,nn/(1.+fi*.6));}
-      float th=.050*uSangue*(.25+lado)*smoothstep(.5,1.4,length(g)/uR*.75)*qt;
-      dent=mix(dent,cIrisEsc,aa(vv-th,max(fwidth(vv)*1.3,1e-4))*step(.002,th));
+      float th=.050*(uSangue>1.?(uSangue-1.)*.62:uSangue)*(.25+lado)*smoothstep(.5,1.4,length(g)/uR*.75)*qt;
+      dent=mix(dent,uSangue>1.?vec3(.80,.10,.22):cIrisEsc,aa(vv-th,max(fwidth(vv)*1.3,1e-4))*step(.002,th));
     }
     // carúncula
     float car=length((p-vec2(-uW*.965,-.01))*vec2(.75,1.5))-.13;

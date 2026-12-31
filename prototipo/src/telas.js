@@ -6,25 +6,26 @@ const Inicio={
   Olho.camera(o,{seco:!de});Olho.cores(CORES);Olho.pupila('fenda');Olho.materia(0);
   Olho.vai({calmo:0,brilho:1,vinco:L?.52:.36,ps:1,sangue:0,gx:.05,gy:L?.03:-.05,hu:L?.60:.52,hl:L?.54:.5});
   if(!de&&!Olho.calmo){Olho.E.hu=-.5;Olho.E.hl=.52}},
- html(){const l=[['campanhas','Campanhas'],['magias','Magias'],['ficha','Fichas']],ms=minhas().filter(c=>c.luta).sort((a,b)=>(b.id==atual)-(a.id==atual)).slice(0,2),c0=ms[0];
-  return`<section class="t in" aria-label="Início"><h1 class="so-leitor">Central de D&amp;D</h1><svg class="fios" aria-hidden="true"></svg><svg class="palavras" role="group" aria-label="Para onde você vai"><defs></defs>${l.map(([k,n])=>`<a href="#${k}" data-tela="${k}" class="pal"><text><textPath href="#c-${k}">${n}</textPath></text></a>`).join('')}</svg>
+ html(){const l=[['campanhas','Campanhas'],['compendio','Compêndio'],['ficha','Fichas']],ms=minhas().filter(c=>c.luta).sort((a,b)=>(b.id==atual)-(a.id==atual)).slice(0,2),c0=ms[0];
+  return`<section class="t in" aria-label="Início"><h1 class="so-leitor">Central de D&amp;D</h1><svg class="fios" aria-hidden="true"></svg>${DONO?'<button class="lk dono" data-tela="painel">Painel</button>':''}<button class="oi" data-tela="cofre" aria-label="Olho"></button><svg class="palavras" role="group" aria-label="Para onde você vai"><defs></defs>${l.map(([k,n])=>`<a href="#${k}" data-tela="${k}" class="pal"><text><textPath href="#c-${k}">${n}</textPath></text></a>`).join('')}</svg>
   <ul class="mesas" aria-label="Lutas abertas">${ms.map(c=>{const L=lutaDe(c);return`<li style="--ac:${CORC[c.cor][0]}"><button data-tela="campanha" data-camp="${c.id}"><b class="disp">${c.n}</b></button><button class="lk" data-tela="combate" data-camp="${c.id}">Rodada ${L.rod}, ${L.tx}</button></li>`}).join('')}</ul>
-  ${c0?`<button class="amendoa" data-tela="combate" data-camp="${c0.id}">Voltar para a luta<small>${c0.n}, rodada ${lutaDe(c0).rod}</small></button>`:''}</section>`},
+  ${DONO?'':'<button class="lk dono" data-dono>Voltar a ser você</button>'}${c0?`<button class="amendoa" data-tela="combate" data-camp="${c0.id}">Voltar para a luta<small>${c0.n}, rodada ${lutaDe(c0).rod}</small></button>`:''}</section>`},
  liga(){this.pinta()},
  pinta(){const L=largo(),S=Olho.alvo,w=innerWidth,sv=$('.in .palavras'),B=(x,k,c=true)=>Olho.borda(x,k,c,S);if(!sv)return;
   const curva=(k,cima,x0,x1)=>{let d='';for(let i=0;i<=40;i++){const p=B(x0+(x1-x0)*i/40,k,cima);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}return d};
-  const ks=['campanhas','magias','ficha'],nk=ks.length;
-  if(L){const f=Math.min(S.s*.29,w*.084);const mx=(w/2-44)/S.s;sv.style.setProperty('--f',f+'px');$('defs',sv).innerHTML=ks.map(k=>`<path id="c-${k}" d="${curva(.115,true,-mx*1.0,mx*1.0)}"/>`).join('');
+  const ks=['campanhas','compendio','ficha'],nk=ks.length;
+  if(L){const f=Math.min(S.s*.265,w*.0755);const mx=(w/2-44)/S.s;sv.style.setProperty('--f',f+'px');$('defs',sv).innerHTML=ks.map(k=>`<path id="c-${k}" d="${curva(.115,true,-mx*1.0,mx*1.0)}"/>`).join('');
    const t=$$('.palavras text',sv),tp=$$('textPath',sv),cp=t.map(e=>e.getComputedTextLength()),tot=$('defs path',sv).getTotalLength(),g=(tot-cp.reduce((a,b)=>a+b,0)-20)/(nk-1);let x=10;tp.forEach((e,i)=>{e.setAttribute('startOffset',x);x+=cp[i]+Math.min(g,S.s*.42);});const sobra=(tot-(x-Math.min(g,S.s*.42)))/2;x=sobra;tp.forEach((e,i)=>{e.setAttribute('startOffset',x);x+=cp[i]+Math.min(g,S.s*.42)})}
-  else{const f=Math.min(w*.178,innerHeight*.086),x0=-(w/2-14)/S.s;sv.style.setProperty('--f',f+'px');const u=f/S.s;$('defs',sv).innerHTML=ks.map((k,i)=>`<path id="c-${k}" d="${curva(.12+u*(.76+i*.84),false,x0,-x0*1.15)}"/>`).join('');$$('textPath',sv).forEach((e,i)=>e.setAttribute('startOffset',[0,.30,.09][i]*w))}
-  Olho.mexeu=()=>tela=='inicio'&&this.fios();this.fios();Olho.quieta($$('.pal,.mesas button',$('.in')))},
+  else{const f=Math.min(w*.178,innerHeight*.086),x0=-(w/2-14)/S.s;sv.style.setProperty('--f',f+'px');const u=f/S.s;$('defs',sv).innerHTML=ks.map((k,i)=>`<path id="c-${k}" d="${curva(.12+u*(.76+i*.84),false,x0,-x0*1.15)}"/>`).join('');$$('textPath',sv).forEach((e,i)=>e.setAttribute('startOffset',[0,.10,.05][i]*w))}
+  {const o=$('.in .oi').style,q=S.s*.62;o.left=S.cx-q+'px';o.top=S.cy-S.s*.5+'px';o.width=2*q+'px';o.height=S.s*.95+'px'}Olho.mexeu=()=>tela=='inicio'&&this.fios();this.fios();Olho.quieta($$('.pal,.mesas button',$('.in')))},
  fios(){const e=$('.in .fios');if(!e)return;const L=largo(),st={...Olho.alvo,hu:Olho.E.hu,hl:Olho.E.hl},B=(x,k,c=true)=>Olho.borda(x,k,c,st),u=st.s/300;let f='';
   for(let i=0;i<27;i++){const x=-1.7+i*.131,v=((i*37)%10)/10;if(L)f+=fio(B(x,-.015),B(x+x*.09,.045+.05*v),(6+2*v)*u,'',.16*Math.sign(x||1));else f+=fio(B(x,-.015),B(x+x*.14,.13+.10*v),(7+3*v)*u,'',.16*Math.sign(x||1))}
   for(let i=0;i<30;i++){const x=-1.5+i*.103;f+=fio(B(x,-.005,false),B(x*1.03,.07+.03*((i*7)%4)/3,false),3.4*u,'',.12*Math.sign(x||1))}
   e.innerHTML=f},
  olha(e){if(Olho.calmo||Olho.lento)return;const S=Olho.alvo,x=(e.clientX-S.cx)/innerWidth,y=(e.clientY-S.cy)/innerHeight;Olho.vai({gx:Math.max(-.34,Math.min(.34,x*.8)),gy:Math.max(-.13,Math.min(.13,-y*.35))})},
- aponta(k){const f={campanhas:['redonda',0],magias:['Evocação',1],ficha:['bode',0]}[k];if(!f)return;Olho.pupila(f[0]);Olho.vai({ps:k=='magias'?1.05:1,hu:largo()?.70:.56});Olho.materia(f[1],4);if(k=='campanhas')Olho.aneis(aneisDe(CP()).map(a=>[a[0],0]),1)},
+ aponta(k){const f={campanhas:['redonda',0],compendio:['Evocação',1],ficha:['bode',0]}[k];if(!f)return;Olho.pupila(f[0]);Olho.vai({ps:k=='compendio'?1.05:1,hu:largo()?.70:.56});Olho.materia(f[1],4);if(k=='campanhas')Olho.aneis(aneisDe(CP()).map(a=>[a[0],0]),1)},
  desaponta(){Olho.aneis([]);Olho.pupila('fenda');Olho.materia(0);Olho.vai({ps:1,hu:largo()?.60:.52})},
+ clique(e){if(e.target.closest('[data-dono]')){DONO=true;$('.in .dono').outerHTML='<button class="lk dono" data-tela="painel">Painel</button>';$('.in .dono').focus();diz('Você voltou.')}},
  sai(){Olho.aneis([])}
 };
 
@@ -77,7 +78,7 @@ const lasca2=on=>on?'<svg viewBox="0 0 50 30" aria-hidden="true"><path d="M1 16C
 const lasca3='<svg viewBox="0 -14 50 44" aria-hidden="true"><path d="M1 16C12 3 20 1 27 1S42 6 49 13C40 26 33 29 25 29S9 26 1 16Z" fill="#19061f"/><path d="M14 3L8-9M25 0V-13M37 3L43-8" stroke="#19061f" stroke-width="4" stroke-linecap="round"/><ellipse cx="25" cy="15" rx="4" ry="10" fill="var(--c1)"/></svg>';
 const PARTES=[['frente','Frente'],['mag','Magias'],['car','Características'],['bolsa','Mochila']];
 const Ficha={
- entra(){if(!QUEM().includes(F.q)){F.q=QUEM()[0]||F.q;F.parte='frente'}},
+ entra(){if(F.ver&&F.verq!=null&&F.verq!=F.q)F.ver='';F.verq=F.q;if(!QUEM().includes(F.q)){F.q=QUEM()[0]||F.q;F.parte='frente'}},
  get p(){return GENTE[F.q]},
  get cheia(){return F.parte!='frente'&&(F.parte!='editar'||!largo()||!!F.troca||!!F.sobe)},
  cena(w,h){const p=this.p,L=largo(),ch=this.cheia;const o=this.o=L?ch?{cx:Math.max(150,w*.125),cy:h*.5+26,R:Math.max(980,Math.hypot(w*.88,h*.5)*1.3),a:Math.min(158,w*.112),b:h*.5-32}:{cx:w*.355,cy:h*.5+26,R:Math.max(980,Math.hypot(w*.66,h*.5)*1.2),a:Math.min(196,w*.135),b:h*.5-32}:{cx:w*.5,cy:ch?-420:372,R:1500,a:106,b:264};
@@ -91,7 +92,7 @@ const Ficha={
  passo:(s,v)=>`<span class="pass"><button data-at="${s},-1" aria-label="Menos ${ABN[s]}"${v<=3?' disabled':''}>−</button><span>${v}</span><button data-at="${s},1" aria-label="Mais ${ABN[s]}"${v>=20?' disabled':''}>+</button></span>`,
  atrs(){const p=this.p,ed=F.parte=='editar',R=REGRA[p.cla];return ABS.map(s=>{const m=p.m[s],n=ABN[s],pr=R.sv.includes(s);return`<li><button data-r="${n}" data-b="${m}"><span class="nm">${n}<small>${ed?'':p.at[s]}</small></span><b style="--m:${m}">${sg(m)}</b></button>${ed?this.passo(s,p.at[s]):`<button class="sv${pr?' prof':''}" data-r="Salvaguarda de ${n}" data-b="${p.sv[s]}" aria-label="Salvaguarda de ${n}, ${sg(p.sv[s])}">salva ${sg(p.sv[s])}</button>`}</li>`}).join('')},
  partes(){const p=this.p;return PARTES.filter(([k])=>k!='mag'||p.mags.length).map(([k,n])=>`<button data-p="${k}" aria-pressed="${F.parte==k}">${n}${k=='bolsa'&&p.bolsa.some(b=>b[4])?` <sup class="cheg" aria-label="chegou coisa nova">${p.bolsa.filter(b=>b[4]).length}</sup>`:''}</button>`).join('')},
- html(){const p=this.p;return`<section class="t fc${this.cheia?' cheia':''}" style="--iris:${p.iris[0]};--iris-l:${p.iris[2]}" aria-label="Ficha de ${p.n}"><div class="quem" role="group" aria-label="Trocar de ficha">${QUEM().map(k=>`<button data-f="${k}" aria-pressed="${k==F.q}">${olhinho(GENTE[k],{a:k==F.q?1:.6})}<span>${GENTE[k].c}</span></button>`).join('')}</div>
+ html(){const p=this.p;return`<section class="t fc${this.cheia?' cheia':''}${F.ver?' sover':''}" style="--iris:${p.iris[0]};--iris-l:${p.iris[2]}" aria-label="Ficha de ${p.n}">${F.ver?`<p class="aviso2">Só para ver. É de ${F.ver}. <button class="lk" data-tela="painel">Voltar ao painel</button></p>`:''}<div class="quem" role="group" aria-label="Trocar de ficha">${QUEM().map(k=>`<button data-f="${k}" aria-pressed="${k==F.q}">${olhinho(GENTE[k],{a:k==F.q?1:.6})}<span>${GENTE[k].c}</span></button>`).join('')}</div>
   <div class="fenda">${this.fenda()}</div><ul class="atrs" aria-label="Atributos">${this.atrs()}</ul><div class="partes" role="group" aria-label="Partes da ficha">${this.partes()}</div><div class="lado">${this.lado()}</div></section>`},
  lado(){return F.troca?this.htLista():F.sobe?this.htSobe():F.parte=='frente'?this.htFrente():F.parte=='editar'?this.htEdita():this.htLista()},
  /* ---- frente: só o que se usa toda hora ---- */
@@ -150,7 +151,7 @@ const Ficha={
    Olho.rola(v,{r,r0:r*.5,x:0,y:(o.cy-($('.fc').scrollTop||0)-yc)/(o.R/.6),some:true,pousa:()=>{const e=$('.fc .res');if(!e)return;const cr=v==20?'Crítico! ':v==1?'Falha feia. ':'';let ex='';if(dn){const q=dn.match(/(\d+)d(\d+)(?:\+(\d+))?/);if(q){let t=+(q[3]||0);for(let i=0;i<q[1]*(b!=null&&v>=this.p.crit?2:1);i++)t+=d(+q[2]);ex=`<span>${t} de dano${b!=null?' se acertar':''}</span>`}}e.innerHTML=`<p>${n}</p><b class="disp">${v+(b||0)}</b>${ex||`<span>${cr}${v} no dado</span>`}`;diz(`${n}: ${v+(b||0)}. ${v} no dado.`);clearTimeout(F.tm);F.tm=setTimeout(()=>this.fecha(),2600)}})},
  fecha(){Olho.guarda();$('.fc .fenda')?.classList.remove('rolando');const e=$('.fc .res');if(e)e.innerHTML=''},
  troca(k){if(k==F.q)return;clearTimeout(F.tm);Olho.guarda();F.q=k;F.busca='';F.troca=F.sobe=F.volta=null;if(F.parte=='mag'&&!this.p.mags.length)F.parte='car';const faz=()=>{$('#tela').classList.add('seco');$('#tela').innerHTML=this.html();this.cena(innerWidth,innerHeight);this.liga();$(`[data-f=${k}]`).focus({preventScroll:true});setTimeout(()=>$('#tela').classList.remove('seco'),50)};if(Olho.calmo)return faz();Olho.alvo.hu=1.2;Olho.E.hu=Olho.alvo.hl=Olho.E.hl=.5;Olho.pisca(110);faz();diz('Ficha de '+GENTE[k].n)},
- clique(e){const b=e.target.closest('button');if(!b)return;const D=b.dataset,p=this.p;
+ clique(e){const b=e.target.closest('button');if(!b)return;const D=b.dataset,p=this.p;if(F.ver&&!(D.p||D.it||D.abre||D.r))return diz('Só para ver. Nada muda aqui.');
   if(D.f)this.troca(D.f);
   else if(D.p)this.abre(D.p,{foco:`[data-p=${D.p}]`});
   else if('edita' in D)this.abre(F.parte=='editar'?'frente':'editar',{foco:'[data-edita]'});
@@ -175,7 +176,7 @@ const Ficha={
   else if(D.pv){const v=+D.pv;p.pv=Math.max(0,Math.min(p.max,p.pv+v));const s=$('.fc .pvs strong');s.textContent=p.pv;s.style.setProperty('--f',p.pv/p.max);diz(`${p.pv} PV`)}},
  tecla(e){if(/^Arrow(Up|Down)$/.test(e.key)&&$('.fc .rolo2')&&this.l?.length){const k=F.troca?'tal':F.parte,i=this.l.findIndex(x=>x.id==F.sel[k]),n=this.l[Math.max(0,Math.min(this.l.length-1,i+(e.key=='ArrowDown'?1:-1)))];F.sel[k]=n.id;const inp=e.target.matches('input');this.relista(inp?'':`[data-it="${n.id}"]`);$(`[data-it="${n.id}"]`)?.scrollIntoView({block:'nearest'});return true}
   if(e.key=='Escape'){if(F.troca||F.sobe){$('[data-desiste]').click();return true}if(F.parte!='frente'){this.abre('frente',{foco:'[data-p=frente]'});return true}}},
- sai(){clearTimeout(F.tm);if(F.parte=='bolsa')this.p.bolsa.forEach(b=>b.length=4);Olho.guarda();F.troca=F.sobe=null;F.busca='';if(F.parte=='editar')F.parte='frente'}
+ sai(){F.ver='';F.verq=null;clearTimeout(F.tm);if(F.parte=='bolsa')this.p.bolsa.forEach(b=>b.length=4);Olho.guarda();F.troca=F.sobe=null;F.busca='';if(F.parte=='editar')F.parte='frente'}
 };
 
 /* ================= MAPA: dentro da pupila ================= */
@@ -258,10 +259,12 @@ const Mapa={
 };
 
 /* ================= CONSULTA RÁPIDA: vale em qualquer tela ================= */
+const NOME1={classes:'classe',subclasses:'subclasse',especies:'espécie',antecedentes:'antecedente',talentos:'talento',equipamento:'equipamento',invocacoes:'invocação'};
 const Busca={
- abre(tecla){const b=$('#busca');b.className=tecla?'seco':'';b.innerHTML=`<div class="bx"><label class="campo"><span class="so-leitor">Procurar magia</span><input id="bq" type="search" placeholder="Qual magia?" autocomplete="off" spellcheck="false"><svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 4Q200 26 398 2"/></svg></label><button class="fecha" data-fecha>Fechar</button><ul></ul><article></article></div>`;this.i=0;b.showModal();$('#bq').addEventListener('input',()=>{this.i=0;this.pinta()});this.pinta();$('#bq').focus()},
- pinta(){this.l=acha($('#bq').value).slice(0,largo()?6:4);const m=this.l[this.i];$('#busca ul').innerHTML=this.l.map((x,i)=>`<li><button data-i="${i}" aria-current="${i==this.i}"><b>${x.n}</b> <span>${x.c?x.c+'º':'truque'}</span></button></li>`).join('');
-  $('#busca article').innerHTML=m?`<h2 class="disp">${m.n}</h2><p class="de">${circ(m.c)[0].toUpperCase()+circ(m.c).slice(1)}. ${m.t.split(',')[0]}, ${m.a}. ${m.d}.${m.dano?` <b>${m.dano.replace(/\.$/,'')}${m.teste?', '+m.teste.toLowerCase():''}.</b>`:''}</p>${m.fx.map(p=>`<p>${p}</p>`).join('')}${m.up?`<p><b>Mais forte:</b> ${m.up}</p>`:''}<button class="ver" data-ver="${m.id}">Abrir na tela de magias</button>`:'<p class="disp">Não achei essa.</p><p>Confira a escrita.</p>'},
- liga(){const b=$('#busca');b.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('button');if(e.target==b||t&&'fecha' in t.dataset)return b.close();if(!t)return;if(t.dataset.i){this.i=+t.dataset.i;this.pinta();$(`#busca [data-i="${this.i}"]`).focus()}else if(t.dataset.ver){b.close();M.sel=t.dataset.ver;M.q='';M.c=M.e=null;if(tela=='magias'){$('#mq').value='';Magias.filtra();Magias.abre(M.sel)}else{vai('magias');if(!largo())Magias.abre(M.sel)}}});
+ abre(tecla){const b=$('#busca');b.className=tecla?'seco':'';b.innerHTML=`<div class="bx"><label class="campo"><span class="so-leitor">Procurar em tudo</span><input id="bq" type="search" placeholder="O que você procura?" autocomplete="off" spellcheck="false"><svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 4Q200 26 398 2"/></svg></label><button class="fecha" data-fecha>Fechar</button><ul></ul><article></article></div>`;this.i=0;b.showModal();$('#bq').addEventListener('input',()=>{this.i=0;this.pinta()});this.pinta();$('#bq').focus()},
+ pinta(){this.l=achaTudo($('#bq').value).slice(0,largo()?7:4);const m=this.l[this.i];$('#busca ul').innerHTML=this.l.map((e,i)=>`<li><button data-i="${i}" aria-current="${i==this.i}"><b>${e.n}</b> <span>${e.p=='magias'?(e.x.c?e.x.c+'º':'truque'):NOME1[e.p]}</span></button></li>`).join('');
+  if(!m){$('#busca article').innerHTML='<p class="disp">Não achei.</p><p>Tente o nome em inglês ou uma palavra só.</p>';return}const r=Compendio['ler_'+m.p](m.x),ab=CO.ab;CO.ab=-1;
+  $('#busca article').innerHTML=`<h2 class="disp">${m.n}</h2><p class="de">${r.k.replace(/<[^>]+>/g,'')}.</p>${r.tag?`<p>${r.tag}</p>`:''}<p class="de">${(r.f||[]).filter(x=>x[1]).map(([t,d])=>`<b>${t}:</b> ${String(d).replace(/<[^>]+>/g,'')}`).join('. ')}</p>${m.p=='classes'||m.p=='subclasses'||m.p=='especies'?`<p>${m.x.f.map(f=>f[1]).join(', ')}.</p>`:(r.t||'').replace(/<button[^>]*>|<\/button>/g,'')}<button class="ver" data-ver="${m.id}">${m.p=='magias'?'Abrir na tela de magias':'Abrir no compêndio'}</button>`;CO.ab=ab},
+ liga(){const b=$('#busca');b.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('button');if(e.target==b||t&&'fecha' in t.dataset)return b.close();if(!t)return;if(t.dataset.i){this.i=+t.dataset.i;this.pinta();$(`#busca [data-i="${this.i}"]`).focus()}else if(t.dataset.ver){b.close();const id=t.dataset.ver,e=TUDO.find(e=>e.id==id);if(e.p=='magias'){M.sel=e.x.id;M.q='';M.c=M.e=null;if(tela=='magias'){$('#mq').value='';Magias.filtra();Magias.abre(M.sel)}else{vai('magias');if(!largo())Magias.abre(M.sel)}}else{CO.p=e.p;CO.q='';CO.g=null;CO.sel=null;if(tela!='compendio')vai('compendio');else Compendio.col();Compendio.abre(id)}}});
   b.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Escape'){e.preventDefault();b.close();return}if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();this.i=Math.max(0,Math.min(this.l.length-1,this.i+(e.key=='ArrowDown'?1:-1)));this.pinta();$('#bq').focus()}else if(e.key=='Enter'&&e.target.id=='bq'){e.preventDefault();$('#busca [data-ver]')?.click()}})}
 };

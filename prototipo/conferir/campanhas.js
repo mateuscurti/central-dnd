@@ -14,7 +14,7 @@ const mede=p=>p.evaluate(()=>{const r=[],V=innerWidth,H=innerHeight,cx=[...docum
 const partes={
 async lista(){const p=await abre(1366,768,{t:'inicio'}),E=s=>p.evaluate(s);t('início sem combate nem mapa no menu',await E(`!/Combate|Mapa|Mestre/.test($$('.in button').map(b=>b.textContent).filter(x=>x.length<12).join())&&[...document.querySelectorAll('.in .mesas li')].length==2`));
  await K(p,'.in .mesas li:nth-child(2) [data-tela=combate]');await W(p);t('luta da segunda mesa em 1 clique',await E(`tela=='combate'&&atual=='sal'&&C.eu=='jurema'&&location.hash=='#sal/combate'`));
- await K(p,'#topo .marca');await W(p);await E(`void vai('campanhas')`);await W(p,700);t('fora só tem campanhas, fichas e magias',await E(`$$('#topo nav button').map(b=>b.dataset.tela).join()=='inicio,campanhas,ficha,magias'`));
+ await K(p,'#topo .marca');await W(p);await E(`void vai('campanhas')`);await W(p,700);t('fora não tem combate nem mapa',await E(`$$('#topo nav button').map(b=>b.dataset.tela).join()=='inicio,campanhas,ficha,compendio,painel'`));
  await p.fill('#cc','');await p.click('.cs label.fresta');await p.keyboard.type('zzz-zzz');await W(p,100);t('código errado avisa e limpa',await E(`/Não achei/.test($('.cs .porta p').textContent)&&$('#cc').value==''&&tela=='campanhas'`));
  await p.keyboard.type('r4t9w');await W(p,900);t('cinco letras abrem quase tudo',await E(`Campanhas.ol.cod.hu>.1&&$$('.cs .fresta i').map(x=>x.textContent).join('')=='R4T9W'`));await p.keyboard.type('b');await W(p);
  t('código certo entra',await E(`tela=='campanha'&&atual=='colher'`));await K(p,'#topo [data-tela=combate]');await W(p);t('mesa sem luta avisa',await E(`document.body.dataset.tela=='vazio'&&/brigando/.test($('.vz h1').textContent)`));await K(p,'.vz .amendoa');await W(p);
