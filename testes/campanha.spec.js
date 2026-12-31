@@ -1,8 +1,8 @@
 // Ficha que entra e sai da campanha.
 const { test, expect } = require('@playwright/test');
-const { admin, assentada, conta, fichaTeste, mesa, noCaminho, entra, abreFicha, abreCampanha, digita, confirma, mestreAbre, usaSiteNovo } = require('./apoio');
+const { admin, assentada, conta, fichaTeste, mesa, noCaminho, entra, abreFicha, abreCampanha, digita, confirma, mestreAbre, usaSiteNovo, bancoAntigo, voltaBanco } = require('./apoio');
 // aba aberta continua sincronizando e pesa nos testes seguintes
-test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); voltaBanco(); });
 
 // jogador com uma ficha solta entra pelo código e leva a ficha; depois muda o ouro para 777
 async function entraEGanhaOuro(browser) {
@@ -161,6 +161,7 @@ test.describe('C1: a ficha sai da campanha sem perder nada', () => {
   });
 
   for (const antigo of ['79bff31', 'd3b7c27']) test(`jogador com o site antigo aberto (${antigo}): a ficha espera ele atualizar`, async ({ browser }) => {
+    await bancoAntigo(); // as regras novas só vão ao ar depois que todos têm o site novo
     const j = await conta('ana'), { mestre } = await mesa(j), [pj, pm] = await Promise.all([entra(browser, j, antigo), entra(browser, mestre)]);
     await abreFicha(pj, j.ficha.v.nome, 'eq');
     await abreCampanha(pm, 'pers');
@@ -173,6 +174,23 @@ test.describe('C1: a ficha sai da campanha sem perder nada', () => {
     await pj.reload();
     await soltaCom(naConta(j, j.ficha), '60');
     await expect.poll(() => admin.le(j.caminho)).toBeNull();
+  });
+
+  for (const tira of [false, true]) test(`regras novas publicadas com o site antigo aberto (${tira ? 'mestre tira a ficha' : 'ficha fica na mesa'}): nada se perde`, async ({ browser }) => {
+    const publica = await bancoAntigo(), j = await conta('ana'), { mestre } = await mesa(j), [pj, pm] = await Promise.all([entra(browser, j, 'd3b7c27'), entra(browser, mestre)]);
+    await abreFicha(pj, j.ficha.v.nome, 'eq');
+    await abreCampanha(pm, 'pers');
+    await publica();
+    if (tira) await confirma(pm, 'tiraF', j.ficha.id);
+    await digita(pj, '#f-mpo', '60');
+    await soltaCom(naConta(j, j.ficha), '60');
+    await usaSiteNovo(pj.context());
+    await pj.reload();
+    if (tira) return expect.poll(() => admin.le(j.caminho)).toBeNull();
+    await abreFicha(pj, j.ficha.v.nome, 'eq');
+    await expect(pj.locator('#est')).toContainText('na campanha');
+    await digita(pj, '#f-mpo', '77');
+    await expect.poll(async () => (await admin.le(j.caminho)).v.mpo).toBe('77');
   });
 
   test('mestre com o site antigo apaga a ficha direto: a cópia do jogador volta para a conta', async ({ browser }) => {

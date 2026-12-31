@@ -37,4 +37,35 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await clica(pm, '[data-m=mpdr][data-a=tok]');
     await clica(pm, '[data-m=mpoc]'); await expect.poll(onde).toEqual(oculta);
   });
+
+  test('2: o colega aparece só com o resumo, sempre em dia; o mapa escondido não chega; quem vira mestre passa a ver tudo', async ({ browser }) => {
+    const ana = await conta('ana'), bia = await conta('bia'), { mestre, camp } = await mesa(ana, bia), c = 'campanhas/' + camp;
+    Object.assign(bia.ficha.v, { classe: 'Bárbaro', at1: '16', at2: '16', nivel: '5', pv: '30' });
+    await Promise.all([admin.poe(bia.caminho, bia.ficha), admin.poe(c, { ...await admin.le(c), dono: ana.uid }), admin.poe(c + '/mapas/m', { ...MAPA, on: 0 }), admin.poe(c + '/tokens/a', token({ n: 'Segredo', cb: '' })), admin.poe(c + '/tokens/b', token({ m: 'n', cb: '' }))]);
+    const b = com(browser), pm = await entra(b, mestre);
+    await abreCampanha(pm, 'pers');
+    const cartao = (p, f) => p.locator(`details[data-it="p-${f.id}"]`), nums = async p => (await cartao(p, bia.ficha).textContent()).replace(/Recursos que restam[^]*|Abrir ficha[^]*/, '').replace(/(Quantidade)?DanoCurarTemporários/, '').replace(/\s+/g, ' ');
+    await expect(cartao(pm, bia.ficha)).toContainText('30 de');
+    const pa = await entra(b, ana);
+    await abreCampanha(pa, 'pers');
+    await expect(cartao(pa, bia.ficha)).toContainText('30 de');
+    await expect(cartao(pa, bia.ficha)).toContainText('Bárbaro');
+    await expect.poll(async () => await nums(pa) == await nums(pm)).toBe(true);
+    await expect(cartao(pa, bia.ficha).locator('[data-m=abreF]')).toHaveCount(0);
+    await admin.poe(bia.caminho, { ...bia.ficha, v: { ...bia.ficha.v, pv: '12' }, at: Date.now(), cv: '3:outra', cva: '3:inicio' });
+    await expect(cartao(pa, bia.ficha)).toContainText('12 de');
+    // mapa: nada enquanto está escondido; aparece com os tokens dele quando o mestre mostra
+    await pa.evaluate(() => localStorage.setItem('central-mpfs', '0')); // em tela cheia o mapa cobre o menu
+    await abreCampanha(pa, 'mapa');
+    await expect(pa.locator('main')).toContainText(/ainda não/i);
+    await expect(pa.locator('.mpcv')).toHaveCount(0);
+    await admin.poe(c + '/mapas/m', { ...MAPA, on: Date.now() });
+    await expect(pa.locator('.mpcv')).toBeVisible();
+    // quem criou troca o mestre por si: as fichas inteiras chegam sem recarregar
+    await abreCampanha(pa, 'pers');
+    await clica(pa, `[data-m=conf][data-a="daM${ana.uid}"]`); await clica(pa, `[data-m=daM][data-a="${ana.uid}"]`);
+    await clica(pa, `[data-m=abreF][data-a="${bia.ficha.id}"]`);
+    await clica(pa, '#fa-eq');
+    await expect(pa.locator('#f-mpo')).toHaveValue('13');
+  });
 });

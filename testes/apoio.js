@@ -1,8 +1,10 @@
 // Tudo aqui aponta para o emulador (127.0.0.1) e para um projeto "demo-", que o Firebase nunca liga a um projeto real.
 const { execFileSync } = require('child_process');
-const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
+const { expect } = require('@playwright/test'), fs = require('fs'), path = require('path'), regras = require('./regras-no-emulador');
 const RAIZ = path.join(__dirname, '..'), PROJETO = 'demo-central', SITE = 'http://localhost:5000/';
-const BANCO = `http://127.0.0.1:8080/v1/projects/${PROJETO}/databases/(default)/documents/`;
+// o banco dos testes; as contas são sempre as do PROJETO
+let banco1 = process.env.BANCO || PROJETO;
+const BANCO = () => `http://127.0.0.1:8080/v1/projects/${banco1}/databases/(default)/documents/`;
 // o site como era em outro commit (true = antes dos ids nas fichas): quem ainda está com ele aberto não pode estragar nada
 const siteAntigo = v => execFileSync('git', ['show', (v === true ? '79bff31' : v) + ':index.html'], { cwd: RAIZ, maxBuffer: 1e8 });
 const SENHA = 'senha-de-teste';
@@ -29,7 +31,7 @@ function banco(uid) {
   const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
   const token = uid === ADMIN ? 'owner' : uid && `${b64({ alg: 'none' })}.${b64({ sub: uid, user_id: uid, aud: PROJETO, iss: 'https://securetoken.google.com/' + PROJETO, iat: 0, exp: 9999999999 })}.`;
   const pede = async (caminho, method = 'GET', doc) => {
-    const r = await fetch(BANCO + caminho, { method, headers: token ? { Authorization: 'Bearer ' + token } : {}, body: doc && JSON.stringify({ fields: campos(doc) }) });
+    const r = await fetch(BANCO() + caminho, { method, headers: token ? { Authorization: 'Bearer ' + token } : {}, body: doc && JSON.stringify({ fields: campos(doc) }) });
     if (![200, 403, 404].includes(r.status)) throw new Error(`${method} ${caminho}: ${r.status} ${await r.text()}`);
     return { status: r.status, corpo: await r.json() };
   };
@@ -38,6 +40,9 @@ function banco(uid) {
     podeLer: async c => (await pede(c)).status,
     podeGravar: async (c, doc) => (await pede(c, 'PATCH', doc)).status,
     podeApagar: async c => (await pede(c, 'DELETE')).status,
+    // lista de uma coleção, inteira ou filtrada como o site pede
+    podeListar: async (pai, col, k, op, v) => (await fetch(BANCO() + pai + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: col }], ...(k && { where: { fieldFilter: { field: { fieldPath: k }, op, value: Number.isInteger(v) ? { integerValue: v } : paraRest(v) } } }) } }) })).status,
     le: async c => { const r = await pede(c); return r.status == 200 ? deCampos(r.corpo.fields) : null; },
     lista: async c => ((await pede(c)).corpo.documents || []).map(d => deCampos(d.fields)),
     poe: async (c, doc) => { const r = await pede(c, 'PATCH', doc); if (r.status != 200) throw new Error('não gravou ' + c); },
@@ -89,6 +94,15 @@ async function mesa(...jogadores) {
   return { mestre, camp, cod };
 }
 
+// Um banco só para este teste, com as regras de antes da etapa 3. Devolve quem publica as regras novas nele; o teste termina com voltaBanco()
+async function bancoAntigo() {
+  banco1 = novoId('demo-');
+  await regras.poe(banco1, execFileSync('git', ['show', '64ec0e7:regras-firestore.txt'], { cwd: RAIZ, encoding: 'utf8' }));
+  const b = banco1;
+  return () => regras.poe(b, fs.readFileSync(path.join(RAIZ, 'regras-firestore.txt'), 'utf8'));
+}
+const voltaBanco = () => { banco1 = process.env.BANCO || PROJETO; };
+
 // ---------- navegador ----------
 const SDK = 'https://www.gstatic.com/firebasejs/13.1.0/firebase-';
 const LIGA = {
@@ -110,7 +124,7 @@ async function aparelho(browser, antigo) {
       return r.fulfill(js(LIGA[parte] && !url.search ? LIGA[parte] : fs.readFileSync(path.join(__dirname, 'node_modules/firebase', `firebase-${parte}.js`), 'utf8')));
     }
     if (url.origin + '/' == SITE) {
-      if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${PROJETO}'}`));
+      if (url.pathname == '/config.js') return r.fulfill(js(`const firebaseConfig={apiKey:'teste',projectId:'${banco1}'}`));
       // só o necessário: o cofre e o livro do mestre nem são abertos
       const arq = { '/': 'index.html', '/version.txt': 'version.txt' }[url.pathname];
       if (antigo && arq == 'index.html') return r.fulfill({ contentType: 'text/html', body: siteAntigo(antigo) });
@@ -143,10 +157,10 @@ async function abreFicha(p, nome, aba) {
 }
 async function abreCampanha(p, aba) {
   // no visual novo, dentro da campanha, o menu do topo já é o dela
-  const dentro = p.locator(`html.nv #topo [data-m=aba][data-a=${aba}]`).first();
+  const dentro = p.locator(`html.nv #topo nav [data-m=aba][data-a=${aba}]`).first();
   if (await dentro.isVisible()) return dentro.click();
   await p.click('#nav [data-tab=campanhas]');
-  const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator(`#cv-${aba}, html.nv [data-m=aba][data-a=${aba}]`).first();
+  const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator(`#cv-${aba}, html.nv #topo nav [data-m=aba][data-a=${aba}]`).first();
   await expect(cartao.or(abas).first()).toBeVisible();
   if (!await abas.isVisible()) await cartao.click();
   await abas.click();
@@ -207,4 +221,4 @@ const comNovo = (browser, opcoes = {}) => ({
   },
 });
 
-module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco, comNovo };
+module.exports = { DONO_SITE, admin, banco, assentada, conta, fichaTeste, mesa, novoId, noCaminho, entra, abreFicha, abreCampanha, mestreAbre, digita, confirma, usaSiteNovo, combate, golpe, boneco, comNovo, bancoAntigo, voltaBanco };
