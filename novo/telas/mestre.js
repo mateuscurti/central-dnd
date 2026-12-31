@@ -184,8 +184,8 @@ export const Mestre={fixa:1,
  /* ================= o que o mestre faz ================= */
  ataca(i){const k=this.alvo,b=this.cr(this.e(k)),a=b&&b.ac.find(x=>x.i==i);if(!a||this.usado(k,i))return;Object.assign(MZ,{res:null,area:null,mais:''});
   if(a.at){MZ.arma={k,a,n:a.v||1,vant:0};this.re();$('.me .mirar .qm')?.focus({preventScroll:true});diz(`${a.n}. Em quem?`);return}
-  if(a.rc||a.dia)(MZ.usou[k]||={})[i]=1;let v=0;for(const d of a.d)v+=C.contaD(joga('fx',d.d,`${this.nome(k)}, ${a.n}`)).tot;
-  const al=C.ordem(this.cb).filter(e=>e.t=='j'&&this.q(e).pv>0).map(e=>e.k);MZ.area={k,n:a.n,v,tp:this.tp(a),sv:a.sv||'',cd:a.cd,meia:a.meia,cond:a.cond,al};MZ.res={area:1,...MZ.area};this.pulsa(k,1,0,180);al.forEach(x=>this.pulsa(x,0,140,300));this.re();this.bate()},
+  if(a.rc||a.dia)(MZ.usou[k]||={})[i]=1;let v=0;const pt=a.d.map(d=>{const n=C.contaD(joga('fx',d.d,`${this.nome(k)}, ${a.n}`)).tot;v+=n;return{t:d.tp,n}});
+  const al=C.ordem(this.cb).filter(e=>e.t=='j'&&this.q(e).pv>0).map(e=>e.k);MZ.area={k,n:a.n,v,pt,tp:this.tp(a),sv:a.sv||'',cd:a.cd,meia:a.meia,cond:a.cond,al};MZ.res={area:1,...MZ.area};this.pulsa(k,1,0,180);al.forEach(x=>this.pulsa(x,0,140,300));this.re();this.bate()},
  bateu(al){const A=MZ.arma,a=A.a,e=this.e(al),q=this.q(e),n0=`${this.nome(A.k)}, ${a.n}`,c=joga('d20',a.at,n0,{atk:1,vant:A.vant}),r=C.conta20(c),ca=C.REG.nu(q.ca)??10,ok=r.crit||!r.erro&&r.tot>=ca,out=A.vant&&c.d.length>1?c.d[r.i?0:1].at(-1):null;let dn=0;
   if(ok)for(const d of a.d){const t=C.contaD(joga('fx',d.d,n0,{crit:r.crit})).tot;dn+=C.ajT(e,{tp:d.tp},t)[0]}
   this.pulsa(A.k,1,0,170);if(dn)tira(al,dn,'dano');else this.pulsa(al,0,130,240);const resta=A.n-1;

@@ -2934,7 +2934,7 @@ function itens(txt){const r={eq:[],po:0};for(let p of txt.replace(/\.$/,'').spli
   if(!it&&/^Frasco/.test(base))it=EQUIP.find(z=>z.n=='Frasco');
   const o={id:it?'eq-'+sl(it.n):'',q};if(!it||sl(it.n)!=sl(p)&&sl(it.n)!=sl(sing(p)))o.n=(it&&it.n!='Munição'?org.replace(/^(as mesmas|os mesmos|o mesmo|a mesma|o|as) /i,'').replace(/^./,z=>z.toUpperCase()):p.replace(/^./,z=>z.toUpperCase()));r.eq.push(o)}return r}
 const opcoes=t=>t.split(/;? ou (?=\([BC]\))|; (?=\([BC]\))/).map(x=>/^\(([ABC])\) (.*)$/s.exec(x.trim())).filter(Boolean).map(x=>({v:x[1],t:x[2].replace(/;$/,'')}));
-return{calc,ajPv,avanco,XP,itens,opcoes,sl,sg,mod,nu,AB,NA,PER,PN,K,FTODAS,MANOB,DISP}})();
+return{calc,DANO,ajPv,avanco,XP,itens,opcoes,sl,sg,mod,nu,AB,NA,PER,PN,K,FTODAS,MANOB,DISP}})();
 const COFRE=null;
 </script>
 <script src="config.js"></script>
@@ -3490,9 +3490,11 @@ function j3lista(b,r,l){const conta=L=>{const m=new Map;for(const x of L){const 
 const RH=[];let RC=null,RA=false,rq=1,rb='';const cMg={};
 const r1=n=>{const a=new Uint32Array(1),t=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=t);return a[0]%n+1},ult=a=>a[a.length-1];
 const somaF=f=>f.reduce((q,y)=>q+y[1],0);
-// lê "2d6 + 3 Cortante": devolve os dados e o número fixo
-const lerD=(s,mod=0,cir=0)=>{const o={g:[],n:0},z=String(s).replace(/mod\./g,String(mod).replace('-','−')).replace(/\+\s*−/g,'−').replace(/círculo/g,cir);let i=0;
- for(const y of z.matchAll(/([+−-]?)\s*(\d+)(?:d(\d+))?(?![\d,]*\s?(?:m\b|º|%))/g)){const g=/[−-]/.test(y[1])?-1:1;if(y[3])o.g.push({q:+y[2],l:+y[3],s:g});else if(y[1]||!i)o.n+=g*y[2];i++}return o};
+// lê "2d6 + 3 Cortante": devolve os dados e o número fixo (n; f separa por tipo). Cada um é do tipo escrito logo depois dele, ou do anterior se não há mais nenhum
+const lerD=(s,mod=0,cir=0)=>{const o={g:[],n:0,f:[]},l=[],z=String(s).replace(/mod\./g,String(mod).replace('-','−')).replace(/\+\s*−/g,'−').replace(/círculo/g,cir);let i=0;
+ const M=[...z.matchAll(/([+−-]?)\s*(\d+)(?:d(\d+))?(?![\d,]*\s?(?:m\b|º|%))/g)];
+ for(const y of M){const g=/[−-]/.test(y[1])?-1:1,x={tp:REG.DANO.filter(d=>z.slice(y.index+y[0].length,M[i+1]?.index).includes(d)).join(' ou ')};l.push(x);if(y[3])o.g.push(Object.assign(x,{q:+y[2],l:+y[3],s:g}));else if(y[1]||!i){o.n+=g*y[2];o.f.push(Object.assign(x,{n:g*y[2]}))}i++}
+ let t='';for(const x of l.slice().reverse())t=x.tp||=t;for(const x of l)t=x.tp||=t;return o};
 const temD=s=>/\d*d(4|6|8|10|12|20|100)\b/.test(s||''),semD=s=>String(s).replace(/[+−-]?\s*\d+(d\d+)?/g,' ').replace(/mod\.|círculo|[()]/g,' ').replace(/\s+/g,' ').trim();
 // botão de rolar: r é o tipo da jogada, x o que ela usa, n o nome que aparece
 const rl=(r,x,t,n,c='')=>`<button class="rl${c?' '+c:''}" data-r="${r}" data-x="${esc(x)}"${n?` data-n="${esc(n)}"`:''} aria-label="Rolar ${esc(n||'')} ${esc(String(t).replace(/<[^>]+>/g,''))}">${t}</button>`;
@@ -3521,7 +3523,7 @@ function conta20(c){const v=c.d.map(ult),i=c.m&&v.length>1?(c.m>0?v[1]>v[0]:v[1]
 function poeR(c){RC=c;RA=true;try{navigator.vibrate&&navigator.vibrate(15)}catch{}c.h=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});RH.unshift(c);if(RH.length>30)RH.pop();c.novo=1;pinta();c.novo=0}
 function joga20(n,f,o={}){const t=o.t?vant(o.t,o.x,o.a):{m:0,v:[],d:[],dica:[]},c={k:'d',n,f:f.slice(),m:t.m,v:t.v,ds:t.d,dica:t.dica,...o,d:[]};delete c.a;if(o.t&&R.exa)c.f.push(['Exaustão',-2*R.exa]);{const fv=(F()||{v:{}}).v,b=o.t=='atk'||o.t=='sv'||o.t=='mor',ck=['p','at','ini'].includes(o.t);if(b&&fv['ef-bencao'])c.f.push(['Bênção (1d4)',r1(4)]);if(b&&fv['ef-perdicao'])c.f.push(['Perdição (1d4)',-r1(4)]);if(ck&&fv['ef-orientacao'])c.f.push(['Orientação (1d4)',r1(4)])}c.sorte=!!(o.t&&R.e&&R.e.n=='Pequenino');c.d.push(tira1(c));if(c.m)c.d.push(tira1(c));poeR(c)}
 const jogaG=g=>({...g,r:Array.from({length:g.q},()=>r1(g.l))});
-function jogaD(n,s,o={}){const p=lerD(s,o.mod,o.cir);if(!p.g.length&&!p.n&&!/^\s*0(\s|$)/.test(String(s)))return;if(o.mn)(o.ex||[]).forEach(e=>e.g=(e.g||[]).map(g=>({...g,mn:o.mn})));poeR({k:'x',n,g:p.g.map(g=>jogaG(o.mn?{...g,mn:o.mn}:g)),fx:p.n,tp:o.tp??semD(s),crit:!!o.crit,podeCrit:!!o.atk,ex:(o.ex||[]).map(e=>({...e,on:!!e.on0})),...(o.ac?{ac:o.ac}:{})});if(o.crit)pinta()}
+function jogaD(n,s,o={}){const p=lerD(s,o.mod,o.cir);if(!p.g.length&&!p.n&&!/^\s*0(\s|$)/.test(String(s)))return;if(o.mn)(o.ex||[]).forEach(e=>e.g=(e.g||[]).map(g=>({...g,mn:o.mn})));poeR({k:'x',n,g:p.g.map(g=>jogaG(o.mn?{...g,mn:o.mn}:g)),fx:p.n,fp:p.f,tp:o.tp??semD(s),crit:!!o.crit,podeCrit:!!o.atk,ex:(o.ex||[]).map(e=>({...e,on:!!e.on0})),...(o.ac?{ac:o.ac}:{})});if(o.crit)pinta()}
 const critG=g=>{g.rc||=Array.from({length:g.q},()=>r1(g.l));return g.rc},rawG=(g,c)=>[...g.r,...(c?critG(g):[])],ladoG=(g,c)=>rawG(g,c).map(v=>g.mn&&v<g.mn?g.mn:v);
 function contaD(c){const gs=[...c.g,...c.ex.filter(e=>e.on).flatMap(e=>e.g)],fx=c.fx+c.ex.filter(e=>e.on).reduce((q,e)=>q+(e.fx||0),0);return{gs,fx,tot:Math.max(0,gs.reduce((q,g)=>q+g.s*ladoG(g,c.crit).reduce((a,b)=>a+b,0),0)+fx)}}
 const totR=c=>c.k=='d'?conta20(c).tot:c.k=='m'?contaM(c).map(r=>r.tot).join(' · '):contaD(c).tot;
@@ -3563,6 +3565,10 @@ function cartao(c){if(c.k=='m')return cartaoM(c);let tot,dd,ct,msg='',ac='';cons
   if(c.ac=='dv'&&f&&!c.feito)ac+=`<div class="bar"><button class="btn hot" data-ra="dv">Curar ${Math.max(1,tot)} PV e gastar o dado</button></div>`;if(c.feito)ac+=`<p>${c.feito}</p>`}
  return`<div class="rc${c.novo?' novo':''}"><output aria-live="polite"><span class="sro">${esc(c.n)}: </span>${tot}</output><div><div class="dds">${dd}</div><small>${ct}</small>${msg}</div></div>${ac}`}
 const tpR=c=>c.k=='x'?[...new Set([c.tp,...c.ex.filter(e=>e.on).map(e=>e.tp)].filter(Boolean))].join(' e '):'';
+// dano de mais de um tipo: quanto foi de cada. O que se soma sem tipo próprio (Fúria, Furtivo) é do tipo do golpe
+function partesR(c){if(c.k!='x')return null;const p={},pr=(c.g[0]||c.fp?.[0]||{}).tp||c.tp||'',so=(t,n)=>p[t||pr]=(p[t||pr]||0)+n,s=g=>g.s*ladoG(g,c.crit).reduce((a,b)=>a+b,0);
+ c.g.forEach(g=>so(g.tp,s(g)));(c.fp||[]).forEach(x=>so(x.tp,x.n));for(const e of c.ex)if(e.on){e.g.forEach(g=>so(e.tp,s(g)));so(e.tp,e.fx||0)}
+ const l=Object.entries(p).filter(([,n])=>n>0).map(([t,n])=>({t,n}));return l.length>1&&l.reduce((q,x)=>q+x.n,0)==contaD(c).tot?l:null}
 const padH=()=>`<div class="pad"><label>Quantos<input class="fi" id="r-q" inputmode="numeric" value="${rq}" autocomplete="off"></label><label>Somar<input class="fi" id="r-b" inputmode="text" value="${esc(rb)}" placeholder="0" autocomplete="off"></label><div>${[4,6,8,10,12,20,100].map(n=>`<button data-ra="pad" data-x="${n}">d${n}</button>`).join('')}</div></div>`;
 function pinta(){const on=RA||['ficha','campanhas'].includes(S.tab)&&!S.q&&logado();document.body.classList.toggle('temrol',on);document.body.classList.toggle('rolab',RA);
  if(!RA){rolEl.className='';rolEl.innerHTML=on?`<button class="fab" data-ra="abre" aria-label="Abrir os dados">${D20}</button>`:'';return}
@@ -3625,7 +3631,7 @@ function acaoR(b){const a=b.dataset.ra,x=b.dataset.x,c=RC,f=fNaTela();
  else if(a=='mdano'&&c&&c.k=='m'){danoM(c);return}
  else if(a=='crit')c.crit=x=='1';else if(a=='ex')c.ex[x].on=!c.ex[x].on;
  else if(a=='pad'){const q=Math.max(1,Math.min(50,REG.nu(rq)||1)),m=REG.nu(String(rb).replace('−','-'))||0,n=+x;if(n==20&&q==1)joga20('d20',m?[['bônus',m]]:[]);else jogaD(`${q}d${n}${m?' '+sg(m):''}`,`${q}d${n}${m?(m<0?' − ':' + ')+Math.abs(m):''}`,{tp:''});return}
- else if(a=='dinovo'){if(c.k=='m'){jogaM(c.ai,c.at.length);return}if(c.k=='d')poeR({...c,d:[tira1(c),...(c.m?[tira1(c)]:[])],insp:0,feito:''});else poeR({...c,feito:'',g:c.g.map(g=>jogaG({q:g.q,l:g.l,s:g.s,mn:g.mn})),ex:c.ex.map(e=>({...e,g:e.g.map(g=>jogaG({q:g.q,l:g.l,s:g.s,mn:g.mn}))}))});return}
+ else if(a=='dinovo'){if(c.k=='m'){jogaM(c.ai,c.at.length);return}if(c.k=='d')poeR({...c,d:[tira1(c),...(c.m?[tira1(c)]:[])],insp:0,feito:''});else poeR({...c,feito:'',g:c.g.map(g=>jogaG({q:g.q,l:g.l,s:g.s,mn:g.mn,tp:g.tp})),ex:c.ex.map(e=>({...e,g:e.g.map(g=>jogaG({q:g.q,l:g.l,s:g.s,mn:g.mn}))}))});return}
  else if(a=='dano'){const cr=conta20(c).crit;if(x[0]!='m'&&!f)return;if(x[0]=='h')return jogaD(c.n,f.atk[x.slice(2)][2],{atk:1,crit:cr});if(x[0]=='a'){const[,i,j]=x.split(':');if(f)R=REG.calc(f);return danoA(+i,+j,cr)}const s=x.split(':').slice(2).join(':');return jogaD(c.n,s,{atk:1,crit:cr,mn:R.adep&&s.includes(R.adep)?2:0})}
  else if(a=='insp'&&f){const v=c.d.map(ult),i=v.length>1&&v[1]<v[0]?1:0;c.d[i].push(r1(20));c.insp=1;delete f.v.insp;salva(f);redes()}
  else if(a=='ini'&&f){f.v.inir=String(conta20(c).tot);salva(f);c.feito='Enviada. O mestre usa no combate quando quiser.'}
@@ -3954,7 +3960,7 @@ const escR=c=>{if(!ehM(c))return false;try{return localStorage.getItem('central-
 function resR(c){if(c.k=='m'){const rs=contaM(c);return{tot:rs.map(r=>r.tot).join(' · '),det:rs.map((r,i)=>`${i+1}º: dado ${r.nat}${r.crit?' (crítico)':r.erro?' (1)':''}`).join(', ')}}if(c.k=='d'){const r=conta20(c),v=c.d.map(ult),b=r.tot-r.b;return{tot:r.tot,det:`dado ${r.nat}${r.b!=r.nat?` (conta como ${r.b}, Talento Confiável)`:''}${c.m&&v.length>1?` (${c.m>0?'vantagem':'desvantagem'}: ${v.join(' e ')})`:''}${b?', '+sg(b):''}${r.crit?', acerto crítico':r.erro?', 1 no dado':''}`}}
  const r=contaD(c),vs=r.gs.flatMap(g=>ladoG(g,c.crit).map(x=>(g.s<0?'−':'')+x)).slice(0,20);return{tot:r.tot,det:`${r.gs.map(g=>`${g.s<0?'−':''}${g.q*(c.crit?2:1)}d${g.l}`).join(' + ').replace(/\+ −/g,'− ')}${r.fx?' '+sg(r.fx):''}: ${vs.join(', ')}${c.crit?', crítico':''}`}}
 const rgZ=c=>+(CP_[c]&&CP_[c].rgz)||0,rgV=(c,l)=>l.filter(e=>(+e.t||0)>rgZ(c));
-function pubR(c){const cp=c.cp;if(!cp||!CP_[cp])return;if(RGM[cp])RGM[cp]=rgV(cp,RGM[cp]);const l=RGM[cp]||=[],r=resR(c),e=c.esc?{i:c.rid,n:c.quem,o:'Rolagem escondida',e:1,t:c.rt}:{i:c.rid,n:c.quem,o:String(c.n||'Dados').slice(0,80),tp:String(tpR(c)||'').slice(0,60),tot:r.tot,det:r.det.slice(0,200),t:c.rt,...(c.alv?alvE(c.alv):{})},j=l.findIndex(x=>x.i==c.rid);
+function pubR(c){const cp=c.cp;if(!cp||!CP_[cp])return;if(RGM[cp])RGM[cp]=rgV(cp,RGM[cp]);const l=RGM[cp]||=[],r=resR(c),e=c.esc?{i:c.rid,n:c.quem,o:'Rolagem escondida',e:1,t:c.rt}:{i:c.rid,n:c.quem,o:String(c.n||'Dados').slice(0,80),tp:String(tpR(c)||'').slice(0,60),tot:r.tot,...(z=>z?{pt:z}:{})(partesR(c)),det:r.det.slice(0,200),t:c.rt,...(c.alv?alvE(c.alv):{})},j=l.findIndex(x=>x.i==c.rid);
  if(j>=0)l[j]=e;else{l.unshift(e);if(l.length>10)l.pop()}clearTimeout(RGT[cp]);RGP[cp]=1;RGT[cp]=setTimeout(()=>{RGP[cp]=0;poeDoc('campanhas/'+cp+'/rolagens/'+EU.id,{l:l.slice(),at:Date.now()})},500)}
 const alvE=a=>({al:a.al.slice(0,20),an:a.an.slice(0,20).map(x=>String(x).slice(0,40)),...(a.cd?{cd:a.cd,sv:a.sv}:{}),...(a.ef&&a.ef.length?{ef:a.ef.slice(0,8)}:{}),...(a.me?{me:a.me}:{}),...(a.cu?{cu:1}:{}),...(a.sd?{sd:1}:{})});
 // publica uma linha nas rolagens da mesa sem jogar dados (magia lançada em alvos, sem dano)
@@ -4598,8 +4604,11 @@ function pendH(c){if(!ehM(c))return'';const l=pendL(c);if(!l.length)return'';con
    return`<div class="pdl"><span>${esc(nm)}${tx?` <small class="cnt">(${tx})</small>`:''}</span><span class="bar">${bts}<button class="btn" data-m="pdAp" data-a="${id}|x">Ignorar</button></span></div>`}).join('')}${e.al.length>1&&e.cd&&!cu?`<div class="bar"><button class="btn" data-m="pdTodos" data-a="${e.u}|${e.i}">Todos falharam</button></div>`:''}</div>`}).join('')}</div>`}
 // resistência, imunidade e vulnerabilidade do alvo ao tipo de dano
 function defT(ent){const o={res:'',imu:'',vul:''};try{if(ent.t=='j'){const f=pegaF(ent.fid);if(f){const R2=REG.calc(f);o.res=[...R2.res.keys()].join(', ')}}else{const dk=window.defCrG&&defCrG(ent);if(dk)return dk;const cr=window.achaCrG&&achaCrG(ent);if(cr&&cr.h){const d=document.createElement('div');d.innerHTML=cr.h();const t=d.textContent.replace(/\s+/g,' '),pg=l=>(new RegExp(l+'\\s*:?\\s*(.*?)(?=Resistências|Imunidades|Vulnerabilidades|Sentidos|Idiomas|Equipamento|ND\\b|Perícias|$)','i').exec(t)||[])[1]||'';o.res=pg('Resistências');o.imu=pg('Imunidades').split(';')[0];o.vul=pg('Vulnerabilidades')}}}catch{}return o}
-function ajT(ent,e,q){if(!q||e.cu||!e.tp||!ent)return[q,''];const tp=String(e.tp).split(/ e |, /)[0],d=defT(ent),tem=s=>norm(s).includes(norm(tp));
- if(tem(d.imu))return[0,'imune'];if(tem(d.res)&&tem(d.vul))return[q,''];if(tem(d.res))return[Math.floor(q/2),'resistente'];if(tem(d.vul))return[q*2,'vulnerável'];return[q,'']}
+// q é o dano a aplicar (tudo ou metade); com pt, ele se divide entre os tipos na proporção do que saiu nos dados, e cada parte tem a sua resistência
+function ajT(ent,e,q){if(!q||e.cu||!e.tp||!ent)return[q,''];const d=defT(ent),um=(tp,n)=>{const t=norm(tp),tem=s=>!!t&&norm(s).includes(t);
+  if(tem(d.imu))return[0,'imune'];if(tem(d.res)&&tem(d.vul))return[n,''];if(tem(d.res))return[Math.floor(n/2),'resistente'];if(tem(d.vul))return[n*2,'vulnerável'];return[n,'']};
+ const p=Array.isArray(e.pt)?e.pt.map(x=>[String(x.t||''),+x.n||0]):[],T=p.reduce((s,x)=>s+x[1],0);if(p.length<2||!(T>0))return um(String(e.tp).split(/ e |, /)[0],q);
+ let ac=0,ja=0,tot=0;const tx=[];for(const[t,n]of p){ac+=n;const v=Math.floor(ac*q/T)-ja,[m,w]=um(t,v);ja+=v;tot+=m;if(w)tx.push(w+' a '+esc(t))}return[tot,tx.join(', ')]}
 function aplica(c,u,i,k,r){const z=mz(c),e=(RG[c]||[]).find(x=>x.u==u&&x.i==i);if(!e||!z.cb)return;fundo(c);const ent=z.cb.ord.find(x=>x.k==k);(z.apl||=[]).push(aplK(e,k));if(z.apl.length>300)z.apl=z.apl.slice(-300);if(!ent||r=='x'){gravaCb(c);return}
  const n=REG.nu(e.tot),q0=r=='p'?(e.me=='metade'&&n?Math.floor(n/2):0):n,[q]=ajT(ent,e,q0);
  if(q>0){V['q-'+k]=String(q);clicaMesa({dataset:{m:'golpeC',a:`${k},${e.cu?'cura':'dano'}`}})}

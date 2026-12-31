@@ -1,6 +1,6 @@
 // Acesso e combate (etapa 3 do diagnóstico). Cada teste de tela roda nos dois visuais.
 const { test, expect } = require('@playwright/test');
-const { admin, conta, mesa, entra, abreCampanha, combate, comNovo } = require('./apoio');
+const { admin, conta, mesa, entra, abreFicha, abreCampanha, combate, comNovo } = require('./apoio');
 // aba aberta continua sincronizando e pesa nos testes seguintes
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 test.setTimeout(90000);
@@ -67,5 +67,25 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await clica(pa, `[data-m=abreF][data-a="${bia.ficha.id}"]`);
     await clica(pa, '#fa-eq');
     await expect(pa.locator('#f-mpo')).toHaveValue('13');
+  });
+
+  test('3: dano de dois tipos: a resistência vale só para a parte do tipo dela, na mesa e na jogada do jogador', async ({ browser }) => {
+    const { camp, j, mestre, pm } = await combate(com(browser)), k = 'j' + j.ficha.id;
+    // Genasi do Fogo resiste a Ígneo: 11 de Ígneo viram 5, e os 10 de Contundente entram inteiros; quem passa leva a metade de cada um
+    await admin.poe(j.caminho, { ...j.ficha, v: { ...j.ficha.v, especie: 'Genasi do Fogo' }, at: Date.now(), cv: '3:g', cva: '3:inicio' });
+    const pede = (i, o) => ({ i, n: 'Teste', o: i, tp: 'Ígneo Contundente', tot: 21, det: '', t: Date.now(), al: [k], an: ['x'], ...o });
+    const mostra = l => admin.poe(`campanhas/${camp}/rolagens/${mestre.uid}`, { l });
+    const botao = r => pm.locator(`[data-m=pdAp][data-a$="|${k}|${r}"]`).first();
+    await mostra([pede('dois', { cd: 15, sv: 'DES', me: 'metade', pt: [{ t: 'Ígneo', n: 11 }, { t: 'Contundente', n: 10 }] })]);
+    await expect(botao('f')).toHaveText(/15/);
+    await expect(botao('p')).toHaveText(/7/);
+    await expect(pm.locator('main')).toContainText('resistente a Ígneo');
+    // jogada de verdade: o que cada dado deu vai separado por tipo
+    const pj = await entra(com(browser), j);
+    await abreFicha(pj, j.ficha.v.nome, 'comb');
+    await pj.evaluate(() => { const b = document.createElement('button'); Object.assign(b.dataset, { r: 'mdano', x: 'chuva-de-meteoros|20d6 Ígneo + 20d6 Contundente' }); document.querySelector('#out').append(b); b.click(); b.remove(); });
+    await expect.poll(async () => (await admin.le(`campanhas/${camp}/rolagens/${j.uid}`))?.l[0].pt?.map(x => x.t)).toEqual(['Ígneo', 'Contundente']);
+    const r = (await admin.le(`campanhas/${camp}/rolagens/${j.uid}`)).l[0];
+    expect(r.pt[0].n + r.pt[1].n).toBe(+r.tot);
   });
 });
