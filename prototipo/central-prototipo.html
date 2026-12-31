@@ -415,6 +415,43 @@ body[data-tela=monstros]{--fg:var(--osso);--topo:var(--osso);--topo-f:#170a1c;--
  .bx .indice{overflow-y:auto;padding:62px 0 24px}.bx .campo{position:relative;left:0;top:0;display:block;margin:0 16px;width:auto}.bx .ir2{position:static;margin:4px 16px 0;gap:22px}.bx .ir2 .lk{min-height:44px}.bx .nada2{position:static;margin:10px 16px}
  .bx .olhos{display:grid;grid-template-columns:1fr 1fr;gap:22px 10px;padding:14px 14px 2px}.bx .olhos li{position:static;transform:none;width:auto}.bx .vulto{width:80%}.bx [data-t] b{font-size:21px;margin-top:4px}.bx .fecha{display:none}.bx .ach button{min-height:44px;font-size:23px;white-space:normal}
  .bx .olhar{grid-template-columns:1fr 168px;gap:10px 8px}.bx .poe{position:static;grid-area:1/2}.bx .poe .amendoa{min-width:0;width:168px;min-height:66px;font-size:20px;padding:0;white-space:nowrap}.bx .nums{flex-direction:row;grid-column:1/-1;gap:24px;align-items:baseline}.bx .olhar header{min-width:0}.bx .olhar h2{white-space:normal;font-size:36px;line-height:.95}.atr2 b{font-size:42px}.irm button{grid-template-columns:84px 1fr auto;gap:12px;min-height:52px}.irm .olhinho{width:84px;height:38px}.irm b{font-size:25px}}
+/* ---- itens: o que o olho segura ---- */
+body[data-tela=itens]{--fg:var(--osso);--topo:var(--osso);--topo-f:#170a1c;--foco:var(--osso);background:#170a1c}
+.gota{display:block;overflow:visible}.gota .agua{fill:#f1e3ef}
+.im .pend{position:absolute;inset:0;transition:opacity .16s}.im.um .pend,.im.um .base{opacity:0;visibility:hidden}
+.im .pend li{position:absolute;transform:translateX(-50%)}
+.im [data-i]{display:grid;justify-items:center;text-align:center;width:max-content;max-width:190px;border-radius:40% 40% 8px 8px}
+.im [data-i] svg{transform-origin:50% 0;transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
+.im [data-i] b{font:400 22px/1.02 var(--disp);max-width:172px;margin-top:7px;text-wrap:balance}.im [data-i] small{font-weight:700;font-size:16px;color:#c9a9cd;margin-top:3px}
+.im .foi .agua{fill:#5d3d68}
+@media(hover:hover){.im [data-i]:hover svg{transform:scale(1.05,1.07)}.im [data-i]:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}}
+.im .cai svg{animation:pinga .85s var(--at) cubic-bezier(.3,1.35,.45,1) backwards}.im .cai b,.im .cai small{animation:chega .2s calc(var(--at) + .3s) backwards}
+@keyframes pinga{from{transform:scale(.12,.02)}40%{transform:scale(.3,.42)}}
+.im .base{position:absolute;left:40px;right:40px;bottom:30px;display:grid;grid-template-columns:min(340px,26vw) 1fr auto;align-items:end;gap:26px;pointer-events:none}.im .base>*{pointer-events:auto}
+.im .campo path{stroke:var(--osso)}.im .campo input{color:var(--osso);font-size:36px;caret-color:var(--osso)}.im .campo input::placeholder{color:#b99bbd;opacity:1}
+.im .diz{font:400 26px/1 var(--disp)}.im .ir3{display:flex;gap:24px;font-size:18px}
+.im .lag{position:absolute;transform:translateX(-50%);pointer-events:none}.im .caindo{position:fixed;z-index:4;pointer-events:none}
+.im .col{position:absolute;left:44vw;right:40px;top:25vh;height:49vh;display:flex;flex-direction:column;justify-content:center;gap:min(34px,3.6vh)}.im .diz2{outline:0}.im .diz2 h2{font-size:calc(min(6.2vw,11vh)*var(--nm,1));line-height:.88;color:#fff4f3;text-wrap:balance}.im .tp{font-weight:700;font-size:19px;color:#c9a9cd;margin-top:10px}
+.im .pego{position:absolute;inset:0}.im .txt{width:min(600px,46vw)}.im .txt p{font-size:21px;line-height:1.42;max-width:54ch}.im .txt .ef{font:400 32px/1.08 var(--disp);color:var(--ac);margin-bottom:10px;text-wrap:balance}.im .txt .bts{display:flex;gap:24px;margin-top:10px;font-size:18px}
+.im .para{position:absolute;left:40px;right:40px;bottom:22px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:36px}.im .para h3{font:400 30px/1 var(--disp)}
+.im .para ul{display:flex;gap:min(4vw,60px)}.im .para button{position:relative;display:grid;grid-template-columns:150px auto;column-gap:16px;align-items:center;min-height:76px}.im .para .olhinho{width:150px;height:66px;grid-row:1/3;transition:transform .2s var(--sai)}.im .para b{font:400 33px/1 var(--disp);align-self:end}.im .para b:last-of-type:has(+small:empty){grid-row:1/3;align-self:center}.im .para small{font-weight:700;font-size:16px;color:#c9a9cd;align-self:start;white-space:nowrap}.im .para .tem small{color:var(--osso)}
+@media(hover:hover){.im .para button:hover .olhinho{transform:scaleY(1.22)}.im .para button:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}}
+.im .para .anel{position:absolute;left:0;top:5px;width:150px;height:66px;border:4px solid var(--ac);border-radius:50%;pointer-events:none}
+.im .sair{position:absolute;right:40px;top:84px;display:flex;gap:24px;font-size:18px}
+.im .novo ::-webkit-calendar-picker-indicator{display:none!important}.im .novo{position:absolute;left:44vw;right:40px;top:27vh;display:grid;gap:22px;max-width:680px;justify-items:start}.im .novo label{width:100%}
+.im .novo input{width:100%;background:none;border:0;border-bottom:3px solid var(--osso);border-radius:0;color:#fff4f3;font-size:46px;padding:0 0 8px}.im .novo textarea{width:100%;background:none;border:0;border-bottom:3px solid var(--osso);border-radius:0;color:var(--osso);font:500 21px/1.45 "Alegreya Sans",sans-serif;resize:none;padding:0 0 8px}.im .novo :is(input,textarea):focus{outline:0;border-color:var(--ac)}.im .novo ::placeholder{color:#b99bbd;opacity:1}
+.im .esc2{display:flex;flex-wrap:wrap;gap:4px 20px}.im .esc2 button{font:400 23px/1.1 var(--disp);color:#c9a9cd;padding:6px 0;border-bottom:4px solid transparent}.im .esc2 [aria-pressed=true]{color:#fff4f3;border-color:var(--ac)}.im .rr button{font:700 18px/1.1 "Alegreya Sans",sans-serif}@media(hover:hover){.im .esc2 button:hover{color:#fff4f3}}
+.im .novo .amendoa{--iris:var(--ac);--iris-l:#fff4f3}
+.fc .cheg{font:800 15px/1 "Alegreya Sans",sans-serif;color:var(--dono,inherit)}
+@media(min-width:1700px){.im [data-i]{max-width:240px}.im [data-i] b{font-size:28px;max-width:220px}.im .txt p{font-size:26px}.im .txt{width:min(760px,46vw)}.im .txt .ef{font-size:42px}.im .tp,.im .ir3,.im .sair,.im .bts{font-size:22px}}
+@media(min-width:1024px) and (max-width:1279px),(min-width:1024px) and (max-height:760px){.im [data-i] b{font-size:19px;max-width:150px}.im .txt p{font-size:19px;line-height:1.34}.im .txt .ef{font-size:27px}.im .novo{top:25vh;gap:12px}.im .novo input{font-size:38px}.im .para .olhinho,.im .para .anel{width:120px;height:53px}.im .para button{grid-template-columns:120px auto;column-gap:12px;min-height:60px}.im .para b{font-size:28px}.im .base{bottom:20px}}
+@media(max-width:1023px){
+ .im .pend{inset:0 0 118px;overflow-y:auto;overscroll-behavior:contain}.im .pend ul{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:0 0 30px}.im .pend ul::before,.im .pend ul::after{content:'';position:absolute;top:0;bottom:90px;width:3px;margin-left:-1.5px;left:25%;background:#f1e3ef}.im .pend ul::after{left:75%;bottom:40px}
+ .im .pend li{position:relative;transform:none;display:grid;justify-items:center;padding-bottom:16px;z-index:1}.im .pend li:nth-child(even){top:64px}.im [data-i] b{font-size:22px;background:#170a1c;padding:3px 6px}.im [data-i] small{background:#170a1c;padding:0 6px 3px;margin:0}
+ .im .base{left:16px;right:16px;bottom:8px;grid-template-columns:1fr;gap:4px}.im .campo input{font-size:29px;padding-bottom:6px}.im .diz{position:absolute;bottom:130px;font-size:24px}.im .ir3{gap:22px;flex-wrap:wrap}.im .ir3 .lk,.im .sair .lk,.im .bts .lk{min-height:44px}.im .ir3 [data-pag]{display:none}
+ .im .col{display:contents}.im .diz2{position:absolute;left:52vw;right:14px;top:150px}.im .diz2 h2{font-size:calc(40px*var(--nm,1));line-height:.92}.im .tp{font-size:17px}.im .txt{position:absolute;left:16px;right:16px;top:342px;bottom:142px;width:auto;overflow-y:auto}.im .txt .ef{font-size:27px}.im .txt p{font-size:19px}
+ .im .para{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 10px;background:#170a1c;display:block}.im .para h3{font-size:22px;margin:0 4px 6px}.im .para ul{gap:6px}.im .para li{flex:1}.im .para button{display:grid;grid-template-columns:1fr;justify-items:center;width:100%}.im .para .olhinho,.im .para .anel{width:96px;height:42px}.im .para .olhinho{grid-row:auto}.im .para .anel{left:calc(50% - 48px);top:0}.im .para b{font-size:24px}.im .para b:last-of-type:has(+small:empty){grid-row:auto}.im .para small{font-size:16px;min-height:19px}
+ .im .sair{right:16px;top:104px;gap:18px}.im .novo{left:16px;right:16px;top:262px;bottom:0;overflow-y:auto;gap:10px;align-content:start;padding-bottom:20px}.im .novo input{font-size:31px}.im .esc2 button{min-height:40px;font-size:21px}.im .rr button{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -599,7 +636,8 @@ function guarda(){if(!rol||rol.fase=='volta')return;if(rol.fase=='gira'){rol.pou
 /* ---- API ---- */
 function camera(o,{seco=false,d=640}={}){const cam={};for(const k of['cx','cy','s','tilt','w','r'])if(o[k]!=null){cam[k]=o[k];alvo[k]=o[k]}
  if(seco||calmo.matches){Object.assign(E,cam);tw=null}else tw={t0:performance.now(),d,a:Object.fromEntries(Object.keys(cam).map(k=>[k,E[k]])),b:cam};acorda()}
-function vai(o){for(const k in o)alvo[k]=o[k];if(calmo.matches)for(const k in o)E[k]=o[k];acorda()}
+/* no meio de uma piscada, a abertura nova espera: é ela que a piscada devolve */
+function vai(o){for(const k in o)if(k=='hu'&&pisca.h!=null)pisca.h=o.hu;else alvo[k]=o[k];if(calmo.matches)for(const k in o)E[k]=o[k];acorda()}
 function ja(){Object.assign(E,Object.fromEntries(['hu','hl','gx','gy','ps','sangue','matA','calmo','brilho','vinco','qf','pelA','breu'].map(k=>[k,alvo[k]])));pup=pupA.slice();fur=furA.slice();for(const c in cor)cor[c]=corA[c].slice();sujo=true;acorda()}
 function pupila(n){pupA=typeof n=='string'?PUP[n]||PUP.redonda:n;furA=plano(n);if(calmo.matches){pup=pupA.slice();fur=furA.slice()}acorda()}
 function pele(id){if(id){if(E.pel!=id){E.pelA=0;E.pel=id;alvo.pel=id}vai({pelA:1})}else vai({pelA:0})}
@@ -1084,7 +1122,7 @@ const Combate={
   Olho.guarda();if(C.resta&&!(a.arma&&C.resta.arma))C.resta=null;const daLista=C.lista;if(daLista){C.lista=false;C.q='';C.olha=null;$('.cb .lente').innerHTML='';C.grp=this.itens(C.grp).length>CABE?'fix':C.grp}
   C.sel=id;C.circ=circs(this.p,a)[0]||0;C.ali=null;C.placa=null;C.abre=1;if(daLista)this.cena(innerWidth,innerHeight);Olho.pupila('cheia');Olho.vai({ps:.8});Olho.materia(a.mat,6);this.mira();this.pinta();diz(`${a.n}. ${a.det||''}`);if(!tecla)($(`.acoes [data-ac="${id}"]`)||$('[data-lanca]'))?.focus({preventScroll:true})},
  solta(){if(tela!='combate'||C.lista)return;if(C.sel&&C.minha)return;Olho.materia(0);Olho.pupila(this.p.pup);Olho.vai({ps:1});this.mira()},
- foto(){const g={};for(const k in GENTE)g[k]=[GENTE[k].pv,GENTE[k].gasto&&[...GENTE[k].gasto],GENTE[k].uso&&{...GENTE[k].uso}];const po=this.p.bolsa.map(b=>b[3]),s=structuredClone({eco:C.eco,resta:C.resta,conc:C.conc,log:C.log,testa:C.testa});return()=>{for(const k in g){GENTE[k].pv=g[k][0];if(g[k][1]){GENTE[k].gasto=g[k][1];GENTE[k].uso=g[k][2]}}this.p.bolsa.forEach((b,i)=>b[3]=po[i]);Object.assign(C,s,{sel:null,placa:null,desf:null});Olho.guarda();this.solta();Olho.vai({sangue:this.sangue()});this.pinta();diz('Desfeito.')}},
+ foto(){const g={};for(const k in GENTE)g[k]=[GENTE[k].pv,GENTE[k].gasto&&[...GENTE[k].gasto],GENTE[k].uso&&{...GENTE[k].uso}];const po=this.p.bolsa.map(b=>b[3]),s=structuredClone({eco:C.eco,resta:C.resta,conc:C.conc,log:C.log,testa:C.testa});return()=>{for(const k in g){GENTE[k].pv=g[k][0];if(g[k][1]){GENTE[k].gasto=g[k][1];GENTE[k].uso=g[k][2]}}this.p.bolsa.forEach((b,i)=>b[3]=po[i]??b[3]);Object.assign(C,s,{sel:null,placa:null,desf:null});Olho.guarda();this.solta();Olho.vai({sangue:this.sangue()});this.pinta();diz('Desfeito.')}},
  lanca(){const a0=this.acha(C.sel);if(!a0||a0.t=='r'||!C.minha||this.trava(a0))return;const p=this.p,cont=C.resta&&(C.resta.id==a0.id||C.resta.arma&&a0.arma);const ci=C.circ||0,a=noCirc(a0,p,ci);
   let alvo=a.alv=='bom'?C.ali||C.eu:a.alv?C.alvo:C.eu;const al=GENTE[alvo];C.desf=this.foto();
   /* quem tem vários ataques ou raios continua com a mão armada */
@@ -1248,7 +1286,7 @@ const Ficha={
    <dl><div><dd>${p.ca}</dd><dt>CA</dt></div><div><dd>${sg(p.ini)}</dd><dt>Iniciativa</dt></div><div><dd>${p.des}</dd><dt>Anda</dt></div></dl><button class="amendoa" data-edita>${F.parte=='editar'?'Pronto':'Editar ficha'}</button>`},
  passo:(s,v)=>`<span class="pass"><button data-at="${s},-1" aria-label="Menos ${ABN[s]}"${v<=3?' disabled':''}>−</button><span>${v}</span><button data-at="${s},1" aria-label="Mais ${ABN[s]}"${v>=20?' disabled':''}>+</button></span>`,
  atrs(){const p=this.p,ed=F.parte=='editar',R=REGRA[p.cla];return ABS.map(s=>{const m=p.m[s],n=ABN[s],pr=R.sv.includes(s);return`<li><button data-r="${n}" data-b="${m}"><span class="nm">${n}<small>${ed?'':p.at[s]}</small></span><b style="--m:${m}">${sg(m)}</b></button>${ed?this.passo(s,p.at[s]):`<button class="sv${pr?' prof':''}" data-r="Salvaguarda de ${n}" data-b="${p.sv[s]}" aria-label="Salvaguarda de ${n}, ${sg(p.sv[s])}">salva ${sg(p.sv[s])}</button>`}</li>`}).join('')},
- partes(){const p=this.p;return PARTES.filter(([k])=>k!='mag'||p.mags.length).map(([k,n])=>`<button data-p="${k}" aria-pressed="${F.parte==k}">${n}</button>`).join('')},
+ partes(){const p=this.p;return PARTES.filter(([k])=>k!='mag'||p.mags.length).map(([k,n])=>`<button data-p="${k}" aria-pressed="${F.parte==k}">${n}${k=='bolsa'&&p.bolsa.some(b=>b[4])?` <sup class="cheg" aria-label="chegou coisa nova">${p.bolsa.filter(b=>b[4]).length}</sup>`:''}</button>`).join('')},
  html(){const p=this.p;return`<section class="t fc${this.cheia?' cheia':''}" style="--iris:${p.iris[0]};--iris-l:${p.iris[2]}" aria-label="Ficha de ${p.n}"><div class="quem" role="group" aria-label="Trocar de ficha">${['nara','brann','tessa'].map(k=>`<button data-f="${k}" aria-pressed="${k==F.q}">${olhinho(GENTE[k],{a:k==F.q?1:.6})}<span>${GENTE[k].c}</span></button>`).join('')}</div>
   <div class="fenda">${this.fenda()}</div><ul class="atrs" aria-label="Atributos">${this.atrs()}</ul><div class="partes" role="group" aria-label="Partes da ficha">${this.partes()}</div><div class="lado">${this.lado()}</div></section>`},
  lado(){return F.troca?this.htLista():F.sobe?this.htSobe():F.parte=='frente'?this.htFrente():F.parte=='editar'?this.htEdita():this.htLista()},
@@ -1264,7 +1302,7 @@ const Ficha={
   if(F.troca){const c=F.troca.cat,tem=new Set(p.tal.map(t=>t.n));g=[[{O:'Talentos de origem',G:'Talentos gerais',L:'Estilos de luta'}[c],TALENTOS.filter(t=>t.cat==c&&(!tem.has(t.n)||t.n==F.troca.n||/^(Aumento|Iniciado)/.test(t.n))&&!(F.sobe&&/^Aumento/.test(t.n))).map(t=>({id:t.n,n:t.n,de:[{O:'Origem',G:'Geral',L:'Estilo de luta'}[c],t.pre&&'pede '+t.pre,t.at.length&&'+1 em '+(t.at.length>4?'um atributo':t.at.map(a=>ABN[a]).join(' ou '))].filter(Boolean).join('. '),tx:talTx(t.n)}))]]}
   else if(F.parte=='mag'){const m=id=>{const m=MAG(id);return{id,n:m.n,m,de:`${m.c?m.c+'º círculo':'Truque'}, ${m.esc}. ${m.t.split(',')[0]}, ${m.a}. ${m.d}.`,tx:[...(m.dano?[`<b>${m.dano.replace(/\.$/,'')}${m.teste?', '+m.teste.toLowerCase():''}.</b>`]:[]),...m.fx,...(m.up?[`<b>Mais forte:</b> ${m.up}`]:[])]}},t=[...new Set([...p.livro,...p.sempre])].map(m);g=[['Truques',p.truq.map(m)]];for(let c=1;c<10;c++){const l=t.filter(x=>x.m.c==c).sort((a,b)=>this.pronta(b.id)-this.pronta(a.id)||a.n.localeCompare(b.n,'pt'));if(l.length)g.push([c+'º círculo',l])}}
   else if(F.parte=='car'){const t=p.car.map(c=>({...c,id:c.n})),fx=t.filter(c=>p.fixc.includes(c.n)),gs=[...new Set(t.map(c=>c.g))];g=[['Fixadas na frente',fx],...gs.map(k=>[k,t.filter(c=>c.g==k&&!p.fixc.includes(c.n))])]}
-  else{g=['Vestindo','À mão','Na mochila'].map(k=>[k,p.bolsa.filter(b=>b[0]==k).map(b=>({id:b[1],n:b[1],de:k,tx:[b[2]],b}))])}
+  else{g=['Acabou de chegar','Vestindo','À mão','Na mochila'].map(k=>[k,p.bolsa.filter(b=>(b[4]?'Acabou de chegar':b[0])==k).map(b=>({id:b[1],n:b[1],de:b[4]?'O mestre mandou':k,tx:[b[2]],b}))])}
   return g.map(([n,l])=>[n,l.filter(bate)]).filter(x=>x[1].length)},
  pronta(id){const p=this.p;return p.sempre.includes(id)||p.preps.has(id)?1:0},
  htLista(){const p=this.p,T=F.troca,k=T?'tal':F.parte,cab=T?`${T.nv?`Vaga do nível ${T.nv}`:''}`:F.parte=='mag'?this.conta():F.parte=='bolsa'?p.moedas:`${p.car.length} ao todo`;
@@ -1333,7 +1371,7 @@ const Ficha={
   else if(D.pv){const v=+D.pv;p.pv=Math.max(0,Math.min(p.max,p.pv+v));const s=$('.fc .pvs strong');s.textContent=p.pv;s.style.setProperty('--f',p.pv/p.max);diz(`${p.pv} PV`)}},
  tecla(e){if(/^Arrow(Up|Down)$/.test(e.key)&&$('.fc .rolo2')&&this.l?.length){const k=F.troca?'tal':F.parte,i=this.l.findIndex(x=>x.id==F.sel[k]),n=this.l[Math.max(0,Math.min(this.l.length-1,i+(e.key=='ArrowDown'?1:-1)))];F.sel[k]=n.id;const inp=e.target.matches('input');this.relista(inp?'':`[data-it="${n.id}"]`);$(`[data-it="${n.id}"]`)?.scrollIntoView({block:'nearest'});return true}
   if(e.key=='Escape'){if(F.troca||F.sobe){$('[data-desiste]').click();return true}if(F.parte!='frente'){this.abre('frente',{foco:'[data-p=frente]'});return true}}},
- sai(){clearTimeout(F.tm);Olho.guarda();F.troca=F.sobe=null;F.busca='';if(F.parte=='editar')F.parte='frente'}
+ sai(){clearTimeout(F.tm);if(F.parte=='bolsa')this.p.bolsa.forEach(b=>b.length=4);Olho.guarda();F.troca=F.sobe=null;F.busca='';if(F.parte=='editar')F.parte='frente'}
 };
 
 /* ================= MAPA: dentro da pupila ================= */
@@ -1533,7 +1571,7 @@ const Mestre={
   if(enc)rec=`<p class="lg">Conta do Livro do Mestre: o XP das criaturas contra o que o grupo aguenta.</p>`;
   const vz=enc?`<button class="amendoa" data-poe${tem?'':' disabled'}>Pôr na luta<small>${tem?`${n.q} criatura${n.q>1?'s':''}${largo()?`, escondida${n.q>1?'s':''}`:''}`:'escolha uma criatura'}</small></button>`:`<button class="amendoa" data-prox>Próximo turno<small>${this.nome(this.prox())}</small></button>`;
   const L=largo();r.innerHTML=L?'':rec;r.hidden=L||enc||!(p||MZ.av.length);
-  e.innerHTML=`${L?`<div class="recs">${rec}</div>`:''}${vz}<div class="ir">${MZ.volta?'<button data-desfaz>Desfazer</button>':''}${enc?'<button data-modo="mesa">Voltar à luta</button>':'<button data-ant>Voltar<span> turno</span></button><button data-modo="enc"><span>Montar </span>encontro</button><button data-tela="monstros">Monstros</button><button data-prepara><span>Preparar </span>mapa</button>'}</div>`},
+  e.innerHTML=`${L?`<div class="recs">${rec}</div>`:''}${vz}<div class="ir">${MZ.volta?'<button data-desfaz>Desfazer</button>':''}${enc?'<button data-modo="mesa">Voltar à luta</button>':'<button data-ant>Voltar<span> turno</span></button><button data-modo="enc"><span>Montar </span>encontro</button><button data-tela="monstros">Monstros</button><button data-tela="itens">Itens</button><button data-prepara><span>Preparar </span>mapa</button>'}</div>`},
  /* ---- encontro: o nervo enche de sangue conforme pesa ---- */
  somaEnc(){let xp=0,q=0;for(const k in MZ.enc){xp+=BICHO(k).xp*MZ.enc[k];q+=MZ.enc[k]}const nv=[...Object.keys(MZ.grupo).filter(k=>MZ.grupo[k]).map(k=>GENTE[k].nv),...Array(MZ.outros).fill(11)];const lim=[0,1,2].map(j=>nv.reduce((s,n)=>s+FOLEGO[Math.min(12,n)-1][j],0));
   return{xp,q,lim,nome:!nv.length?'Sem grupo':!xp?'Vazio':xp<=lim[0]?'Baixa':xp<=lim[1]?'Moderada':xp<=lim[2]?'Alta':'Mortal',n:lim[2]?Math.min(1,xp/(lim[2]*1.25)):0}},
@@ -1755,8 +1793,142 @@ const Monstros={
 };
 for(const t of['pointerover','focusin','pointerout','focusout'])document.addEventListener(t,e=>{if(tela!='monstros'||!Monstros.gente)return;const b=e.target.closest?.('.bx [data-t]');if(b)Monstros.aponta(/over|in$/.test(t)?b.dataset.t:null)});
 
+/* ================= GRAVURAS: os itens a buril =================
+   Cada desenho é uma pilha de recortes: [contorno, cor]. O risco da sombra sai da conta, sempre com a luz da esquerda.
+   Cores: a = cor do item, d = escuro dela, l = claro, o = meio-tom, k = tinta. Área útil: -42 a 42. */
+const oval=(x,y,a,b=a)=>{const k=.5523;return`M${x-a} ${y}C${x-a} ${y-b*k} ${x-a*k} ${y-b} ${x} ${y-b}C${x+a*k} ${y-b} ${x+a} ${y-b*k} ${x+a} ${y}C${x+a} ${y+b*k} ${x+a*k} ${y+b} ${x} ${y+b}C${x-a*k} ${y+b} ${x-a} ${y+b*k} ${x-a} ${y}Z`};
+const GRAV={
+ faca:{r:32,p:[['M-8 12L-9 -20Q-7 -36 5 -44Q10 -24 8 12Z','l'],['M2 10L3 -30Q8 -20 6 10Z','o'],['M-15 11L15 11L13 18L-13 18Z','a'],['M-5 18L5 18L6 36L-6 36Z','d'],[oval(0,39,6),'a']]},
+ espada:{r:28,p:[['M-6 16L-6 -36L0 -46L6 -36L6 16Z','l'],['M-1.5 14L-1.5 -30L1.5 -30L1.5 14Z','o'],['M-20 11Q0 19 20 11L20 17Q0 25 -20 17Z','a'],['M-4 21L4 21L4 37L-4 37Z','d'],[oval(0,40,6),'a']]},
+ capa:{p:[['M-12 -32Q0 -24 12 -32Q24 -18 32 34Q20 28 12 37Q3 29 -5 38Q-14 29 -32 34Q-24 -18 -12 -32Z','a'],['M-3 -26Q-14 6 -5 38Q3 29 9 36Q2 2 3 -26Z','d'],['M-16 -32Q-14 -47 0 -47Q14 -47 16 -32Q8 -22 0 -22Q-8 -22 -16 -32Z','a'],['M-9 -33Q-6 -41 0 -41Q6 -41 9 -33Q4 -28 0 -28Q-4 -28 -9 -33Z','k'],[oval(0,-22,4.5),'l']]},
+ anel:{p:[[oval(0,13,28,27)+oval(0,13,18,17),'a'],['M-13 -13L13 -13L8 -5L-8 -5Z','d'],['M-15 -26L-8 -38L8 -38L15 -26L0 -9Z','l'],['M-6 -26L0 -38L6 -26L0 -9Z','o']],x:'M-15 -26L15 -26'},
+ lanterna:{p:[[oval(0,-37,8)+oval(0,-37,4.5),'d'],['M-15 -19L15 -19L8 -31L-8 -31Z','d'],['M-13 -19L13 -19L18 24L-18 24Z','l'],['M0 20Q-13 8 1 -13Q2 -2 8 4Q12 14 0 20Z','a'],['M0 18Q-5 11 1 2Q6 11 0 18Z','l'],['M-21 24L21 24L21 33L-21 33Z','d']],x:'M-7 -19L-9 24M7 -19L9 24'},
+ pocao:{p:[['M-7 -26L7 -26L7 -9C26 0 30 30 12 37L-12 37C-30 30 -26 0 -7 -9Z','l'],['M-22 10Q-8 4 2 10Q12 15 22 9C25 22 21 33 11 36L-11 36C-21 33 -25 22 -22 10Z','a'],['M-10 -28L10 -28L10 -23L-10 -23Z','d'],['M-6 -40L6 -40L7 -28L-7 -28Z','o'],[oval(-8,22,3.5),'l'],[oval(2,28,2.2),'l'],[oval(-2,15,2),'l']]},
+ sino:{p:[[oval(0,-37,8)+oval(0,-37,4),'d'],['M-7 -31L7 -31C18 -24 15 4 28 24L-28 24C-15 4 -18 -24 -7 -31Z','a'],['M-32 23L32 23L30 32L-30 32Z','d']],x:'M-15 -8Q0 -4 15 -8M-17 0Q0 4 17 0'},
+ chave:{r:28,p:[['M-3.5 -10L3.5 -10L3.5 42L-3.5 42Z','a'],['M3 20L18 20L18 27L11 27L11 30L3 30Z','a'],['M3 34L15 34L15 41L3 41Z','a'],[oval(0,-24,17)+oval(0,-24,9),'a'],['M-7 -10L7 -10L7 -5L-7 -5Z','d']]},
+ escudo:{p:[['M-30 -32Q0 -44 30 -32Q34 14 0 43Q-34 14 -30 -32Z','a'],['M-21 -25Q0 -33 21 -25Q23 10 0 32Q-23 10 -21 -25Z','l'],[oval(0,-3,9),'d'],[oval(0,-4,4),'a']],x:'M8 -29L4 -19L10 -14M-10 5L-14 11L-9 17L-11 21'},
+ carta:{r:-9,p:[['M-32 -21L32 -21L32 25L-32 25Z','l'],['M-32 -21L32 -21L0 10Z','o'],[oval(0,8,10),'a'],['M-5 8Q0 2 5 8Q0 14 -5 8Z','d']],x:'M-32 25L-9 4M32 25L9 4'},
+ cajado:{r:12,p:[['M-5 45C-1 12 -11 4 -7 -16C-3 -42 28 -44 26 -20C24 -6 7 -6 8 -17L13 -17C14 -13 19 -14 19 -21C18 -34 2 -32 1 -15C-1 2 7 12 4 45Z','d'],[oval(10,-20,7.5),'a'],['M-7 14L6 14L6 19L-7 19Z','a']]},
+ varinha:{r:38,p:[['M-4 42L-2.5 -18L2.5 -18L4 42Z','d'],['M-6 20L6 20L6 26L-6 26Z','a'],['M0 -45L4 -30L16 -28L6 -20L8 -8L0 -15L-8 -8L-6 -20L-16 -28L-4 -30Z','a']]},
+ moeda:{p:[[oval(5,4,33),'d'],[oval(-1,-1,33),'a'],[oval(-1,-1,25),'l'],['M-20 -1Q-1 -21 18 -1Q-1 19 -20 -1Z','a'],[oval(-1,-1,6.5),'k']]},
+ olho:{p:[[oval(0,0,35),'l'],[oval(3,3,19),'a'],[oval(3,3,9),'k'],[oval(-3,-4,3.5),'l']],x:'M-34 -6Q-26 -8 -22 -2M-26 -8L-23 -14M-22 27Q-16 22 -15 16M31 -15Q24 -14 20 -19'},
+ armadura:{p:[['M-15 -33Q0 -20 15 -33L31 -25Q21 -8 24 10L19 36L-19 36L-24 10Q-21 -8 -31 -25Z','l'],['M0 -24Q12 -26 17 -14Q18 2 0 6Q-18 2 -17 -14Q-12 -26 0 -24Z','o'],['M-23 11L23 11L22 18L-22 18Z','a']],x:'M0 -24L0 36M-21 25L21 25'},
+ botas:{p:[['M-16 -30L9 -30L9 7Q32 11 34 28L-16 28Z','a'],['M-19 -40L12 -40L12 -28L-19 -28Z','d'],['M-18 28L35 28L35 36L6 36L4 33L-3 33L-3 38L-18 38Z','d']],x:'M2 -20L9 -17M2 -11L9 -8M2 -2L9 1'},
+ bolsa:{p:[['M-9 -21C-38 -4 -36 34 -20 38L20 38C36 34 38 -4 9 -21Z','a'],['M-17 -40L-6 -34L1 -41L7 -34L17 -39L9 -21L-9 -21Z','d'],['M-11 -24L11 -24L11 -18L-11 -18Z','l']],x:'M8 -18Q16 -8 12 2M11 -18Q22 -12 21 -3'}
+};
+let gvn=0;
+/* risco afilado: nasce grosso na sombra e morre fino na luz */
+function risco(d){const n=(d.match(/-?\d*\.?\d+/g)||[]).map(Number);let a=1e9,b=-1e9,c=1e9,e=-1e9;for(let i=0;i<n.length;i+=2){a=Math.min(a,n[i]);b=Math.max(b,n[i]);c=Math.min(c,n[i+1]);e=Math.max(e,n[i+1])}
+ const w=b-a;let s='';for(let y=c-w*.15,i=0;y<e+w*.3;y+=2.3,i++){const k=w*(.40+.11*Math.sin(i*1.7)+.06*Math.sin(i*.6)),q=w*.16;s+=`M${(b+1).toFixed(1)} ${(y-q-.75).toFixed(1)}L${(b-k).toFixed(1)} ${y.toFixed(1)}L${(b+1).toFixed(1)} ${(y-q+.75).toFixed(1)}Z`}return s}
+function gravura(g){const G=GRAV[g]||GRAV.bolsa,C={a:'var(--a)',d:'var(--d)',l:'#fff4f3',o:'#cdb4d0',k:'#19061f'};
+ return`<g transform="rotate(${G.r||0})" stroke-linejoin="round">${G.p.map(([d,c])=>{const id='g'+gvn++;return`<clipPath id="${id}"><path d="${d}" clip-rule="evenodd"/></clipPath><path d="${d}" fill="${C[c]}" fill-rule="evenodd"/>${c=='k'?'':`<path clip-path="url(#${id})" d="${risco(d)}" fill="#19061f"/>`}<path d="${d}" fill="none" stroke="#19061f" stroke-width="2"/>`}).join('')}${G.x?`<path d="${G.x}" fill="none" stroke="#19061f" stroke-width="1.7" stroke-linecap="round"/>`:''}</g>`}
+/* a lágrima: fio que sai da pálpebra e engorda. R = raio da barriga, L = comprimento do fio */
+function gota(it,R,L,seca){const H=L+2.5*R,y=H-R,t=Math.max(1.3,R*.028),n=seca?t:Math.min(R*.5,34),W=2*R+8,f=v=>v.toFixed(1);
+ const lado=s=>`C${f(-s*n*.34)} ${f(L*.03)} ${f(-s*t)} ${f(L*.2)} ${f(-s*t)} ${f(L)}C${f(-s*t)} ${f(L+R*.62)} ${f(-s*R)} ${f(y-R*.92)} ${f(-s*R)} ${f(y)}`;
+ const volta=`C${f(t)} ${f(L*.2)} ${f(n*.34)} ${f(L*.03)} ${f(n)} -3`;
+ const d=`M${f(-n)} -3${lado(1)}C${f(-R)} ${f(y+R*.56)} ${f(-R*.56)} ${f(y+R)} 0 ${f(y+R)}C${f(R*.56)} ${f(y+R)} ${f(R)} ${f(y+R*.56)} ${f(R)} ${f(y)}C${f(R)} ${f(y-R*.92)} ${f(t)} ${f(L+R*.62)} ${f(t)} ${f(L)}${volta}Z`;
+ const p=(r,g)=>{const a=g*Math.PI/180;return`${f(Math.cos(a)*r)} ${f(y+Math.sin(a)*r)}`};
+ /* sombra no alto à direita, cáustica embaixo: a luz atravessa a gota e junta do outro lado */
+ let h='';for(let i=0;i<12;i++){const r=R*(.955-i*.03);h+=`M${p(r,-66+i*5.5)}A${f(r)} ${f(r)} 0 0 1 ${p(r,38-i*6.2)}`}
+ let c='';for(let g=48;g<158;g+=3.2){const k=Math.sin((g-48)/110*Math.PI);c+=`M${p(R*.95,g-.8)}L${p(R*(.95-.22*k),g)}L${p(R*.95,g+.8)}Z`}
+ return`<svg class="gota" viewBox="${f(-W/2)} -4 ${f(W)} ${f(H+8)}" width="${f(W)}" height="${f(H+8)}" style="--a:${it.c[0]};--d:${it.c[1]}" aria-hidden="true"><path class="agua" d="${d}"/><path d="M${p(R*.96,42)}A${f(R*.96)} ${f(R*.96)} 0 0 1 ${p(R*.96,164)}A${f(R*1.12)} ${f(R*1.12)} 0 0 0 ${p(R*.96,42)}Z" fill="var(--a)" opacity=".55"/><path d="${c}" fill="var(--d)"/><path d="${h}" fill="none" stroke="#19061f" stroke-width="${f(Math.max(.9,R*.014))}" stroke-linecap="round"/><g transform="translate(0 ${f(y+R*.02)}) scale(${(R*.70/42).toFixed(3)})">${gravura(it.des)}</g><path d="M${p(R*.86,196)}A${f(R*.86)} ${f(R*.86)} 0 0 1 ${p(R*.86,232)}" fill="none" stroke="#fff" stroke-width="${f(R*.075)}" stroke-linecap="round"/></svg>`}
+
+/* ================= ITENS: o que o olho segura =================
+   A lista é secreta, então ela é choro preso: cada item pende da pálpebra numa lágrima. Quanto mais raro, mais pesada.
+   Mandar é soltar: a gota cai no olho de quem recebe e aparece na Mochila. */
+const RARO=['Comum','Incomum','Raro','Muito raro','Lendário'],COR={verm:['#e2375c','#7d1233'],lar:['#f0843a','#8f3a12'],am:['#eeb73c','#8a5a12'],ver:['#8fbf3f','#3f6419'],mar:['#35b39a','#12574f'],azul:['#5b9fe0','#1f4a86'],roxo:['#a96be0','#4f2391'],cinza:['#9fa3b8','#4b4e66'],rosa:['#e87bb5','#8a2a63']};
+const TPI={Arma:['espada','verm'],Armadura:['armadura','cinza'],Escudo:['escudo','azul'],Anel:['anel','am'],Poção:['pocao','lar'],Pergaminho:['carta','rosa'],Cajado:['cajado','mar'],Varinha:['varinha','roxo'],Roupa:['capa','roxo'],Outro:['bolsa','ver']};
+const PISTA=[[/\b(faca|adaga|punhal)/,'faca','Arma'],[/\b(espada|sabre|lamina|machado|lanca|martelo|maca|arco)/,'espada','Arma'],[/\bescudo/,'escudo','Escudo'],[/\b(armadura|cota|couraca|peitoral|gibao)/,'armadura','Armadura'],[/\b(anel|alianca)/,'anel','Anel'],[/\b(pocao|elixir|frasco|oleo|veneno)/,'pocao','Poção'],[/\b(pergaminho|carta|livro|mapa|bilhete)/,'carta','Pergaminho'],[/\b(cajado|bastao|bordao)/,'cajado','Cajado'],[/\bvarinha/,'varinha','Varinha'],[/\b(capa|manto|capuz|tunica)/,'capa','Roupa'],[/\b(bota|sapato|sandalia)/,'botas','Roupa'],[/\b(lanterna|lampiao|tocha|vela)/,'lanterna','Outro'],[/\b(sino|sineta)/,'sino','Outro'],[/\bchave/,'chave','Outro'],[/\b(moeda|medalha|medalhao)/,'moeda','Outro'],[/\bolho/,'olho','Outro']];
+const DOLIVRO=['Adaga','Bolsa Devoradora','Corda de Escalada','Escudo +1','Espada Longa +1','Poção de Cura','Poção de Invisibilidade','Varinha de Mísseis Mágicos'];
+const ITENS=[
+ {id:'vespera',n:'Espada de Véspera',tp:'Arma',r:2,des:'espada',c:COR.verm,f:'+1 no ataque e no dano',tx:'Na noite antes de uma luta que já foi marcada, ela zumbe baixinho. Quem dorme ao lado dela não pode ser surpreendido até o dia seguinte.'},
+ {id:'mente',n:'Lanterna que Mente',tp:'Outro',r:1,des:'lanterna',c:COR.am,f:'Mostra 9 m de luz e uma coisa falsa',tx:'Com uma ação, escolha um objeto do tamanho de uma porta ou menor. Ele aparece onde a luz bate e some quando ela apaga. Investigação CD 13 desmente.'},
+ {id:'palavra',n:'Anel da Palavra Engolida',tp:'Anel',r:3,sint:1,des:'anel',c:COR.mar,f:'Guarda uma magia de até 3º círculo',tx:'Lance a magia no anel e ela fica presa. Quem estiver com ele solta depois, com uma ação, sem gastar espaço. Enquanto está cheio, você gagueja.'},
+ {id:'ferrugem',n:'Poção de Ferrugem',tp:'Poção',r:0,des:'pocao',c:COR.lar,f:'Estraga um metal que não seja mágico',tx:'Despeje em algo do tamanho de um cadeado. Em um minuto vira pó. Se beber, 2d4 de dano ácido e um gosto que não sai por três dias.'},
+ {id:'capitao',n:'Olho de Vidro do Capitão',tp:'Outro',r:4,sint:1,des:'olho',c:COR.azul,f:'Vê no escuro, no nevoeiro e debaixo d’água',tx:'Visão verdadeira até 18 m, uma vez por dia, por um minuto. Só funciona no lugar de um olho seu. O antigo dono às vezes ainda olha por ele.'},
+ {id:'sino',n:'Sino sem Badalo',tp:'Outro',r:2,des:'sino',c:COR.am,f:'Cala tudo num raio de 6 m',tx:'Balance com uma ação: por um minuto, nenhum som entra nem sai. Ninguém lança magia com componente Verbal lá dentro, nem você. Três usos por dia.'},
+ {id:'fumaca',n:'Manto de Fumaça Fria',tp:'Roupa',r:2,sint:1,des:'capa',c:COR.roxo,f:'Quem ataca de longe tem Desvantagem',tx:'Só vale se você andou pelo menos 3 m no seu turno. Parado, é uma capa molhada.'},
+ {id:'enchente',n:'Cajado da Enchente',tp:'Cajado',r:3,sint:1,des:'cajado',c:COR.mar,f:'+2 na CD das suas magias de água e gelo',tx:'Tem 7 cargas e recupera 1d6+1 ao amanhecer. Com 3 cargas, uma onda de 9 m: Força CD 16, 4d8 contundente e Caído.'},
+ {id:'porta',n:'Chave de Porta Nenhuma',tp:'Outro',r:1,des:'chave',c:COR.cinza,f:'Tranca qualquer porta por uma hora',tx:'Não abre nada. Trancada assim, a porta só cede com Força CD 20. Vale também para baú, janela e boca de saco.'},
+ {id:'cansado',n:'Escudo Cansado',tp:'Escudo',r:1,des:'escudo',c:COR.azul,f:'+1 na CA, além do escudo comum',tx:'Uma vez por descanso longo, ele segura um crítico: vira acerto normal. Depois disso, ele dorme, e o +1 some até o próximo descanso.'},
+ {id:'donos',n:'Moeda de Dois Donos',tp:'Outro',r:1,des:'moeda',c:COR.am,f:'Sempre volta para o bolso de quem gastou',tx:'Leva até o amanhecer. Quem recebeu lembra do seu rosto.'},
+ {id:'carta',n:'Carta que Ninguém Assinou',tp:'Pergaminho',r:0,des:'carta',c:COR.rosa,f:'Está endereçada a você',tx:'O lacre tem a forma de um olho fechado. Quem abrir encontra a própria letra, contando algo que ainda não aconteceu.'},
+ {id:'fugiu',n:'Botas de Quem Fugiu',tp:'Roupa',r:1,des:'botas',c:COR.ver,f:'+3 m de deslocamento, só para longe',tx:'Conta quando você se afasta de um inimigo que consegue ver. Correndo assim, você não provoca Ataque de Oportunidade uma vez por luta.'}
+];
+const I={q:'',id:null,novo:null,volta:null,conf:0,pag:0,com:{},vim:null};
+const Itens={
+ html(){return`<section class="t im" aria-label="Itens"><h1 class="so-leitor">Itens do mestre</h1>
+  <div class="pend"><ul></ul></div>
+  <div class="base"><label class="campo"><span class="so-leitor">Procurar item</span><input id="iq" type="search" placeholder="Qual item?" autocomplete="off" spellcheck="false" value="${limpo(I.q)}"><svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 4Q200 26 398 2"/></svg></label><p class="diz" role="status"></p><p class="ir3"></p></div>
+  <div class="pego" hidden></div></section>`},
+ liga(){const i=$('#iq');i.addEventListener('input',()=>{I.q=i.value;I.pag=0;this.lista(1)});if(!I.id&&!I.novo&&largo()&&matchMedia('(hover:hover)').matches)i.focus({preventScroll:true})},
+ sai(){I.id=null;I.novo=null;I.volta=null;I.conf=0;this.ja=0;Olho.vai({breu:0,brilho:1});Olho.cores(PELE0)},
+ get it(){return I.novo||ITENS.find(x=>x.id==I.id)},
+ cena(w,h){this.w=w;this.h=h;const L=largo(),it=this.it,cr=it?it.c:['#e2375c','#7d1233'];Olho.materia(0);Olho.pele(0);Olho.pupila('redonda');Olho.cores({...PELE0,cIris:cr[0],cIrisEsc:cr[1],cIrisLuz:'#ffd9d2'});
+  const s=L?w*(it?.262:.272):w*(it?.36:.31),cx=L&&it?w*.25:w*.5,cy=L?h*(it?.115:.155):it?64:86,fim=L?h*(it?.205:.345):it?112:158;
+  Olho.camera({cx,cy,s,tilt:0,w:1.95,r:.6});Olho.vai({hu:it?.05:.12,hl:(fim-cy)/s,ps:.9,gx:it&&!L?-.1:0,gy:-.12,calmo:.1,vinco:.3,sangue:it?0:.25,brilho:1,breu:1});Olho.quieta($$('#topo nav button,#topo .marca,#topo .lupa'));this.pinta()},
+ pinta(){const on=!!this.it,e=$('.im .pego');$('.im').classList.toggle('um',on);$('.im .pend').inert=on;$('.im .base').inert=on;e.hidden=!on;if(on)this.perto(e);else{e.innerHTML='';this.lista()}},
+ /* ---- todos pendurados ---- */
+ lid(px){const a=Olho.alvo;return Olho.borda((px-a.cx)/a.s,0,false)[1]},
+ acha(){const f=semAc(I.q.trim()),com=x=>(I.com[x.id]||[]).length?1:0;return ITENS.filter(x=>!f||semAc(x.n).split(' ').some(p=>p.startsWith(f))||semAc(x.n).includes(f)||semAc(x.tp).startsWith(f)).sort((a,b)=>com(a)-com(b))},
+ cabe(){return!largo()?999:this.w<1200?10:this.w>=1700?14:12},
+ lista(busca){const{w,h}=this,L=largo(),l=this.acha(),n=this.cabe(),pg=Math.ceil(l.length/n)||1;I.pag=I.pag%pg;const v=l.slice(I.pag*n,I.pag*n+n),u=Math.min(w/1440,h/900),e=$('.im .pend ul'),seco=busca||Olho.calmo||this.ja;this.v=v;
+  const passo=Math.min((w*.94-(w<1200?130:h<761?150:w<1700?170:220))/Math.max(1,v.length-1),w*.125),x0=w/2-passo*(v.length-1)/2;
+  /* as de baixo descem até a barriga passar do nome das vizinhas */
+  const G=v.map((x,i)=>({R:L?[40,46,54,62,72][x.r]*u:[42,46,51,57,63][x.r],px:x0+passo*i,ly:L?this.lid(x0+passo*i):0,F:L?(i%2?236:36)*u+(i*7%5)*5*u:30})),nm=(w>=1700?72:w<1280||h<=760?54:60);if(L)G.forEach((g,i)=>{if(i%2)for(const z of[G[i-1],G[i+1]])if(z)g.F=Math.max(g.F,z.ly+z.F+z.R*2.5+nm-g.ly-g.R*.5)});
+  e.innerHTML=v.map((x,i)=>{const{R,px,ly,F}=G[i],com=I.com[x.id]||[];
+   return`<li class="${com.length?'foi':''}" style="${L?`left:${px.toFixed(1)}px;top:${(ly-5).toFixed(1)}px;`:''}--at:${seco?0:120+(i*5%v.length)*38+x.r*40}ms"><button data-i="${x.id}">${gota(x,R,F,!L&&i>1)}<b>${x.n}</b>${com.length?`<small>com ${com.map(k=>GENTE[k].c).join(' e ')}</small>`:''}</button></li>`}).join('');
+  e.classList.toggle('cai',!seco);this.ja=1;if(!L)$('.im .pend').style.top=this.lid(w*.25)-3+'px';
+  $('.im .diz').textContent=v.length?'':'Nenhum item com esse nome.';if(I.q)diz(v.length?`${l.length} ite${l.length>1?'ns':'m'}.`:'Nenhum item com esse nome.');
+  $('.im .ir3').innerHTML=`${pg>1?`<button class="lk" data-pag>${I.pag==pg-1?'Voltar ao começo':`Mais ${Math.min(n,l.length-(I.pag+1)*n)}`}</button>`:''}<button class="lk" data-novo>Escrever um item</button><button class="lk" data-tela="mestre">Voltar ao painel</button>`},
+ /* ---- um só ---- */
+ grande(solta){const{w,h}=this,L=largo(),it=this.it,x=L?w*.25:w*.27,R=L?Math.min(h*.19,w*.115)*(.86+.035*it.r):I.novo?52:Math.min(w*.2,82);return{x,y:this.lid(x)-5,s:gota(it,R,L?h*.075:14,solta)}},
+ perto(e){const it=this.it,g=this.grande(),N=I.novo,nm=it.n.length>22?.7:it.n.length>14?.84:1,com=I.com[it.id]||[];e.style.setProperty('--ac',it.c[0]);
+  e.innerHTML=`<div class="lag" style="left:${g.x.toFixed(1)}px;top:${g.y.toFixed(1)}px">${g.s}</div>${N?this.htNovo(N):`<div class="col"><article class="diz2" tabindex="-1"><h2 class="disp" style="--nm:${nm}">${it.n}</h2><p class="tp">${it.tp=='Outro'?'':it.tp+'. '}${RARO[it.r]}${it.sint?'. Pede sintonia':''}</p></article><div class="txt"><p class="ef">${it.f}</p>${it.tx?`<p>${it.tx}</p>`:''}<p class="bts"><button class="lk" data-muda>Mudar</button><button class="lk" data-apaga>${I.conf?'Apagar mesmo':'Apagar'}</button></p></div></div>
+   <div class="para"><h3>Mandar para</h3><ul>${['nara','brann','tessa'].map(k=>{const p=GENTE[k],tem=com.includes(k),s=p.bolsa.filter(b=>/^Sintoniz/.test(b[2])).length;return`<li><button data-k="${k}" class="${tem?'tem':''}" aria-label="Mandar para ${p.c}">${olhinho(p,{a:tem?1:.55})}<b>${p.c}</b><small>${tem?'está na mochila':it.sint?`${s} de 3 sintonias`:''}</small></button></li>`}).join('')}</ul></div>`}
+   <p class="sair">${I.volta&&!N?'<button class="lk" data-desfaz>Desfazer</button>':''}<button class="lk" data-fora>Voltar</button></p>`;if(N)this.ligaNovo()},
+ abre(id,de){const r=de?.getBoundingClientRect();I.id=id;I.conf=0;this.cena(innerWidth,innerHeight);if(!I.novo){$('.im .diz2').focus({preventScroll:true});diz(`${this.it.n}. ${this.it.f}.`)}if(r)this.cresce(r)},
+ /* a gota escolhida incha até o tamanho grande: é a mesma gota */
+ cresce(r){if(Olho.calmo)return;const s=$('.im .lag svg'),b=s.getBoundingClientRect(),k=r.width/b.width;s.animate([{transformOrigin:'50% 100%',transform:`translate(${r.x+r.width/2-b.x-b.width/2}px,${r.bottom-b.bottom}px) scale(${k})`},{transformOrigin:'50% 100%',transform:'none'}],{duration:460,easing:'cubic-bezier(.2,1.15,.35,1)'})},
+ fecha(){I.vim=I.id;I.id=null;I.novo=null;I.volta=null;I.conf=0;this.cena(innerWidth,innerHeight);$(`.im [data-i="${I.vim}"]`)?.focus({preventScroll:true})},
+ passa(s){const l=this.acha(),i=l.findIndex(x=>x.id==I.id);I.volta=null;this.abre(l[(i+s+l.length)%l.length].id)},
+ /* ---- soltar ---- */
+ manda(k){const it=this.it,p=GENTE[k],cp=structuredClone(p.bolsa),cc=structuredClone(I.com),lg=[...MZ.log],b=p.bolsa.find(x=>x[1]==it.n),svg=$('.im .lag svg'),de=svg.getBoundingClientRect(),cl=document.createRange().createContextualFragment(this.grande(1).s).firstChild;
+  if(b)b[3]++;else p.bolsa.push(['Na mochila',it.n,`${it.sint?'Pede sintonia. ':''}${it.f}. ${it.tx||''}`.trim(),1,1]);if(!(I.com[it.id]||=[]).includes(k))I.com[it.id].push(k);Mestre.nota(`${p.c} recebeu ${it.n}.`);
+  I.volta=()=>{p.bolsa.splice(0,p.bolsa.length,...cp);I.com=cc;MZ.log=lg;I.volta=null;this.pinta();diz('Desfeito.')};
+  this.pinta();const alvo=$(`.im [data-k="${k}"]`);alvo.focus({preventScroll:true});if(!Olho.calmo)this.cai(cl,de,alvo)},
+ cai(cl,de,al){const o=$('.olhinho',al),r=o.getBoundingClientRect(),c=document.createElement('div');c.className='caindo';c.style.cssText=`left:${de.x}px;top:${de.y}px;width:${de.width}px`;c.append(cl);$('.im').append(c);const dx=r.x+r.width/2-de.x-de.width/2,dy=r.y+r.height*.45-de.bottom,k=.16,T=430;
+  c.animate([{transform:'none'},{transform:`translateX(${dx}px)`}],{duration:T,easing:'cubic-bezier(.3,.1,.6,1)',fill:'forwards'});
+  cl.style.transformOrigin='50% 100%';cl.animate([{transform:'none'},{transform:'translateY(-10px) scale(.93,1.03)',offset:.16,easing:'cubic-bezier(.55,0,.95,.5)'},{transform:`translateY(${dy}px) scale(${k})`}],{duration:T,easing:'ease-out',fill:'forwards'}).onfinish=()=>{c.remove();if(!o.isConnected)return;
+   o.animate([{transform:'none'},{transform:'scaleY(.12)',offset:.18},{transform:'scale(1.06,1.3)',offset:.5},{transform:'none'}],{duration:420,easing:'ease-out'});const a=document.createElement('i');a.className='anel';al.append(a);a.animate([{transform:'scale(.3)',opacity:1},{opacity:.9,offset:.35},{transform:'scale(1.5)',opacity:0}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=()=>a.remove()};
+  /* outra gota nasce no lugar: o item continua seu */
+  $('.im .lag svg').animate([{transform:'scale(.05,.02)',transformOrigin:'50% 0'},{transform:'scale(.2,.3)',transformOrigin:'50% 0',offset:.45},{transform:'none',transformOrigin:'50% 0'}],{duration:760,delay:250,fill:'backwards',easing:'cubic-bezier(.3,1.2,.4,1)'});Olho.pisca(80)},
+ /* ---- escrever ou mudar: a gota ganha forma pelo nome ---- */
+ novo(id){const a=id&&ITENS.find(x=>x.id==id);I.novo=a?{...a,mao:1,txt:[a.f,a.tx].filter(Boolean).join('\n')}:{n:'',tp:'Outro',r:0,des:'bolsa',c:COR.ver,f:'',tx:'',txt:''};this.cena(innerWidth,innerHeight);$('#in').focus({preventScroll:true})},
+ htNovo(N){return`<form class="novo" autocomplete="off"><label><span class="so-leitor">Nome do item</span><input id="in" class="disp" list="il" maxlength="40" placeholder="Nome do item" spellcheck="false" value="${N.n}"></label><datalist id="il">${DOLIVRO.map(n=>`<option value="${n}">`).join('')}</datalist>
+  <div class="esc2" role="group" aria-label="Tipo">${Object.keys(TPI).map(t=>`<button type="button" data-tp="${t}" aria-pressed="${N.tp==t}">${t}</button>`).join('')}</div><div class="esc2 rr" role="group" aria-label="Raridade">${RARO.map((t,i)=>`<button type="button" data-r="${i}" aria-pressed="${N.r==i}">${t}</button>`).join('')}<button type="button" data-sint aria-pressed="${!!N.sint}">Pede sintonia</button></div>
+  <label><span class="so-leitor">O que ele faz</span><textarea id="it" rows="${largo()?4:3}" placeholder="O que ele faz. A primeira linha fica em destaque.">${N.txt}</textarea></label><button class="amendoa" data-guarda${N.n&&N.txt.trim()?'':' disabled'}>${N.id?'Guardar mudança':'Guardar item'}</button></form>`},
+ ligaNovo(){const N=I.novo,ok=()=>$('.im [data-guarda]').disabled=!N.n||!N.txt.trim();
+  $('#in').addEventListener('input',e=>{N.n=limpo(e.target.value);const f=semAc(N.n),p=PISTA.find(x=>x[0].test(f));if(p&&N.des!=p[1]){N.des=p[1];N.tp=p[2];N.c=COR[TPI[p[2]][1]];N.mao=0;this.veste()}ok()});
+  $('#it').addEventListener('input',e=>{N.txt=limpo2(e.target.value);ok()});$('.im form').addEventListener('submit',e=>{e.preventDefault();if(!$('.im [data-guarda]').disabled)this.guarda()})},
+ veste(){const N=I.novo,g=this.grande(),l=$('.im .lag');l.innerHTML=g.s;$('.im .pego').style.setProperty('--ac',N.c[0]);Olho.cores({cIris:N.c[0],cIrisEsc:N.c[1]});$$('.im [data-tp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tp==N.tp));$$('.im [data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==N.r));$('.im [data-sint]').setAttribute('aria-pressed',!!N.sint);
+  if(!Olho.calmo)$('svg',l).animate([{transform:'scale(1.09,.94)',transformOrigin:'50% 0'},{transform:'scale(.98,1.02)',transformOrigin:'50% 0',offset:.5},{transform:'none',transformOrigin:'50% 0'}],{duration:320,easing:'ease-out'})},
+ guarda(){const N=I.novo,[f,...r]=N.txt.trim().split('\n');const it={id:N.id||'meu'+Date.now().toString(36),n:N.n,tp:N.tp,r:N.r,sint:N.sint?1:0,des:N.des,c:N.c,f:f.trim().replace(/\.$/,''),tx:r.join(' ').trim()},i=ITENS.findIndex(x=>x.id==it.id);if(i<0)ITENS.unshift(it);else ITENS[i]=it;I.novo=null;I.q='';$('#iq').value='';this.abre(it.id);diz(`${it.n} guardado. Só você vê.`)},
+ clique(e){const b=e.target.closest('button');if(!b)return;const D=b.dataset,N=I.novo;if(!('apaga' in D))I.conf=0;
+  if(D.i){this.abre(D.i,$('svg',b))}else if(D.k)this.manda(D.k);else if('desfaz' in D){I.volta();$('.im .diz2').focus({preventScroll:true})}else if('pag' in D){I.pag++;this.ja=0;Olho.pisca(80);this.lista();$('.im [data-pag]')?.focus()}
+  else if('novo' in D)this.novo();else if('muda' in D)this.novo(I.id);else if('fora' in D){if(N&&N.id){I.novo=null;this.abre(N.id)}else this.fecha()}
+  else if('apaga' in D){if(!I.conf){I.conf=1;b.textContent='Apagar mesmo';return}const it=this.it;ITENS.splice(ITENS.indexOf(it),1);I.volta=null;this.fecha();diz(`${it.n} apagado.`);$('#iq').focus({preventScroll:true})}
+  else if(D.tp){N.tp=D.tp;[N.des,N.c]=[TPI[D.tp][0],COR[TPI[D.tp][1]]];this.veste()}else if(D.r){N.r=+D.r;this.veste()}else if('sint' in D){N.sint=N.sint?0:1;b.setAttribute('aria-pressed',!!N.sint)}},
+ tecla(e){const k=e.key,inp=e.target.matches('input,textarea');if(k=='Escape'){if(I.novo&&I.novo.id){const id=I.novo.id;I.novo=null;this.abre(id);return true}if(this.it){this.fecha();return true}if(I.q){I.q='';$('#iq').value='';this.lista(1);return true}return}
+  if(I.novo)return;if(I.id){if(/^[123]$/.test(k)){this.manda(['nara','brann','tessa'][k-1]);return true}if(/^Arrow(Left|Right)$/.test(k)&&!e.target.closest?.('.para')){this.passa(k=='ArrowRight'?1:-1);return true}return}
+  if(k=='Enter'&&inp){if(this.v[0])this.abre(this.v[0].id,$('.im [data-i] svg'));return true}
+  if(/^Arrow/.test(k)&&(!inp||k=='ArrowDown')){const l=$$('.im [data-i]'),i=l.indexOf(document.activeElement);(l[i<0?0:(i+(/Right|Down/.test(k)?1:-1)+l.length)%l.length])?.focus();return true}
+  if(k.length==1&&/[a-zà-ú]/i.test(k)&&!inp)$('#iq').focus({preventScroll:true})}
+};
+const limpo2=t=>t.replace(/[<>&"]/g,'');
+
 /* ================= CASCA ================= */
-const TELAS={inicio:['Início',Inicio],combate:['Combate',Combate],magias:['Magias',Magias],ficha:['Ficha',Ficha],mapa:['Mapa',Mapa],mestre:['Mestre',Mestre],monstros:['Livro dos monstros',Monstros,'mestre']};
+const TELAS={inicio:['Início',Inicio],combate:['Combate',Combate],magias:['Magias',Magias],ficha:['Ficha',Ficha],mapa:['Mapa',Mapa],mestre:['Mestre',Mestre],monstros:['Livro dos monstros',Monstros,'mestre'],itens:['Itens',Itens,'mestre']};
 let tela='';
 function topo(){$('#topo').innerHTML=`<a class="marca" href="#inicio" data-tela="inicio">Central de D&amp;D</a><nav aria-label="Telas">${Object.entries(TELAS).filter(([,v])=>!v[2]).map(([k,[n]])=>`<button data-tela="${k}"${k==tela||k==TELAS[tela][2]?' aria-current="page"':''}><svg viewBox="0 0 26 13" aria-hidden="true"><path class="fech" d="M3 6Q13 12 23 6"/><path class="ab" d="M1 7Q13-3 25 6Q13 15 1 7Z"/><circle class="pu" cx="13" cy="6.3" r="2.6"/></svg>${n}</button>`).join('')}</nav><button class="lupa" data-busca><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 10Q10 1 18 10Q10 19 2 10ZM17 15l5 6"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/></svg><span>Procurar magia</span><kbd>/</kbd></button>`}
 function vai(t,{seco=false}={}){if(!TELAS[t])t='inicio';const T=TELAS[t][1],de=tela;if(de==t)return;if(de&&TELAS[de][1].sai)TELAS[de][1].sai();Olho.mexeu=null;tela=t;document.body.dataset.tela=t;

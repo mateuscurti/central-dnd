@@ -13,6 +13,7 @@ Abra `central-prototipo.html` com dois cliques. É um arquivo só, sem internet,
 | Mapa | dentro da pupila | só aparece o que o grupo enxerga |
 | Mestre | fundo do olho | cada um da luta é um vaso, e o sangue dentro dele é a vida |
 | Livro dos monstros | olhos no escuro | cada tipo de criatura tem pupila, pele e cor próprias |
+| Itens | o olho segurando o choro | cada item é uma lágrima; quanto mais raro, mais pesada |
 
 Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 
@@ -27,6 +28,8 @@ Direções descartadas: círculo arcano (óbvia) e teatro de papel recortado.
 **Mestre.** O disco do meio é quem joga, ou quem você tocar: digite o número e escolha Dano, Curar ou Temporário. Magia lançada por jogador chega com `Falhou` e `Passou` ao lado de cada alvo, já com resistência na conta. Na vez da criatura, o disco vira os ataques dela: toque no ataque e em quem ela vai acertar, e a conta sai com o d20, a CA e o dano. Ataque em área abre `Falhou` e `Passou` para cada um. `Ficha` abre o olho da criatura, com Ataques, Condições e Na mesa separados. `Montar encontro` enche o disco conforme a luta pesa. As criaturas são inventadas (`src/bichos.js`). A vida é a mesma da tela de combate, mas o turno do painel ainda não anda junto com o dela.
 
 **Livro dos monstros.** Entra por `Monstros`, no rodapé do painel do mestre. São os 14 tipos de criatura, um olho para cada. Digitar fecha os olhos que não combinam e mostra os nomes embaixo dos que ficaram. A ficha tem Ataques, Corpo e as outras do mesmo tipo. `Pôr na luta` manda a criatura escondida para o painel. `Escrever um monstro` lê o texto linha por linha e troca o olho quando você digita o tipo; some ao recarregar. Na tela dos jogadores, a pupila do tipo só aparece depois que o mestre revela o nome.
+
+**Itens.** Entra por `Itens`, no rodapé do painel do mestre. Só o mestre vê a lista. Tocar numa gota abre o item; tocar no olho de alguém manda, e ele aparece na Mochila da ficha em `Acabou de chegar`. O item continua na lista, com o nome de quem recebeu, então dá para mandar para mais de um. `Escrever um item` escolhe o desenho pelo nome (adaga, anel, bota, sino). No computador, `1`, `2` e `3` mandam para Nara, Brann e Tessa. O que você escrever some ao recarregar.
 
 **Teclado:** letras abrem a busca de ações no combate, `1` a `6` escolhe a ação, `Enter` lança, `Esc` cancela, `/` procura magia em qualquer tela, setas andam na lista e no mapa. No mestre: números e `Enter` dão dano, `N` passa o turno, setas trocam de pessoa.
 

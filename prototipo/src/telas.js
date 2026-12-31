@@ -90,7 +90,7 @@ const Ficha={
    <dl><div><dd>${p.ca}</dd><dt>CA</dt></div><div><dd>${sg(p.ini)}</dd><dt>Iniciativa</dt></div><div><dd>${p.des}</dd><dt>Anda</dt></div></dl><button class="amendoa" data-edita>${F.parte=='editar'?'Pronto':'Editar ficha'}</button>`},
  passo:(s,v)=>`<span class="pass"><button data-at="${s},-1" aria-label="Menos ${ABN[s]}"${v<=3?' disabled':''}>−</button><span>${v}</span><button data-at="${s},1" aria-label="Mais ${ABN[s]}"${v>=20?' disabled':''}>+</button></span>`,
  atrs(){const p=this.p,ed=F.parte=='editar',R=REGRA[p.cla];return ABS.map(s=>{const m=p.m[s],n=ABN[s],pr=R.sv.includes(s);return`<li><button data-r="${n}" data-b="${m}"><span class="nm">${n}<small>${ed?'':p.at[s]}</small></span><b style="--m:${m}">${sg(m)}</b></button>${ed?this.passo(s,p.at[s]):`<button class="sv${pr?' prof':''}" data-r="Salvaguarda de ${n}" data-b="${p.sv[s]}" aria-label="Salvaguarda de ${n}, ${sg(p.sv[s])}">salva ${sg(p.sv[s])}</button>`}</li>`}).join('')},
- partes(){const p=this.p;return PARTES.filter(([k])=>k!='mag'||p.mags.length).map(([k,n])=>`<button data-p="${k}" aria-pressed="${F.parte==k}">${n}</button>`).join('')},
+ partes(){const p=this.p;return PARTES.filter(([k])=>k!='mag'||p.mags.length).map(([k,n])=>`<button data-p="${k}" aria-pressed="${F.parte==k}">${n}${k=='bolsa'&&p.bolsa.some(b=>b[4])?` <sup class="cheg" aria-label="chegou coisa nova">${p.bolsa.filter(b=>b[4]).length}</sup>`:''}</button>`).join('')},
  html(){const p=this.p;return`<section class="t fc${this.cheia?' cheia':''}" style="--iris:${p.iris[0]};--iris-l:${p.iris[2]}" aria-label="Ficha de ${p.n}"><div class="quem" role="group" aria-label="Trocar de ficha">${['nara','brann','tessa'].map(k=>`<button data-f="${k}" aria-pressed="${k==F.q}">${olhinho(GENTE[k],{a:k==F.q?1:.6})}<span>${GENTE[k].c}</span></button>`).join('')}</div>
   <div class="fenda">${this.fenda()}</div><ul class="atrs" aria-label="Atributos">${this.atrs()}</ul><div class="partes" role="group" aria-label="Partes da ficha">${this.partes()}</div><div class="lado">${this.lado()}</div></section>`},
  lado(){return F.troca?this.htLista():F.sobe?this.htSobe():F.parte=='frente'?this.htFrente():F.parte=='editar'?this.htEdita():this.htLista()},
@@ -106,7 +106,7 @@ const Ficha={
   if(F.troca){const c=F.troca.cat,tem=new Set(p.tal.map(t=>t.n));g=[[{O:'Talentos de origem',G:'Talentos gerais',L:'Estilos de luta'}[c],TALENTOS.filter(t=>t.cat==c&&(!tem.has(t.n)||t.n==F.troca.n||/^(Aumento|Iniciado)/.test(t.n))&&!(F.sobe&&/^Aumento/.test(t.n))).map(t=>({id:t.n,n:t.n,de:[{O:'Origem',G:'Geral',L:'Estilo de luta'}[c],t.pre&&'pede '+t.pre,t.at.length&&'+1 em '+(t.at.length>4?'um atributo':t.at.map(a=>ABN[a]).join(' ou '))].filter(Boolean).join('. '),tx:talTx(t.n)}))]]}
   else if(F.parte=='mag'){const m=id=>{const m=MAG(id);return{id,n:m.n,m,de:`${m.c?m.c+'º círculo':'Truque'}, ${m.esc}. ${m.t.split(',')[0]}, ${m.a}. ${m.d}.`,tx:[...(m.dano?[`<b>${m.dano.replace(/\.$/,'')}${m.teste?', '+m.teste.toLowerCase():''}.</b>`]:[]),...m.fx,...(m.up?[`<b>Mais forte:</b> ${m.up}`]:[])]}},t=[...new Set([...p.livro,...p.sempre])].map(m);g=[['Truques',p.truq.map(m)]];for(let c=1;c<10;c++){const l=t.filter(x=>x.m.c==c).sort((a,b)=>this.pronta(b.id)-this.pronta(a.id)||a.n.localeCompare(b.n,'pt'));if(l.length)g.push([c+'º círculo',l])}}
   else if(F.parte=='car'){const t=p.car.map(c=>({...c,id:c.n})),fx=t.filter(c=>p.fixc.includes(c.n)),gs=[...new Set(t.map(c=>c.g))];g=[['Fixadas na frente',fx],...gs.map(k=>[k,t.filter(c=>c.g==k&&!p.fixc.includes(c.n))])]}
-  else{g=['Vestindo','À mão','Na mochila'].map(k=>[k,p.bolsa.filter(b=>b[0]==k).map(b=>({id:b[1],n:b[1],de:k,tx:[b[2]],b}))])}
+  else{g=['Acabou de chegar','Vestindo','À mão','Na mochila'].map(k=>[k,p.bolsa.filter(b=>(b[4]?'Acabou de chegar':b[0])==k).map(b=>({id:b[1],n:b[1],de:b[4]?'O mestre mandou':k,tx:[b[2]],b}))])}
   return g.map(([n,l])=>[n,l.filter(bate)]).filter(x=>x[1].length)},
  pronta(id){const p=this.p;return p.sempre.includes(id)||p.preps.has(id)?1:0},
  htLista(){const p=this.p,T=F.troca,k=T?'tal':F.parte,cab=T?`${T.nv?`Vaga do nível ${T.nv}`:''}`:F.parte=='mag'?this.conta():F.parte=='bolsa'?p.moedas:`${p.car.length} ao todo`;
@@ -175,7 +175,7 @@ const Ficha={
   else if(D.pv){const v=+D.pv;p.pv=Math.max(0,Math.min(p.max,p.pv+v));const s=$('.fc .pvs strong');s.textContent=p.pv;s.style.setProperty('--f',p.pv/p.max);diz(`${p.pv} PV`)}},
  tecla(e){if(/^Arrow(Up|Down)$/.test(e.key)&&$('.fc .rolo2')&&this.l?.length){const k=F.troca?'tal':F.parte,i=this.l.findIndex(x=>x.id==F.sel[k]),n=this.l[Math.max(0,Math.min(this.l.length-1,i+(e.key=='ArrowDown'?1:-1)))];F.sel[k]=n.id;const inp=e.target.matches('input');this.relista(inp?'':`[data-it="${n.id}"]`);$(`[data-it="${n.id}"]`)?.scrollIntoView({block:'nearest'});return true}
   if(e.key=='Escape'){if(F.troca||F.sobe){$('[data-desiste]').click();return true}if(F.parte!='frente'){this.abre('frente',{foco:'[data-p=frente]'});return true}}},
- sai(){clearTimeout(F.tm);Olho.guarda();F.troca=F.sobe=null;F.busca='';if(F.parte=='editar')F.parte='frente'}
+ sai(){clearTimeout(F.tm);if(F.parte=='bolsa')this.p.bolsa.forEach(b=>b.length=4);Olho.guarda();F.troca=F.sobe=null;F.busca='';if(F.parte=='editar')F.parte='frente'}
 };
 
 /* ================= MAPA: dentro da pupila ================= */

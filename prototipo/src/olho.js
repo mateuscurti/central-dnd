@@ -172,7 +172,8 @@ function guarda(){if(!rol||rol.fase=='volta')return;if(rol.fase=='gira'){rol.pou
 /* ---- API ---- */
 function camera(o,{seco=false,d=640}={}){const cam={};for(const k of['cx','cy','s','tilt','w','r'])if(o[k]!=null){cam[k]=o[k];alvo[k]=o[k]}
  if(seco||calmo.matches){Object.assign(E,cam);tw=null}else tw={t0:performance.now(),d,a:Object.fromEntries(Object.keys(cam).map(k=>[k,E[k]])),b:cam};acorda()}
-function vai(o){for(const k in o)alvo[k]=o[k];if(calmo.matches)for(const k in o)E[k]=o[k];acorda()}
+/* no meio de uma piscada, a abertura nova espera: é ela que a piscada devolve */
+function vai(o){for(const k in o)if(k=='hu'&&pisca.h!=null)pisca.h=o.hu;else alvo[k]=o[k];if(calmo.matches)for(const k in o)E[k]=o[k];acorda()}
 function ja(){Object.assign(E,Object.fromEntries(['hu','hl','gx','gy','ps','sangue','matA','calmo','brilho','vinco','qf','pelA','breu'].map(k=>[k,alvo[k]])));pup=pupA.slice();fur=furA.slice();for(const c in cor)cor[c]=corA[c].slice();sujo=true;acorda()}
 function pupila(n){pupA=typeof n=='string'?PUP[n]||PUP.redonda:n;furA=plano(n);if(calmo.matches){pup=pupA.slice();fur=furA.slice()}acorda()}
 function pele(id){if(id){if(E.pel!=id){E.pelA=0;E.pel=id;alvo.pel=id}vai({pelA:1})}else vai({pelA:0})}
