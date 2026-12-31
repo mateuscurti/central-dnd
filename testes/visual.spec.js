@@ -354,3 +354,22 @@ for (const [nome, tam] of [['PC', { width: 1366, height: 800 }], ['celular', { w
     const lado = await p.evaluate(() => [...document.querySelectorAll('.cs [data-m=camp] .fresta')].map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 > innerWidth / 2 ? 'direita' : 'esquerda'; }));
     expect(lado).toEqual(['direita', 'esquerda', 'direita']);
   });
+
+test('cartão do personagem: contorno, pele e título chegam ao banco, e a arte aparece na carta', async ({ browser }) => {
+  const ana = await conta('ana'); await mesa(ana); mago(ana.ficha);
+  const img = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  Object.assign(ana.ficha.v, { mold: 'ouro', cor: 'mar', img }); await admin.poe(ana.caminho, ana.ficha);
+  const p = await entra(comNovo(browser), ana), l = erros(p);
+  await abreFicha(p, ana.ficha.v.nome, 'pers');
+  await p.getByRole('button', { name: 'Imagem, cor e visual do personagem' }).click();
+  await expect(p.locator('.carta-o image')).toHaveAttribute('href', img);
+  // o que já estava salvo continua escolhido
+  await expect(p.locator('[data-mold=ouro]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(p.locator('[data-cor=mar]')).toHaveAttribute('aria-pressed', 'true');
+  await p.locator('[data-mold=arcana]').click(); await expect(p.locator('[data-mold=arcana]')).toBeFocused();
+  await p.locator('[data-cor=vinho]').click(); await expect(p.locator('[data-cor=vinho]')).toHaveAttribute('aria-pressed', 'true');
+  await p.getByLabel('Título ou apelido').fill('a Vesga'); await expect(p.locator('#cf-ti')).toHaveText('a Vesga');
+  await expect.poll(async () => { const v = (await admin.le(ana.caminho)).v; return [v.mold, v.cor, v.tit, v.img == img]; }).toEqual(['arcana', 'vinho', 'a Vesga', true]);
+  await p.locator('[data-nvolho]').click(); await expect(p.locator('#dlg')).toBeHidden(); await expect(p.locator('[data-pup=estrela]')).toBeVisible();
+  expect(l).toEqual([]);
+});
