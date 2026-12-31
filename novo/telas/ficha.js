@@ -67,7 +67,7 @@ export const Ficha={fixa:()=>largo()||FI.olhar,
   ${img?`<div class="arte" style="clip-path:${this.corte(p)}" aria-hidden="true"><img src="${f.v.img}" alt=""></div>`:''}
   <div class="fenda escuro">${img?`<button class="vearte" data-img="ver" aria-label="Ver a arte de ${esc(nome)}"></button>`:''}<h1 class="disp" style="--nm:${Math.min(1,7.6/pal).toFixed(2)}">${esc(nome).replace(' ','<br>')}</h1>${tit?`<p class="tit">${esc(tit)}</p>`:''}<p class="cls">${ds?ds.innerHTML:''}</p>
   ${v?`<div class="pvs" style="--f:${v.mx?v.pv/v.mx:0}">${P(pvi)}<p>de ${P(pvd)} PV${temp?`<b> +${temp} temp.</b>`:''}</p>${meu?`<div class="passos" role="group" aria-label="Pontos de vida">${[-10,-1,1,10].map(n=>`<button data-q="${n}" class="${n<0?'d':'m'}" aria-label="${n<0?'Perder':'Ganhar'} ${Math.abs(n)} PV">${sg(n)}</button>`).join('')}</div>`:''}</div><div class="fht">${tl}</div>`:'<p class="cls">Falta a classe.</p>'}
-  <button class="amendoa ed1" data-fa="${ed?'comb':'ed'}">${ed?'Pronto':'Editar ficha'}</button></div>
+  ${C.soVer(f)?'<button class="amendoa" data-pavolta="1">Voltar ao Painel</button>':`<button class="amendoa ed1" data-fa="${ed?'comb':'ed'}">${ed?'Pronto':'Editar ficha'}</button>`}</div>
   ${c?`<ul class="atrs" aria-label="Atributos">${atrs}</ul>`:''}
   <div class="partes">${P(abas)}</div><div class="lado" data-rola="lado">${pend}${avs}${P(q('.fpn'))}</div></section>`},
 

@@ -1,6 +1,6 @@
 /* Visual novo da Central. Só desenha: conta, gravação e sincronia continuam no index.html.
    O site chama draw(); aqui a tela da vez monta o HTML no mesmo #out, com os mesmos ids e data-*, e por isso os cliques caem nas funções de sempre. */
-import{C,$,$$,Olho,largo,esc}from'./base.js';
+import{C,$,$$,Olho,largo,esc,olhinho}from'./base.js';
 import{Entrar,Inicio}from'./telas/inicio.js';
 import{Compendio}from'./telas/compendio.js';
 import{Cofre}from'./telas/cofre.js';
@@ -13,6 +13,7 @@ import{Monstros}from'./telas/monstros.js';
 import{Itens}from'./telas/itens.js';
 import{Painel}from'./telas/painel.js';
 import{geral}from'./telas/geral.js';
+import{TIPOS,TIPO_DE}from'./tipos.js';
 
 const TELAS={entrar:Entrar,inicio:Inicio,compendio:Compendio,cofre:Cofre,fichas:Fichas,ficha:Ficha,campanhas:Campanhas,campanha:Campanha,combate:Combate,mestre:Mestre,mapa:Mapa,monstros:Monstros,itens:Itens,painel:Painel};
 const TIT={entrar:'Entrar',inicio:'Início',compendio:'Compêndio',cofre:'Itens mágicos',fichas:'Fichas',ficha:'Ficha',campanhas:'Campanhas',campanha:'Campanha',combate:'Combate',mestre:'Mestre',mapa:'Mapa',monstros:'Monstros',itens:'Itens',painel:'Painel'};
@@ -53,12 +54,16 @@ const gancho={
   vindo=troca?de||'nada':'';const D=document.body;D.dataset.tela=t;D.classList.toggle('chegou',troca);
   let h;try{h=T.html(l0)}catch(e){console.error(e);T=geral;h=T.html(l0)}
   D.classList.toggle('fixa',!!(typeof T.fixa=='function'?T.fixa():T.fixa));return h},
- depois(){if(!T)return;topo();$$('#out [data-rola]').forEach(e=>{const r=rol[e.dataset.rola];if(r){e.scrollTop=r[0];e.scrollLeft=r[1]}});
+ depois(){if(!T)return;topo();olhoCri();$$('#out [data-rola]').forEach(e=>{const r=rol[e.dataset.rola];if(r){e.scrollTop=r[0];e.scrollLeft=r[1]}});
   const de=vindo;try{T.cena(innerWidth,innerHeight,de);T.liga?.(de);
    if(de=='nada'){const a=Olho.alvo;Olho.camera({cx:a.cx,cy:a.cy,s:a.s,w:a.w,tilt:a.tilt},{seco:true});if(tela!='inicio')Olho.ja()}}catch(e){console.error(e)}
   document.title=(tela=='campanha'?C.CP_[C.S.camp].nome||'Campanha':tela=='ficha'?C.nomeF(C.F()):TIT[tela]||'Central')+', Central de D&D'},
  barra:b0=>T&&T.barra?T.barra(b0):b0()
 };
+
+/* criatura que a magia chama: a ficha dela, onde aparecer, abre com o olho do tipo */
+const olhoCri=()=>$$('#out .cri h4').forEach(h=>{if($('.olhinho',h))return;const t=TIPO_DE({tipo:h.nextElementSibling?.textContent});h.insertAdjacentHTML('afterbegin',olhinho({pup:t,iris:TIPOS[t].iris}))});
+document.addEventListener('change',e=>{if(e.target.closest?.('.cri'))setTimeout(olhoCri)});
 
 /* ---------- toque, teclado e tamanho ---------- */
 document.addEventListener('click',e=>T?.clique?.(e));

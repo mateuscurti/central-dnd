@@ -12,7 +12,7 @@ export const Entrar={fixa:()=>largo(),
 
 const ONDE=[['campanhas','Campanhas'],['compendio','Compêndio'],['ficha','Fichas']];
 export const minhasC=()=>Object.keys(C.CP_).filter(c=>C.ehM(c)||C.naCamp(c).some(f=>C.FS[f.id]));
-export const vezDe=c=>{const cb=C.CB[c];if(!cb||!cb.on)return'';const o=C.ordem(cb),e=o.find(x=>x.k==cb.vez)||o[cb.vez]||null;return e?C.nomePub(c,e):''};
+export const vezDe=c=>{const cb=C.CB[c];if(!cb||!cb.on)return'';const o=C.ordem(cb),e=o.find(x=>x.k==cb.vez)||o[cb.vez]||null;return e?C.nomeC(e):''};
 export const Inicio={fixa:1,
  html(){const cs=minhasC(),lt=cs.filter(c=>C.CB[c]&&C.CB[c].on),fs=C.vivas(),ult=fs.find(f=>f.id==C.S.ult)||fs[0],c0=lt[0],V=C.V,
    cont=[...lt.slice(0,2).map(c=>({n:C.CP_[c].nome,a:`data-m="camp" data-a="${c}" data-luta="${c}"`,t:`Rodada ${C.CB[c].rod||1}, luta aberta`,c:C.corCp(c)})),...fs.slice(0,largo()?3:2).map(f=>({n:C.nomeF(f),a:`data-abre="${f.id}"`,t:C.desc1(f),c:''}))].slice(0,largo()?4:3);
