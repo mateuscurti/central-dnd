@@ -6,7 +6,7 @@ import{Compendio}from'./telas/compendio.js';
 import{Cofre}from'./telas/cofre.js';
 import{Fichas,Ficha}from'./telas/ficha.js';
 import{Campanhas,Campanha}from'./telas/campanhas.js';
-import{Combate}from'./telas/combate.js';
+import{Combate,arranja,emLuta}from'./telas/combate.js';
 import{Mestre}from'./telas/mestre.js';
 import{Mapa}from'./telas/mapa.js';
 import{Monstros}from'./telas/monstros.js';
@@ -22,7 +22,7 @@ const TELA_CV={pers:'campanha',nota:'campanha',rol:'campanha',mapa:'mapa',mons:'
 export function qual(){const S=C.S;
  if(S.q)return'compendio';if(S.tab=='cofre')return'cofre';if(C.ehComp())return'compendio';
  if(!C.logado())return'entrar';
- if(S.tab=='ficha')return C.F()?'ficha':'fichas';
+ if(S.tab=='ficha')return emLuta()?'combate':C.F()?'ficha':'fichas';
  if(S.tab=='campanhas'){if(!S.camp||!C.CP_[S.camp])return'campanhas';if(S.cv=='comb')return C.ehM(S.camp)?'mestre':'combate';return TELA_CV[S.cv]||'campanha'}
  return S.tab}
 let tela='',chave='',T=null,rol={},vindo='';
@@ -40,14 +40,14 @@ function casca(){const h=$('header');h.id='topo';
  const p=document.createElement('a');p.className='pula';p.href='#out';p.textContent='Pular para o conteúdo';document.body.prepend(p);p.onclick=e=>{e.preventDefault();const o=$('#out');o.tabIndex=-1;o.focus()};
  const v=document.createElement('div');v.id='vozes';v.className='so-leitor';v.setAttribute('aria-live','polite');document.body.append(v)}
 const CVN=c=>[['comb','Combate'],['mapa','Mapa'],['pers','Mesa'],...(C.ehM(c)?[['mons','Monstros'],['itens','Itens']]:[])];
-function topo(){const S=C.S,c=S.tab=='campanhas'&&S.camp&&C.CP_[S.camp]&&!S.q?S.camp:'';
+function topo(){const S=C.S,lu=emLuta(),c=S.q?'':lu||(S.tab=='campanhas'&&S.camp&&C.CP_[S.camp]?S.camp:''),cv=lu?'comb':S.cv||'pers';
  $$('#nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',PALP));
  $('#topo').classList.toggle('dentro',!!c);const b=$('#nv-camp'),nc=$('#nvc');b.hidden=nc.hidden=!c;$('#nav').style.setProperty('display',c?'none':'flex','important');nc.style.setProperty('display',c?'flex':'none','important');
- if(c){const n=C.CP_[c].nome||'Campanha';b.textContent=n;b.title=n;nc.innerHTML=CVN(c).map(([k,t])=>`<button data-m="aba" data-a="${k}"${(S.cv||'pers')==k||k=='pers'&&['nota','rol'].includes(S.cv)?' aria-current="page"':''}>${PALP}${t}</button>`).join('')}}
+ if(c){const n=C.CP_[c].nome||'Campanha';b.textContent=n;b.title=n;nc.innerHTML=CVN(c).map(([k,t])=>`<button data-m="aba" data-a="${k}"${cv==k||k=='pers'&&['nota','rol'].includes(cv)?' aria-current="page"':''}>${PALP}${t}</button>`).join('')}}
 
 /* ---------- gancho no draw() do site ---------- */
 const gancho={
- lista(l0){const fl=$('#flt');if($('#out').contains(fl))$('#out').before(fl);const t=qual(),k=chaveDe(t),troca=k!=chave,de=tela;
+ lista(l0){arranja();const fl=$('#flt');if($('#out').contains(fl))$('#out').before(fl);const t=qual(),k=chaveDe(t),troca=k!=chave,de=tela;
   if(!troca)$$('#out [data-rola]').forEach(e=>rol[e.dataset.rola]=[e.scrollTop,e.scrollLeft]);else rol={};
   if(troca){T?.sai?.(t);T=TELAS[t]||geral;Olho.mexeu=null;tela=t;chave=k;T.entra?.(de)}
   vindo=troca?de||'nada':'';const D=document.body;D.dataset.tela=t;D.classList.toggle('chegou',troca);
