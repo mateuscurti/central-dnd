@@ -6,7 +6,9 @@ const cv=document.getElementById('olho');
 const calmo=matchMedia('(prefers-reduced-motion:reduce)');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
 /* sem placa de vídeo quem desenha é o processador, e o resto do site espera: meia resolução custa 4 vezes menos. A placa que se mostrar lenta também passa a ela */
-let fraca=/swiftshader|llvmpipe|softpipe|basic render/i.test(gl&&gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??gl.RENDERER));
+const semPlaca=/swiftshader|llvmpipe|softpipe|basic render/i.test(gl&&gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??gl.RENDERER));
+/* graf: o que a pessoa escolheu em Gráficos, no rodapé ('' é automático) */
+let fraca=semPlaca,graf='';try{graf=localStorage.getItem('central-grafico')||''}catch{}
 const N=128,TAU=Math.PI*2;
 /* ---- pupilas: raio em função do ângulo. Uma forma por escola, gente e bicho. ---- */
 const polar=f=>Array.from({length:N},(_,i)=>Math.max(.03,f(i/N*TAU-(i/N*TAU>Math.PI?TAU:0))));
@@ -113,7 +115,7 @@ function numeros(){ /* atlas 5×4 com os números do dado */
 }
 /* a nitidez é sempre a mesma, parado ou em movimento. Para não pesar, redesenha só o que mudou. */
 let chave='',pv=null,qv=0,lento=false;const iv=[];
-function mede(){W=innerWidth;H=innerHeight;chave='';pv=null;dpr=fraca?.5:Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+function mede(){W=innerWidth;H=innerHeight;chave='';pv=null;dpr=(graf?graf=='baixo':fraca)?.5:Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
 function tam(){mede();acorda()}
 const sai=t=>1-Math.pow(2,-10*t)*(1-t),lin=(a,b,t)=>a+(b-a)*t;
 const cubicaSai=t=>1-(1-t)**4;
@@ -137,7 +139,7 @@ function passo(agora){
  if(Math.abs(E.hu-hvi)+Math.abs(E.hl-lvi)>.003){hvi=E.hu;lvi=E.hl;api.mexeu&&api.mexeu(E)}
  pinta();
  /* placa muito fraca: a mediana dos quadros manda, um engasgo só não conta. Aí o olho deixa de seguir o mouse. */
- if(anda&&!document.hidden){const c=agora-(passo.a||agora);passo.a=agora;if(c>0&&c<400){iv.push(c);if(iv.length>15)iv.shift();if(iv.length>14){lento=[...iv].sort((a,b)=>a-b)[7]>80;if(lento&&!fraca){fraca=true;iv.length=0;mede();pinta()}}}}else passo.a=0;
+ if(anda&&!document.hidden){const c=agora-(passo.a||agora);passo.a=agora;if(c>0&&c<400){iv.push(c);if(iv.length>15)iv.shift();if(iv.length>14){lento=[...iv].sort((a,b)=>a-b)[7]>80;if(lento&&!fraca){fraca=true;iv.length=0;if(!graf){mede();pinta()}}}}}else passo.a=0;
  if(anda)acorda();
 }
 let hvi=0,lvi=0;let raf=0;const acorda=()=>{if(!raf&&!morto){if(!passo.a)ult=performance.now();raf=requestAnimationFrame(passo)}};
@@ -218,6 +220,6 @@ function borda(x,k=0,cima=true,st=alvo){const h=cima?st.hu:st.hl;let y=h+k-h*x*x
 if(gl){compila();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();morto=true});cv.addEventListener('webglcontextrestored',()=>{morto=false;tex=null;U={};chave='';pv=null;compila();acorda()})}else morto=true;
 if(morto)document.documentElement.classList.add('sem-gl');
 addEventListener('resize',tam);tam();
-const api={mexeu:null,refaz(){chave="";pv=null;pinta()},ja,E,alvo,PUP,quieta,caminhoPup,camera,vai,pupila,pele,olho,plateia,entra,aneis,materia,cores,pisca,onda,borda,rola,apressa,guarda,numeros,acorda,get calmo(){return calmo.matches},get rolando(){return rol&&rol.fase=='gira'},get dado(){return!!rol},get lento(){return lento},get morto(){return morto}};
+const api={mexeu:null,get grafico(){return graf},set grafico(v){graf=v;fraca=semPlaca;iv.length=0;try{v?localStorage.setItem('central-grafico',v):localStorage.removeItem('central-grafico')}catch{}tam()},refaz(){chave="";pv=null;pinta()},ja,E,alvo,PUP,quieta,caminhoPup,camera,vai,pupila,pele,olho,plateia,entra,aneis,materia,cores,pisca,onda,borda,rola,apressa,guarda,numeros,acorda,get calmo(){return calmo.matches},get rolando(){return rol&&rol.fase=='gira'},get dado(){return!!rol},get lento(){return lento},get morto(){return morto}};
 return api;
 })();

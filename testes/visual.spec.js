@@ -45,6 +45,23 @@ for (const [nome, opcoes] of APARELHOS)
     expect(l).toEqual([]);
   });
 
+test('Gráficos: Alto usa a resolução cheia da tela, Baixo a metade, e a escolha fica no aparelho', async ({ browser }) => {
+  const ana = await conta('ana'), p = await entra(comNovo(browser), ana), l = erros(p), graf = p.locator('#graf');
+  const res = () => p.evaluate(() => document.querySelector('#olho').width / innerWidth);
+  await expect(graf).toHaveValue('');
+  expect(await res()).toBeCloseTo(.5, 1); // automático, sem placa de vídeo
+  await graf.selectOption('alto');
+  expect(await res()).toBe(1);
+  await p.reload();
+  await expect(graf).toHaveValue('alto');
+  expect(await res()).toBe(1);
+  await graf.selectOption('baixo');
+  expect(await res()).toBeCloseTo(.5, 1);
+  await graf.selectOption('');
+  expect(await p.evaluate(() => localStorage.getItem('central-grafico'))).toBeNull();
+  expect(l).toEqual([]);
+});
+
 test('internet lenta: o visual antigo serve enquanto o novo não chega, e depois o novo entra sozinho', async ({ browser }) => {
   const ana = await conta('ana'); await mesa(ana);
   const p = await entra(comNovo(browser, { visual: null }), ana), l = erros(p), html = p.locator('html');

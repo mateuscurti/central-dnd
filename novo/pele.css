@@ -81,7 +81,7 @@ body.tembar main{padding-bottom:calc(var(--acb,60px) + 16px)}
 #out.entra,#out.entra :is(.portas>*,.pj>*,.acg>*),#out.entra>details,#out.entra>.op{animation:none}
 .t{position:absolute;inset:0;outline:none}
 .chegou .t,.chegou .geral{animation:chega .2s .06s var(--sai) backwards}@keyframes chega{from{opacity:0}}
-body>footer{background:var(--tinta);color:var(--mut);border:0;padding:24px 40px;font-size:15px}body>footer a,body>footer b{color:var(--osso)}body>footer p{max-width:90ch}
+body>footer{background:var(--tinta);color:var(--mut);border:0;padding:24px 40px;font-size:15px}body>footer a,body>footer b{color:var(--osso)}body>footer p{max-width:90ch}.graf{margin-left:28px;font-weight:700;white-space:nowrap}.graf select{background:none;border:0;border-bottom:2px solid var(--hot);color:var(--osso);font:inherit;cursor:pointer;padding:0 2px}
 .geral{max-width:900px;background:var(--pele-f);padding:20px 28px 32px;margin-left:-28px}
 @media(max-width:1023px){body main.w{padding:64px 16px 40px}.geral{margin:0 -16px;padding:16px}body>footer{padding:20px 16px 90px}}
 
