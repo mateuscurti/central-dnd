@@ -21,7 +21,7 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     const { camp, lista, pm } = await combate(com(browser)), c = 'campanhas/' + camp;
     await Promise.all([admin.poe(c + '/mapas/m', MAPA), admin.poe(c + '/mapas/n', { ...MAPA, on: 0 }), admin.poe(c + '/tokens/a', token()), admin.poe(c + '/tokens/b', token({ m: 'n' })), admin.poe(c + '/tokens/outro', token({ cb: '' }))]);
     const onde = async () => ({
-      tokens: (await admin.lista(c + '/tokens')).length, escondidos: (await admin.lista(c + '/tokoc')).length,
+      tokens: (await admin.lista(c + '/tokens')).length, escondidos: (await admin.lista(c + '/tokoc')).filter(t => t.m).length,
       noCombate: !!(await admin.le(lista)).cb.ord.find(e => e.k == 'm1').oc, jogadorVe: (await admin.le('combates/' + camp))?.ord.some(e => e.k == 'm1'),
     });
     const visivel = { tokens: 3, escondidos: 0, noCombate: false, jogadorVe: true }, oculta = { tokens: 1, escondidos: 2, noCombate: true, jogadorVe: false };
