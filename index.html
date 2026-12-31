@@ -3143,7 +3143,8 @@ function gaveta(id){FK=FV+'2:'+id;const velhas=[FV+':'+id,FV],bv=lsj(BV+':'+id,n
  gravaLocal();if(!local)try{velhas.forEach((k,n)=>g[n]&&localStorage.setItem(k,g[n]))}catch{}}
 const pegaF=i=>FS[i]&&!FS[i].del?FS[i]:OS[i]||PVW[i]||null;
 const msgs={'':'Salvo neste navegador',ok:'Salvo neste navegador e na sua conta',indo:'Salvando na sua conta…',erro:'Salvo neste navegador. A cópia na sua conta falhou; tento de novo sozinho.'},msgM={'':'Salvo aqui. Esperando conexão com a campanha.',ok:'Salvo na campanha',indo:'Salvando na campanha…',erro:'Não salvou na campanha. Nova tentativa na próxima mudança.'};
-const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f))?'Não salva: só para ver':f&&f.camp?(ERRM[f.id]&&nuvemM!='indo'?ERRM[f.id].msg:msgM[filaM[f.id]&&DB&&NV=='ok'?'indo':nuvemM]):local?msgs[f&&fila[f.id]&&col?'indo':nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
+let NPE=null;
+const estado=()=>{const e=$('#est'),f=F();if(e)e.textContent=f&&!FS[f.id]&&(PVW[f.id]===f||OS[f.id]===f&&!podeG(f))?'Não salva: só para ver':f&&f.camp?(ERRM[f.id]&&nuvemM!='indo'?ERRM[f.id].msg:msgM[(filaM[f.id]||NPE)&&DB&&NV=='ok'?'indo':nuvemM]):local?msgs[f&&(fila[f.id]||NPE)&&col?'indo':nuvem]:'Este navegador não deixa salvar. Copie o código antes de sair.'};
 function gravaLocal(){try{const d=ler();for(const i in d)if(d[i]&&(!FS[i]||d[i].at>FS[i].at))adota(i,d[i]);if(Object.keys(FS).length)localStorage.setItem(FK,JSON.stringify(Object.fromEntries(Object.entries(FS).map(([i,f])=>[i,comBase(f)]))));else localStorage.getItem(FK);local=true}catch{local=false}}
 // falha que passa sozinha: tenta de novo
 const REDE=e=>!e||!e.code||['unavailable','resource_exhausted','deadline_exceeded','aborted','unknown','internal','cancelled','failed_precondition'].includes(e.code);
@@ -3905,7 +3906,8 @@ function assume(c,x){const eu=mz(c),it=x.z.itens||[];volta=null;MZ[c]={...clone(
  if(MZ[c].cb)gravaCb(c);else{gravaZ(c);poeDoc('combates/'+c,null)}}
 function ouveCx(){if(!mzOk||!fechado())return;for(const c in CXU)if(!ehM(c))delete CXU[c];
  for(const c in CP_)if(ehM(c)&&!CXU[c]){CXU[c]=1;DB.doc(CXP(c)).get().then(x=>{if(!ehM(c)||CXU[c]!==1)return;CXU[c]=x||{};
-  if(x&&x.z&&x.u!=EU.id)assume(c,x);else if(!x&&!SB[pLM(c)]&&!mz(c).cb&&CB[c])poeDoc('combates/'+c,null);// o mestre de antes não deixou nada: o combate dele acaba
+  if(x&&x.z&&x.u!=EU.id)assume(c,x);// passaram o mestre (tr) e o de antes não deixou espelho, porque usava o site antigo: o combate dele acaba
+  else if(!x&&CP_[c].tr&&!mz(c).cb&&CB[c])poeDoc('combates/'+c,null);
   espelha(c);mexeu()}).catch(()=>{delete CXU[c];setTimeout(ouveCx,5000)})}}
 function syncMesa(){if(!fechado())return;ouveCx();for(const c of Object.keys({...CP_,...CPS})){if(MSU[c]&&MSM[c]!==tudoV(c)){MSU[c]();delete MSU[c];for(const i in OS)if(OS[i].camp==c)for(const o of[OS,BASE,SAT,MS,filaM])delete o[i]}if(!MSU[c])ouveF(c)}
  for(const c in MSU)if(!CP_[c]&&!CPS[c]){try{typeof MSU[c]=='function'&&MSU[c]()}catch{}delete MSU[c];delete MSN[c];delete RSD[c]}juntaM()}
@@ -3932,7 +3934,7 @@ function clicaConv(m,a,c){const x=CP_[c];
  if(m=='tiraJ'&&ehM(c)){const mem={...(x.mem||{})},ent={...(x.ent&&typeof x.ent=='object'?x.ent:{})};
   // com ficha na mesa, continua podendo ler até o aparelho dele levar a ficha embora
   if(Object.values(MS).some(y=>y.camp==c&&y.dono==a))ent[a]='saiu';else{delete mem[a];delete ent[a]}x.mem=mem;x.ent=ent;poeDoc('campanhas/'+c,x);const z=mz(c);if(z.cb&&z.cb.ord.some(e=>e.t=='j'&&MS[e.fid]&&MS[e.fid].dono==a)){z.cb.ord=z.cb.ord.filter(e=>!(e.t=='j'&&MS[e.fid]&&MS[e.fid].dono==a));gravaCb(c)}juntaM();redes();return true}
- if(m=='daM'&&x.dono==EU.id&&(x.mem||{})[a]===true){x.mestre=a;poeDoc('campanhas/'+c,x);redes();return true}
+ if(m=='daM'&&x.dono==EU.id&&(x.mem||{})[a]===true){x.mestre=a;x.tr=Date.now();poeDoc('campanhas/'+c,x);redes();return true}
  if(m=='saiC'){SCP[c]=1;lsg(skS(),SCP);for(const f of naCamp(c))if(FS[f.id])marcaSai(f);CPS[c]=x;delete CP_[c];fechaSaidas();vaiT('campanhas',{camp:''});return true}
  return false}
 // ---------- Livro dos Monstros: arquivo trancado; a chave fica no banco, só para quem o dono do site marcou como mestre ----------
@@ -4793,11 +4795,26 @@ const soltou=()=>{if(!aperta)return;aperta=false;if(adia)setTimeout(()=>{if(!ape
 for(const t of['pointerup','pointercancel','contextmenu'])addEventListener(t,soltou,true);addEventListener('blur',soltou);
 // número digitado: vale a diferença desde que a pessoa começou a digitar (ini), somada ao que os outros fizeram (r). O limite de zero só entra no resultado
 let DG=null;
-function digN(t,k,cur,mx){const v=t.value,c=t.dataset.eq||t.id;if(!CONT(k))return v;cur=String(cur??'');if(!DG||DG.c!==c)DG={c,ini:t.defaultValue,r:cur,w:cur};
+const comecaN=(c,t,cur)=>{if(!DG||DG.c!==c)DG={c,ini:t.defaultValue,r:cur,w:cur}};
+function digN(t,k,cur,mx){const v=t.value,c=t.dataset.eq||t.id;if(!CONT(k))return v;cur=String(cur??'');comecaN(c,t,cur);
  // w: o que a tecla anterior deixou na ficha. Se não é mais isso, outra pessoa mudou no meio
  if(cur!==DG.w)DG.r=String(somaS(k,DG.w,DG.r,cur,mx)??cur);
  t.defaultValue=v;let x=DG.r===DG.ini?v:somaC(k,DG.ini,DG.r,v,mx);if(v===''&&x==='0')x='';if(x!==v)velhoC=true;return DG.w=x}
 const porK=(L,k)=>L.find(x=>String(kDe(x))===k),tiraK=(L,k)=>{const x=porK(L,k);if(x)L.splice(L.indexOf(x),1)};
+// número pela metade não vai para o banco: só grava quando a pessoa termina, isto é, quando sai do campo, aperta Enter, toca num botão, fecha ou esconde a
+// página, ou fica 2 segundos sem digitar (muita gente deixa o cursor no campo, e a mesa precisa ver o número). NPE: o campo que ainda não gravou
+let npT=0,npVai=false;
+function fimNum(){const p=NPE;if(!p)return;NPE=null;clearTimeout(npT);const t=p.isConnected?p:mesmoC(p);if(!t)return;
+ // a tela espera para se refazer: o toque que tirou a pessoa do campo ainda está no meio
+ const a0=aperta;aperta=npVai=true;try{t.dispatchEvent(new Event('input',{bubbles:true}))}finally{npVai=false;if(!a0)soltou();estado()}}
+$('#out').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(npVai||t.inputMode!='numeric'||!(d.k||d.eq||d.a||d.ci||d.ce)||t!==document.activeElement||S.q)return;e.stopImmediatePropagation();
+ const f=fNaTela(),n=(d.eq||'').lastIndexOf(','),k=d.k||(d.eq||'').slice(n+1),o=!f?null:d.k?f.v:d.eq?porK(f.eq,d.eq.slice(0,n)):null;if(o&&CONT(k))comecaN(d.eq||t.id,t,String(o[k]??''));
+ NPE=t;clearTimeout(npT);npT=setTimeout(fimNum,2000);estado()},true);
+document.addEventListener('focusout',e=>{if(!trocando&&NPE&&(e.target===NPE||!NPE.isConnected))fimNum()},true);
+document.addEventListener('keydown',e=>{if(e.key=='Enter')fimNum()},true);
+document.addEventListener('click',e=>{if(e.target!==NPE)fimNum()},true);
+addEventListener('hashchange',fimNum,true);addEventListener('pagehide',fimNum,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){fimNum();gravaJa()}},true);
 const CALC=/^(at\d|aj-|pvr|pvn-|xp$|b-aj-)/;
 $('#out').addEventListener('input',e=>{const t=e.target,f=fNaTela(),d=t.dataset;if(!f||S.q)return;
  if(d.k){const v=t.type=='checkbox'?t.checked:digN(t,d.k,f.v[d.k],mxF(f));if(v===''||v===false)delete f.v[d.k];else f.v[d.k]=v;if(/^(nivel|classe)$/.test(d.k))aviso=subiu=null;salva(f);if(t.tagName=='SELECT'||t.type=='checkbox'&&!/^m[sf]\d|insp/.test(d.k)||CALC.test(d.k))redes();if(d.k=='antecedente'&&R.esc.some(x=>x.id=='ant'&&x.falta))dlgEsc('ant');return}
@@ -5180,7 +5197,7 @@ function clicaMesa(b){const m=b.dataset.m,a=b.dataset.a||'',c=S.camp,z=c&&ehM(c)
  else if(m=='gvf'){V.gvf=a;V.gvn=''}else if(m=='gvn')V.gvn=a;else if(m=='gvLimpa'&&z){z.gast=[];poeDoc('data/users/'+EU.id+'/lists/mestre/'+c,z)}
  else if(m=='aba')S.cv=a;
  else if(m=='souM'){if(CP_[a]&&!CP_[a].mestre){CP_[a].mestre=EU.id;poeDoc('campanhas/'+a,CP_[a])}}
- else if(m=='largaM')Promise.resolve(espelha(a)||PQ[pLM(a)]?.pr).then(()=>{if(!ehM(a))return;CP_[a].mestre='';poeDoc('campanhas/'+a,CP_[a]);mexeu()})
+ else if(m=='largaM')Promise.resolve(espelha(a)||PQ[pLM(a)]?.pr).then(()=>{if(!ehM(a))return;CP_[a].mestre='';CP_[a].tr=Date.now();poeDoc('campanhas/'+a,CP_[a]);mexeu()})
  else if(m=='apagaC'){const x=CP_[a],ck=x&&x.cod;if(!x)return;x.fim=Date.now();x.cod='';/* quem criou passa a mandar na mesa: só quem vê todas as fichas sabe quando a última saiu */if(!ehM(a))x.mestre='';poeDoc('campanhas/'+a,x);poeDoc('combates/'+a,null);if(ehM(a))poeDoc('data/users/'+EU.id+'/lists/mestre/'+a,null);if(ck)poeDoc('codigos/'+ck,null);for(const u2 of RGD[a]||[])poeDoc('campanhas/'+a+'/rolagens/'+u2,null);CPS[a]=x;delete CP_[a];delete CB[a];delete MZ[a];S.camp='';juntaM()}
  else if(m=='entraF'){const f=FS[a];if(!f||SAI[a])return;f.camp=c;f.entra=1;f.env=BASE[a]?[{h:BASE[a].h||[],d:{}}]:[];delete BASE[a];salva(f);MS[a]={id:a,dono:EU.id,camp:c,at:f.at}}
  else if(m=='novaF'){const f=nova();f.v.nivel='1';f.camp=c;f.entra=1;salva(f);MS[f.id]={id:f.id,dono:EU.id,camp:c,at:f.at};W=null;S.deCamp=c;vaiT('ficha',{ficha:f.id,ult:f.id});return wAbre('cria')}

@@ -223,4 +223,51 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await expect.poll(async () => (await admin.le(j.caminho)).v.pv).toBe('6');
     expect((await admin.le(lista)).cb.ord.length).toBe(2);
   });
+
+  test('9: número pela metade não grava; o que o outro mudou no meio conta; fechar a página não perde o valor', async ({ browser }) => {
+    const b = com(browser), j = await conta('ana'), { mestre, camp } = await mesa(j), eu = 'j' + j.ficha.id, lista = `data/users/${mestre.uid}/lists/mestre/${camp}`;
+    const ouro = async () => (await admin.le(j.caminho)).v.mpo, muda = async f => { const x = await admin.le(j.caminho); f(x.v); await admin.poe(j.caminho, { ...x, at: Date.now(), cva: x.cv, cv: '3:mestre', cvh: [...x.cvh || [], x.cv].slice(-40) }); };
+    const pj = await entra(b, j), campo = pj.locator('#f-mpo');
+    await abreFicha(pj, j.ficha.v.nome, 'eq');
+    // tudo o que chega ao banco enquanto a pessoa digita 120 no lugar de 13
+    const vistos = new Set(), olho = setInterval(() => ouro().then(v => vistos.add(v), () => {}), 60);
+    await campo.click();
+    await pj.keyboard.press('ControlOrMeta+a');
+    await pj.keyboard.type('1');
+    await expect(pj.locator('#est')).toContainText('Salvando');
+    await pj.waitForTimeout(900);
+    await pj.keyboard.type('2');
+    await muda(v => { v.mpo = '3'; }); // o mestre gasta 10
+    await pj.waitForTimeout(1200);
+    await pj.keyboard.type('0');
+    await expect(campo).toHaveValue('120');
+    await campo.blur();
+    await expect.poll(ouro).toBe('110');
+    clearInterval(olho);
+    expect([...vistos].filter(v => !['13', '3', '110'].includes(v))).toEqual([]);
+    await expect(campo).toHaveValue('110');
+    // sai da página com o cursor ainda no campo
+    await campo.click();
+    await pj.keyboard.press('ControlOrMeta+a');
+    await pj.keyboard.type('45');
+    await pj.goto('about:blank');
+    await pj.goto('http://localhost:5000/');
+    await expect.poll(ouro).toBe('45');
+    // no combate do mestre: baixar os PV máximos de 20 para 16 não deixa a criatura com 1 PV
+    await admin.poe(lista, { itens: [], cb: { rod: 1, vez: 'm1', log: [], ord: [{ k: eu, t: 'j', fid: j.ficha.id, ini: '12', cond: [] }, { k: 'm1', t: 'm', n: 'Boneco', pub: 'Boneco', pv: 18, pvm: 20, ca: '10', ini: '9', cond: [] }] } });
+    const pm = await entra(b, mestre), boneco = async () => (await admin.le(lista)).cb.ord.find(e => e.k == 'm1');
+    await abreCampanha(pm, 'comb');
+    await botoesDe(pm, 'm1');
+    const max = pm.locator('[id="ce-m1-pvm"]').first();
+    await expect(max).toBeAttached();
+    await pm.locator('details:has([id="ce-m1-pvm"])').evaluateAll(l => l.forEach(d => d.open = true));
+    await max.click();
+    await pm.keyboard.press('ControlOrMeta+a');
+    await pm.keyboard.type('1');
+    await pm.waitForTimeout(900);
+    await pm.keyboard.type('6');
+    await max.blur();
+    await expect.poll(async () => +(await boneco()).pvm).toBe(16);
+    expect(+(await boneco()).pv).toBe(16);
+  });
 });
