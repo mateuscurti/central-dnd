@@ -33,6 +33,16 @@ test.describe('Funciona hoje', () => {
     await expect.poll(() => admin.le(caminho)).toBeNull();
     await expect.poll(async () => (await admin.le(`data/users/${j.uid}/${f.id}`)).v.mpo).toBe('777');
   });
+
+  test('quem sai e volta na mesma hora, com o código, entra de novo', async ({ browser }) => {
+    const { pj, camp } = await entraEGanhaOuro(browser), { cod } = await admin.le('campanhas/' + camp);
+    await abreCampanha(pj, 'pers');
+    await confirma(pj, 'saiC', camp);
+    await pj.fill('#u-ccod', cod);
+    await expect.poll(async () => Object.keys((await admin.le('campanhas/' + camp)).mem).length, { intervals: [20] }).toBe(1);
+    await pj.click('main button:has-text("Entrar")');
+    await expect(pj.locator('#cv-comb')).toBeVisible();
+  });
 });
 
 // abre em um aparelho novo e confere o ouro da ficha na aba Fichas

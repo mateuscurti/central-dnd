@@ -59,6 +59,7 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await abreCampanha(pa, 'mapa');
     await expect(pa.locator('main')).toContainText(/ainda não/i);
     await expect(pa.locator('.mpcv')).toHaveCount(0);
+    await pa.waitForTimeout(1000); // o emulador (só ele, e sem o site também) perde o aviso do que é gravado no instante em que a escuta abre
     await admin.poe(c + '/mapas/m', { ...MAPA, on: Date.now() });
     await expect(pa.locator('.mpcv')).toBeVisible();
     // quem criou troca o mestre por si: as fichas inteiras chegam sem recarregar

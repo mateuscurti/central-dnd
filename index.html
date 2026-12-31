@@ -2961,8 +2961,9 @@ const faz=({D,db})=>{const olha=(q,m)=>(f,e)=>viva((bom,ruim)=>D.onSnapshot(q,s=
   // lê e grava de uma vez só: se outra pessoa gravou no meio, o banco refaz a conta com a versão nova
   tx:typeof D.runTransaction!='function'?undefined:f=>D.runTransaction(db,async t=>{const s=await t.get(r),cur=s.exists()?dec(s.data()):null,out=f(cur);if(out===undefined)return cur;if(out===null){t.delete(r);return null}t.set(r,enc(out));return out}).catch(ruim)}};
  const li=s=>({metadata:s.metadata,docs:s.docs.map(d=>({id:d.id,metadata:d.metadata,data:()=>dec(d.data())}))});
- // lista já guardada na memória por outra escuta chega como "do cache"; sem isto o Firestore não avisa quando o servidor confirma que ela está completa
- const olhaL=q=>(f,e)=>viva((bom,ruim)=>{let cache;return D.onSnapshot(q,{includeMetadataChanges:true},s=>{bom();const c=s.metadata.fromCache;if(cache!==undefined&&!(cache&&!c)&&!s.docChanges().length)return;cache=c;f(li(s))},ruim)},e);
+ // lista já guardada na memória por outra escuta chega como "do cache"; sem isto o Firestore não avisa quando o servidor confirma que ela está completa,
+ // nem quando confirma o que foi gravado daqui (quem saía da campanha e voltava na mesma hora ficava em "Entrando…")
+ const olhaL=q=>(f,e)=>viva((bom,ruim)=>{let cache,pend;return D.onSnapshot(q,{includeMetadataChanges:true},s=>{bom();const c=s.metadata.fromCache,p=s.metadata.hasPendingWrites,certo=cache&&!c||pend&&!p;pend=p;if(cache!==undefined&&!certo&&!s.docChanges().length)return;cache=c;f(li(s))},ruim)},e);
  return{doc,collection:p=>({doc:i=>doc(p+'/'+i),onSnapshot:olhaL(D.collection(db,p))}),query:(p,k,v,op='==')=>({onSnapshot:olhaL(D.query(D.collection(db,p),D.where(k,op,v)))})}};
 window.claude={use:async n=>{let u;try{u=await quem}catch{return null}if(!u){if(le().id)sair2();return null}return n=='db'?faz(await carrega):n=='user'?{id:async()=>u.uid,can:async()=>true}:null}};
 // o Firebase só conhece e-mail e senha de 6 letras: o usuário vira um endereço interno, que não recebe mensagem, e a senha curta é completada
