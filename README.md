@@ -8,11 +8,13 @@ Consulta, fichas automáticas e campanhas para a nossa mesa.
 - `testes/`: testes automáticos, com o emulador do Firebase e dados fictícios. Nunca usam o banco real.
 - `guia/`: guia do jogador (`guia-do-jogador.html`), com imagens de um cenário inventado.
 
-## Guia do jogador
+## Guias do jogador e do mestre
 
-O texto fica em `guia/texto.html` e o desenho da página em `guia/modelo.html`. Mudou só o texto: `node guia/monta.js`.
+Os textos ficam em `guia/texto.html` (jogador) e `guia/texto-mestre.html` (mestre), e o desenho da página em `guia/modelo.html`. Mudou só o texto: `node guia/monta.js`, que monta os dois.
 
-Mudou o visual do site: deixe `npm run emulador` aberto em `testes/`, rode `node guia/prints.js` (uns 5 minutos) e depois `node guia/monta.js`. Olhe os prints em `guia/prints/` antes de publicar.
+Mudou o visual do site: deixe `npm run emulador` aberto em `testes/`, rode `node guia/prints.js` e depois `node guia/prints-mestre.js` (uns 5 minutos cada, um de cada vez) e termine com `node guia/monta.js`. Olhe os prints em `guia/prints/` e `guia/prints-mestre/` antes de publicar.
+
+Para ter em PDF: `node guia/pdf.js guia-do-jogador` ou `node guia/pdf.js guia-do-mestre`.
 
 ## Testes
 

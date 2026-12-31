@@ -291,8 +291,8 @@ const ETAPAS = {
     await foto(p, 'caderno', { area: [0, 60, 960, 560], marcas: [{ em: 'button:text-is("Caderno")', lado: 'b' }, { em: '.npt', lado: 'c', dx: 130 }, { em: 'button:has-text("Novo post-it")', lado: 'd' }] });
   },
 };
-async function abre() { const e = {}; e.b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--disable-features=LocalNetworkAccessChecks'] }); await e.b.newContext(); return e; }
-module.exports = { ETAPAS, abre, entra, contexto };
+async function abre() { const e = {}; e.b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium', args: ['--disable-features=LocalNetworkAccessChecks', '--lang=pt-BR'], env: { ...process.env, LANGUAGE: 'pt_BR' } }); await e.b.newContext(); return e; }
+module.exports = { ETAPAS, abre, entra, contexto, foto, clica, aciona, CEL };
 if (require.main === module) (async () => {
   const e = await abre();
   for (const n in ETAPAS) { const t = Date.now(); await ETAPAS[n](e); console.log(n, ((Date.now() - t) / 1000).toFixed(0) + ' s'); }

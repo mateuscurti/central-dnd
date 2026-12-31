@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Guia do jogador da Central</title>
-<meta name="claude:search" content="Guia ilustrado, em português, para jogadores da Central de D&amp;D 5.5: criar conta, montar a ficha, entrar na campanha, jogar um combate, usar o mapa e subir de nível. Traz sumário fixo, busca, passos numerados e imagens que ampliam. Visual roxo escuro com laranja. Também chamado de manual, tutorial ou ajuda do site.">
+<title>{{titulo}} da Central</title>
+<meta name="claude:search" content="{{desc}}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 {{fontes}}
@@ -114,7 +114,8 @@ footer{border-top:1px solid var(--linha);color:var(--mut);font-size:16px;padding
  section{padding:18pt 0 0;break-before:page}
  #sumario{padding-top:18pt}
  :focus-visible{outline:none}
- h2,h3{break-after:avoid}section h3{margin-top:20pt;font-size:16pt}
+ h2,h3{break-after:avoid}
+ .junto,ol{break-inside:avoid}.abre{break-after:avoid}section h3{margin-top:20pt;font-size:16pt}
  figure,li,tr,.aviso,.dica,dt,.copia{break-inside:avoid}dt{break-after:avoid}
  figure button{break-inside:avoid}
  figure img{box-shadow:none;max-height:105mm;width:auto;max-width:100%}
@@ -126,7 +127,7 @@ footer{border-top:1px solid var(--linha);color:var(--mut);font-size:16px;padding
 </head>
 <body>
 <header class="topo"><div>
-<div><h1>Guia do jogador</h1><p>Tudo para criar sua ficha, entrar na campanha e jogar na Central.</p></div>
+<div><h1>{{titulo}}</h1><p>{{sub}}</p></div>
 {{olho}}
 </div></header>
 <div class="casca">

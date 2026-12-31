@@ -20,8 +20,8 @@ const caixaDe = async (p, alvo) => {
 // a primeira linha do texto do alvo, que costuma ser bem mais estreita que a caixa dele
 const linhaDe = async (p, alvo) => { const b = await (typeof alvo == 'string' ? p.locator(alvo).first() : alvo).evaluate(el => { const r = document.createRange(); let n = el; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim()) { n = w.currentNode; break; } r.selectNodeContents(n); const q = r.getClientRects()[0]; return { x: q.x, y: q.y, width: q.width, height: q.height }; }); return b; };
 /* foto(p, nome, { area: [x, y, l, a] | seletor | nada = tela toda, folga, marcas: [{ em, lado, n, dx, dy, sem }] })
-   lado: e(squerda) d(ireita) c(ima) b(aixo) do alvo; sem: true tira o contorno e encosta no texto (caixa: true encosta na caixa) */
-async function foto(p, nome, { area, folga = 24, marcas = [], larg = 1280, espera } = {}) {
+   lado: e(squerda) d(ireita) c(ima) b(aixo) do alvo; sem: true tira o contorno e encosta no texto (caixa: true encosta na caixa); pasta: onde guardar */
+async function foto(p, nome, { area, folga = 24, marcas = [], larg = 1280, espera, pasta = PASTA } = {}) {
   await assenta(p, espera);
   const v = p.viewportSize(), dpr = await p.evaluate(() => devicePixelRatio);
   let a = area ? await caixaDe(p, area) : { x: 0, y: 0, width: v.width, height: v.height };
@@ -45,8 +45,8 @@ async function foto(p, nome, { area, folga = 24, marcas = [], larg = 1280, esper
       for (const m of ms) { g.beginPath(); g.arc(m.cx, m.cy, R, 0, 7); g.fillStyle = COR; g.fill(); g.lineWidth = 3; g.strokeStyle = TINTA; g.stroke(); g.fillStyle = TINTA; g.font = `800 ${R * 1.25}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.n, m.cx, m.cy + 1); }
       return c.toDataURL('image/webp', .8);
     }, { png, x0, y0, x1, y1, dpr, ms, R, larg, COR, TINTA });
-    fs.mkdirSync(PASTA, { recursive: true });
-    fs.writeFileSync(path.join(PASTA, nome + '.webp'), Buffer.from(url.split(',')[1], 'base64'));
+    fs.mkdirSync(pasta, { recursive: true });
+    fs.writeFileSync(path.join(pasta, nome + '.webp'), Buffer.from(url.split(',')[1], 'base64'));
   } finally { await ajuda.close(); }
 }
 module.exports = { foto, assenta, PASTA };
