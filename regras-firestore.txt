@@ -132,9 +132,10 @@ service cloud.firestore {
     // Sinal no mapa: cada um grava só o próprio; quem está na campanha vê
     match /campanhas/{c}/pings/{u} {
       allow read: if dentro() && campanha(c).get('mem', {}).get(eu(), false) == true;
-      allow write: if dentro() && u == eu() && campanha(c).get('mem', {}).get(eu(), false) == true
+      allow create, update: if dentro() && u == eu() && campanha(c).get('mem', {}).get(eu(), false) == true
         && request.resource.data.keys().hasOnly(['m', 'x', 'y', 'at', 'n', 'cor'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 40;
+      allow delete: if dentro() && (u == eu() || manda(c));
     }
     // Caderno da campanha: todos da campanha leem; cada um cria o seu; o autor e o mestre mudam e apagam
     match /campanhas/{c}/nsess/{s} {

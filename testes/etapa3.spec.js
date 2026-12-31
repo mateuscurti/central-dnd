@@ -146,4 +146,25 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await expect.poll(async () => +await pv(bia)).toBe(12);
     expect(await publico()).toBe(3);
   });
+
+  test('6: apagar a campanha apaga mapas, imagens, tokens e notas, e não toca na ficha do jogador que está longe', async ({ browser }) => {
+    const b = com(browser), { camp, j, mestre, pm } = await combate(b), c = 'campanhas/' + camp, por = { por: j.uid, at: 1 };
+    const PARTES = { mapas: { m: MAPA, n: { ...MAPA, on: 0 } }, mapimg: { m: { d: 'x' }, n: { d: 'x' }, solta: { d: 'x' } }, tokens: { a: token() }, tokoc: { b: token({ m: 'n' }) }, nsess: { s: { t: 'Sessão', ...por } },
+      postits: { p: { s: 's', t: 'Nota', x: 'texto', ...por } }, rolagens: { [j.uid]: { l: [], at: 1 } } };
+    await Promise.all(Object.entries(PARTES).flatMap(([k, o]) => Object.entries(o).map(([i, d]) => admin.poe(`${c}/${k}/${i}`, d))));
+    const sobra = async () => Object.fromEntries((await Promise.all(Object.keys(PARTES).map(async k => [k, (await admin.lista(`${c}/${k}`)).length]))).filter(x => x[1]));
+    expect(Object.keys(await sobra()).length).toBe(7);
+    const antes = await admin.le(j.caminho);
+    await abreCampanha(pm, 'pers');
+    await clica(pm, `[data-m=conf][data-a="apagaC${camp}"]`); await clica(pm, `[data-m=apagaC][data-a="${camp}"]`);
+    await expect.poll(sobra).toEqual({});
+    // a ficha espera o dono; a campanha só some depois que ela sai
+    expect(await admin.le(j.caminho)).toEqual(antes);
+    expect((await admin.le(c)).fim).toBeTruthy();
+    const pj = await entra(b, j);
+    await expect.poll(async () => (await admin.le(`data/users/${j.uid}/${j.ficha.id}`))?.v?.mpo).toBe(antes.v.mpo);
+    await expect.poll(() => admin.le(j.caminho)).toBeNull();
+    await expect.poll(() => admin.le(c)).toBeNull();
+    expect(await sobra()).toEqual({});
+  });
 });
