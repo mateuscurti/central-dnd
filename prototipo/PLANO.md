@@ -56,9 +56,13 @@ As contas são as do site: classes, espécies, talentos, magias e efeitos contin
 - **Multiclasse:** só o texto de consulta. A ficha aceita uma classe.
 - **O que cada condição faz:** o site marca Caído, Contido e as outras, mas não explica.
 
-Nenhum dos dois é visual. Condições é texto curto e cabe na etapa 5. Multiclasse mexe em todas as contas: só com pedido do Mateus, e depois da troca.
+- **Trava de leitura (I4 nos testes):** as regras do Firebase deixam um jogador da campanha ler o mapa que o mestre ainda não mostrou e a ficha inteira de um colega. A tela não mostra; só quem fuçar no navegador vê. Fechar isso muda `regras-firestore.txt`, que o Mateus publica no Firebase. Antes da etapa 6, porque a sombra depende do mesmo cuidado.
+
+Nenhum dos três é visual. Condições é texto curto e cabe na etapa 5. Multiclasse mexe em todas as contas: só com pedido do Mateus, e depois da troca.
 
 ## Como cada etapa é conferida
+Ponto de partida em 31/12/2026: 98 testes do site de hoje no emulador, 97 passaram. O outro (C6, tirar ficha sem internet e recarregar) estourou o tempo com 3 testes ao mesmo tempo e passou 3 de 3 sozinho.
+
 1. Os testes de hoje passam sem mudar nenhum, com a chave desligada.
 2. Testes novos com a chave ligada, no emulador do Firebase: gravar, recarregar, dois aparelhos ao mesmo tempo, sem internet.
 3. Mesma ficha nos dois visuais: PV, CA, CD, perícias, espaços e ataques iguais, nas 12 classes, do nível 1 ao 20.
