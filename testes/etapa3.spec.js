@@ -17,6 +17,8 @@ const MAPA = { n: 'Mapa de teste', w: 400, h: 300, cols: 20, ox: 0, oy: 0, gr: t
 const token = extra => ({ m: 'm', x: 5, y: 5, n: 'Boneco', f: '', dono: '', cb: 'm1', cor: '#444', t: 1, at: 1, ...extra });
 
 for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
+  // sem placa de vídeo o olho é desenhado pelo processador: um teste de cada vez, como em visual.spec.js
+  if (visual == 'novo') test.describe.configure({ mode: 'default' });
   test('1: esconder ou revelar a criatura no combate faz o mesmo nos mapas, e no mapa faz o mesmo no combate', async ({ browser }) => {
     const { camp, lista, pm } = await combate(com(browser)), c = 'campanhas/' + camp;
     await Promise.all([admin.poe(c + '/mapas/m', MAPA), admin.poe(c + '/mapas/n', { ...MAPA, on: 0 }), admin.poe(c + '/tokens/a', token()), admin.poe(c + '/tokens/b', token({ m: 'n' })), admin.poe(c + '/tokens/outro', token({ cb: '' }))]);
@@ -253,7 +255,7 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await pj.keyboard.type('45');
     await pj.goto('about:blank');
     await pj.goto('http://localhost:5000/');
-    await expect.poll(ouro).toBe('45');
+    await expect.poll(ouro, { timeout: 20000 }).toBe('45'); // guardado ao fechar, vai ao banco quando o site abre: em máquina lenta leva 10 segundos
     // no combate do mestre: baixar os PV máximos de 20 para 16 não deixa a criatura com 1 PV
     await admin.poe(lista, { itens: [], cb: { rod: 1, vez: 'm1', log: [], ord: [{ k: eu, t: 'j', fid: j.ficha.id, ini: '12', cond: [] }, { k: 'm1', t: 'm', n: 'Boneco', pub: 'Boneco', pv: 18, pvm: 20, ca: '10', ini: '9', cond: [] }] } });
     const pm = await entra(b, mestre), boneco = async () => (await admin.le(lista)).cb.ord.find(e => e.k == 'm1');
