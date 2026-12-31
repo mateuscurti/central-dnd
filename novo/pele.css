@@ -75,6 +75,8 @@ svg.olhinho{display:block;overflow:visible}
 body main.w{padding:84px 40px 56px;min-height:100dvh}
 body.fixa main.w{padding:0;min-height:0}body.fixa{overflow:hidden}body.fixa #out{position:fixed;inset:0;z-index:1}
 body.fixa>footer{display:none}
+/* no PC quase toda tela esconde o rodapé: no Início e em Entrar fica dele só a volta ao visual antigo */
+@media(min-width:1024px){body.fixa:is([data-tela=inicio],[data-tela=entrar])>footer{display:block;position:fixed;left:40px;bottom:16px;z-index:14;padding:0;background:none}body.fixa[data-tela=inicio]>footer{left:50%;bottom:5px;translate:-50%}body.fixa>footer p:not(:has(#visual)){display:none}body.fixa>footer p{margin:0}}
 body.tembar main{padding-bottom:calc(var(--acb,60px) + 16px)}
 #out.entra,#out.entra :is(.portas>*,.pj>*,.acg>*),#out.entra>details,#out.entra>.op{animation:none}
 .t{position:absolute;inset:0;outline:none}

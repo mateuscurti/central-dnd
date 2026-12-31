@@ -81,6 +81,7 @@ for(const t of['pointerout','focusout'])document.addEventListener(t,e=>T?.desapo
 /* ---------- liga ---------- */
 /* o CSS antigo desce para uma camada: tudo que a pele nova não disser continua valendo */
 const camada=s=>{if(!s.textContent.startsWith('@layer'))s.textContent='@layer velho{'+s.textContent+'}'};
+$('#nv-pele').media='all';document.documentElement.classList.add('nv');
 casca();$$('style').forEach(camada);
 new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.tagName=='STYLE')camada(n)}).observe(document.head,{childList:true});
 document.documentElement.classList.add('pronto');

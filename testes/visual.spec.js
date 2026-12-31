@@ -1,4 +1,4 @@
-// Visual novo (pasta novo/): só desenho. Aqui se confere que ele nasce desligado, que toda tela abre sem erro,
+// Visual novo (pasta novo/): só desenho. Aqui se confere que ele nasce ligado, que o antigo continua a um toque, que toda tela abre sem erro,
 // que o que se faz nele chega ao banco pelas mesmas funções de sempre e que nada do que já existia ficou sem botão.
 const { test, expect } = require('@playwright/test');
 const { admin, conta, mesa, fichaTeste, entra, abreFicha, abreCampanha, noCaminho, novoId, boneco, comNovo } = require('./apoio');
@@ -21,17 +21,43 @@ const tela = (p, t) => expect(p.locator('body')).toHaveAttribute('data-tela', t)
 const clica = (p, s) => p.locator(s).first().dispatchEvent('click');
 const mago = f => Object.assign(f.v, { nivel: '11', subclasse: 'Evocador', antecedente: 'Sábio', at3: '18', pv: '40' });
 
-test('desligado para todo mundo: sem ligar, nada da pasta novo/ é baixado e o rodapé oferece a troca', async ({ browser }) => {
-  const ana = await conta('ana'), p = await entra(browser, ana), pedidos = [];
-  p.on('request', r => { if (/\/novo\//.test(r.url())) pedidos.push(r.url()); });
+const APARELHOS = [['PC', { viewport: { width: 1440, height: 900 } }], ['celular', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]];
+for (const [nome, opcoes] of APARELHOS)
+  test(`ligado para quem nunca escolheu; quem volta ao antigo pelo rodapé fica nele, sem baixar o código do novo (${nome})`, async ({ browser }) => {
+    const ana = await conta('ana'), p = await entra(comNovo(browser, { visual: null, ...opcoes }), ana), l = erros(p), pedidos = [], html = p.locator('html');
+    await expect(html).toHaveClass(/nv pronto/);
+    await expect(p.locator('#visual')).toHaveText('Voltar ao visual antigo');
+    await p.reload();
+    await expect(html).toHaveClass(/nv pronto/);
+    if (nome == 'celular') await clica(p, '#nav [data-tab=ficha]'); // no celular a tela inicial não tem rodapé
+    await p.locator('#visual').click();
+    await expect(p.locator('#visual')).toHaveText('Experimentar o visual novo');
+    p.on('request', r => { if (/\/novo\//.test(r.url())) pedidos.push(r.url()); });
+    await p.goto('http://localhost:5000/');
+    await expect(p.locator('#visual')).toHaveText('Experimentar o visual novo');
+    await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible();
+    expect(await p.evaluate(() => [typeof window.CENTRAL, document.documentElement.className])).toEqual(['undefined', '']);
+    expect(pedidos.filter(u => !/\.css$/.test(u))).toEqual([]); // o estilo fica à espera, desligado; código, nenhum
+    await p.locator('#visual').click();
+    await expect(html).toHaveClass(/nv pronto/);
+    expect(l).toEqual([]);
+  });
+
+test('internet lenta: o visual antigo serve enquanto o novo não chega, e depois o novo entra sozinho', async ({ browser }) => {
+  const ana = await conta('ana'); await mesa(ana);
+  const p = await entra(comNovo(browser, { visual: null }), ana), l = erros(p), html = p.locator('html');
+  await p.route('**/novo/novo.js', async r => { await new Promise(ok => setTimeout(ok, 10000)); await r.fallback(); });
   await p.reload();
-  await expect(p.locator('#visual')).toHaveText('Experimentar o visual novo');
-  await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible();
-  expect(await p.evaluate(() => [typeof window.CENTRAL, document.documentElement.classList.contains('nv')])).toEqual(['undefined', false]);
-  expect(pedidos.filter(u => !/pele\.css$/.test(u))).toEqual([]);
+  await expect(html).not.toHaveClass(/nv/);
+  await p.click('#nav [data-tab=ficha]');
+  await expect(p.locator('main')).toContainText(ana.ficha.v.nome);
+  await expect(html).toHaveClass(/nv pronto/);
+  await tela(p, 'fichas');
+  await expect(p.locator('#nv-pele')).toHaveAttribute('media', 'all');
+  expect(l).toEqual([]);
 });
 
-for (const [nome, opcoes] of [['PC', { viewport: { width: 1440, height: 900 } }], ['celular', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]])
+for (const [nome, opcoes] of APARELHOS)
   test(`mestre: todas as telas abrem sem erro e sem rolar para o lado (${nome})`, async ({ browser }) => {
     const ana = await conta('ana'), m = await mesa(ana); mago(ana.ficha); await admin.poe(ana.caminho, ana.ficha);
     const p = await entra(comNovo(browser, opcoes), m.mestre), l = erros(p);

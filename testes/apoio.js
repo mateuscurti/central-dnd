@@ -116,6 +116,8 @@ const js = body => ({ contentType: 'text/javascript', headers: { 'access-control
 // Um aparelho novo: abre o site da pasta do repositório, sem servidor e sem internet
 async function aparelho(browser, antigo) {
   const c = await browser.newContext();
+  // o visual novo é o padrão; aqui, fora de comNovo, o aparelho é o de quem escolheu o antigo
+  if (!c.comVisual) await c.addInitScript(() => { try { localStorage.setItem('central-visual', 'antigo'); } catch {} });
   await c.route(() => true, r => {
     const url = new URL(r.request().url());
     if (['127.0.0.1:8080', '127.0.0.1:9099'].includes(url.host)) return r.continue();
@@ -202,10 +204,12 @@ const boneco = async lista => { const x = await admin.le(lista), e = x.cb.ord.fi
 // ---------- visual novo ----------
 const TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
 // O mesmo aparelho dos outros testes, com o visual ligado e a pasta novo/ servida. "Reduzir movimento" deixa o olho parado.
-const comNovo = (browser, opcoes = {}) => ({
+// visual: null é o aparelho de quem nunca escolheu.
+const comNovo = (browser, { visual = 'novo', ...opcoes } = {}) => ({
   newContext: async () => {
     const c = await browser.newContext({ reducedMotion: 'reduce', ...opcoes }), rota = c.route.bind(c);
-    await c.addInitScript(() => { try { localStorage.setItem('central-visual', 'novo'); } catch {} });
+    c.comVisual = true;
+    if (visual) await c.addInitScript(v => { try { localStorage.setItem('central-visual', v); } catch {} }, visual);
     // na tela inicial os nomes grandes são o menu, e o de cima some; os ajudantes dos testes clicam no de cima
     await c.addInitScript(() => addEventListener('DOMContentLoaded', () => setTimeout(() => { const s = document.createElement('style'); s.textContent = 'body[data-tela=inicio] #nav{visibility:visible!important}'; document.head.append(s); }, 0)));
     let feito = false;
