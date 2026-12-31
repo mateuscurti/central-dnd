@@ -1,5 +1,5 @@
 // Acesso e combate (etapa 3 do diagnóstico). Cada teste de tela roda nos dois visuais.
-const { test, expect } = require('@playwright/test');
+const { test, expect, devices } = require('@playwright/test');
 const { admin, conta, mesa, entra, abreFicha, abreCampanha, combate, comNovo, banco } = require('./apoio');
 // aba aberta continua sincronizando e pesa nos testes seguintes
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -166,5 +166,28 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await expect.poll(() => admin.le(j.caminho)).toBeNull();
     await expect.poll(() => admin.le(c)).toBeNull();
     expect(await sobra()).toEqual({});
+  });
+
+  test('7: no celular, o mapa continua em tela cheia quando a tela se refaz e quando o mestre troca de mapa', async ({ browser }) => {
+    const j = await conta('ana'), { camp } = await mesa(j), c = 'campanhas/' + camp;
+    await Promise.all([admin.poe(c + '/mapas/m', MAPA), admin.poe(c + '/mapas/n', { ...MAPA, n: 'Outro mapa', on: 0 })]);
+    // no visual novo, o botão de tela cheia do aparelho só existe da largura de um tablet para cima
+    const celular = { newContext: o => browser.newContext({ ...o, ...devices['Pixel 7'], ...visual == 'novo' && { viewport: { width: 1280, height: 800 } } }) }, p = await entra(com(celular), j);
+    await p.evaluate(() => localStorage.setItem('central-mpfs', '0'));
+    await abreCampanha(p, 'mapa');
+    await p.press(visual == 'novo' ? '[data-cheia]' : '[data-m=mpfs]', 'Enter'); // a barra de ações pode estar por cima do botão
+    const cheia = () => p.evaluate(() => !!document.fullscreenElement), mapa = p.locator('.mpfs');
+    await expect.poll(cheia).toBe(true);
+    // de agora em diante, qualquer saída fica anotada
+    await p.evaluate(() => document.addEventListener('fullscreenchange', () => window.saiu = true));
+    await admin.poe(j.caminho, { ...j.ficha, v: { ...j.ficha.v, pv: '3' }, at: Date.now(), cv: '3:g', cva: '3:inicio' });
+    await admin.poe(c + '/mapas/m', { ...MAPA, on: 0 });
+    await expect(p.locator('main')).toContainText(/ainda não/i);
+    await admin.poe(c + '/mapas/n', { ...MAPA, n: 'Outro mapa', on: Date.now() });
+    await expect(mapa.locator('.mpcv')).toBeVisible();
+    expect(await p.evaluate(() => [!!document.fullscreenElement, !!window.saiu])).toEqual([true, false]);
+    if (visual == 'novo') return;
+    await p.tap('[data-m=mpfs]'); // o botão continua tirando da tela cheia
+    await expect.poll(cheia).toBe(false);
   });
 });
