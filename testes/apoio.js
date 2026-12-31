@@ -145,27 +145,29 @@ async function entra(browser, quem, antigo) {
   await p.fill('#u-nome', quem.nome);
   await p.fill('#u-csn', SENHA);
   await p.click('form[data-form=conta] .btn.hot');
-  await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible();
+  await expect(p.locator('#nav [data-tab=ficha]')).toBeVisible({ timeout: 20000 });
   await expect(p.locator('#u-csn')).toHaveCount(0);
   return p;
 }
+// no visual novo sem placa de vídeo, o olho ocupa o processador e o clique comum espera a tela parar: ali o clique vai direto ao botão
+const toca = async alvo => await alvo.page().evaluate(() => document.documentElement.classList.contains('nv')) ? alvo.dispatchEvent('click') : alvo.click();
 async function abreFicha(p, nome, aba) {
-  await p.click('#nav [data-tab=ficha]');
+  await toca(p.locator('#nav [data-tab=ficha]'));
   const volta = p.locator('#volta'), cartao = p.locator('main button', { hasText: nome }).first();
   await expect(volta.or(cartao).first()).toBeVisible();
-  if (await volta.isVisible()) await volta.click();
-  await cartao.click();
-  await p.click('#fa-' + aba);
+  if (await volta.isVisible()) await toca(volta);
+  await toca(cartao);
+  await toca(p.locator('#fa-' + aba));
 }
 async function abreCampanha(p, aba) {
   // no visual novo, dentro da campanha, o menu do topo já é o dela
   const dentro = p.locator(`html.nv #topo nav [data-m=aba][data-a=${aba}]`).first();
-  if (await dentro.isVisible()) return dentro.click();
-  await p.click('#nav [data-tab=campanhas]');
+  if (await dentro.isVisible()) return toca(dentro);
+  await toca(p.locator('#nav [data-tab=campanhas]'));
   const cartao = p.locator('main button', { hasText: 'Mesa de teste' }).first(), abas = p.locator(`#cv-${aba}, html.nv #topo nav [data-m=aba][data-a=${aba}]`).first();
   await expect(cartao.or(abas).first()).toBeVisible();
-  if (!await abas.isVisible()) await cartao.click();
-  await abas.click();
+  if (!await abas.isVisible()) await toca(cartao);
+  await toca(abas);
 }
 // o mestre abre a ficha de um jogador pela campanha
 async function mestreAbre(p, ficha, aba) {

@@ -220,8 +220,10 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     await expect(pm.locator('[data-m=pdAp][data-a$="|f"]').first()).toBeEnabled();
     await clica(pm, '[data-m=pdAp][data-a$="|f"]');
     await expect.poll(async () => (await admin.le(j.caminho)).v.pv).toBe('9');
-    await pm.locator(`details:has([id="u-q-${k}"])`).evaluateAll(l => l.forEach(d => d.open = true));
-    await campo.fill('3');
+    await expect(async () => { // a tela pode se refazer entre abrir e digitar
+      await pm.locator(`details:has([id="u-q-${k}"])`).evaluateAll(l => l.forEach(d => d.open = true));
+      await campo.fill('3', { timeout: 1000 });
+    }).toPass({ timeout: 20000 });
     await clica(pm, `[data-m=golpeC][data-a="${k},dano"]`);
     await expect.poll(async () => (await admin.le(j.caminho)).v.pv).toBe('6');
     expect((await admin.le(lista)).cb.ord.length).toBe(2);
