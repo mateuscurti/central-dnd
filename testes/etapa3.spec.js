@@ -88,4 +88,26 @@ for (const [visual, com] of VISUAIS) test.describe(`visual ${visual}`, () => {
     const r = (await admin.le(`campanhas/${camp}/rolagens/${j.uid}`)).l[0];
     expect(r.pt[0].n + r.pt[1].n).toBe(+r.tot);
   });
+
+  test('4: rodada cheia: nenhum pedido de dano se perde, nem quando a jogada já saiu da lista da mesa', async ({ browser }) => {
+    const { camp, j, lista, pm } = await combate(com(browser)), rol = `campanhas/${camp}/rolagens/`, t = Date.now();
+    const rola = (i, o) => ({ i, n: 'Teste', o: 'Rajada', tp: '', tot: 1, det: '', t: t + i.length, ...o }), pede = i => rola(i, { al: ['m1'], an: ['Boneco'], t: t - 5000 });
+    const dez = (n, f) => Array.from({ length: n }, (_, i) => f('r' + i)), pv = async () => +(await admin.le(lista)).cb.ord.find(e => e.k == 'm1').pv;
+    // 8 pedidos, mais velhos que outras 40 jogadas
+    await Promise.all(['a', 'b', 'c', 'd'].map(u => admin.poe(rol + u, { l: dez(10, i => rola(i)) })));
+    await admin.poe(rol + 'x', { l: dez(8, pede) });
+    await expect.poll(async () => (await admin.le(lista)).ped?.length).toBe(8);
+    await Promise.all(['a', 'b', 'c', 'd', 'x'].map(u => admin.poe(rol + u, { l: [] })));
+    await pm.reload(); // o site volta sozinho para o combate
+    for (let n = 19; n >= 12; n--) { await clica(pm, '[data-m=pdAp]'); await expect.poll(pv).toBe(n); }
+    await expect(pm.locator('[data-m=pdAp]')).toHaveCount(0);
+    // no aparelho do jogador, a lista cheia larga uma jogada sem alvo, não o pedido
+    await admin.poe(rol + j.uid, { l: [...dez(9, i => rola('n' + i)), pede('velho')] });
+    const pj = await entra(com(browser), j);
+    await abreFicha(pj, j.ficha.v.nome, 'comb');
+    await expect.poll(async () => { await clica(pj, '[data-r=ini]'); return (await admin.le(rol + j.uid)).l[0].i; }).not.toBe('nr0');
+    const l = (await admin.le(rol + j.uid)).l;
+    expect(l.length).toBe(10);
+    expect(l.map(e => e.i)).toContain('velho');
+  });
 });
