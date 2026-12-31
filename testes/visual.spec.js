@@ -1,7 +1,7 @@
 // Visual novo (pasta novo/): só desenho. Aqui se confere que ele nasce desligado, que toda tela abre sem erro,
 // que o que se faz nele chega ao banco pelas mesmas funções de sempre e que nada do que já existia ficou sem botão.
 const { test, expect } = require('@playwright/test'), fs = require('fs'), path = require('path');
-const { admin, conta, mesa, entra, abreFicha, abreCampanha, noCaminho, boneco } = require('./apoio');
+const { admin, conta, mesa, fichaTeste, entra, abreFicha, abreCampanha, noCaminho, boneco } = require('./apoio');
 const RAIZ = path.join(__dirname, '..'), TIPO = { js: 'text/javascript', css: 'text/css', glsl: 'text/plain', woff2: 'font/woff2' };
 
 // Sem placa de vídeo (como no GitHub) o olho é desenhado pelo processador. Por isso: um teste de cada vez neste arquivo,
@@ -110,7 +110,7 @@ test('mestre: mapa desenhado do zero grava as paredes em campos novos e abre igu
   await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move((x0 + x1) / 2, (y0 + y1) / 2); await p.mouse.move(x1, y1); await p.mouse.up();
   await p.fill('#zn', 'Sala de teste'); await clica(p, '[data-zpronto]');
   await expect(p.locator('#mapa-box')).toBeVisible({ timeout: 15000 });
-  await expect.poll(async () => { const x = (await admin.lista(`campanhas/${m.camp}/mapas`))[0]; return x ? [x.n, x.som, x.par.length > 8 && x.par.length % 4] : null; }).toEqual(['Sala de teste', true, 0]);
+  await expect.poll(async () => { const x = (await admin.lista(`campanhas/${m.camp}/mapas`))[0]; return x ? [x.n, x.som, x.par?.length > 8 && x.par.length % 4] : null; }).toEqual(['Sala de teste', true, 0]);
   expect(l).toEqual([]);
   const velho = await entra(browser, m.mestre), l2 = erros(velho);
   await abreCampanha(velho, 'mapa');
@@ -204,4 +204,133 @@ test('subir vários níveis de uma vez: do 3 ao 6, um passo a passo atrás do ou
   for (let i = 0; i < 60 && (await admin.le(ana.caminho)).v.nivel != String(de + 3); i++) { const b = p.locator('dialog[open]').locator('[data-wa=vai],[data-wa=fim]').first(); if (await b.count()) await b.click(); await p.waitForTimeout(120); }
   await expect.poll(async () => (await admin.le(ana.caminho)).v.nivel).toBe(String(de + 3));
   expect(l).toEqual([]);
+});
+
+// ---------- conferência de antes de publicar: nos dois visuais, tudo que se muda chega ao banco e nada além disso ----------
+const itens = f => (f.eq || []).map(e => [e.n, e.q]).sort(), ataques = f => f.atk.map(a => a.slice(0, 4)), confere = f => [itens(f), ataques(f), f.mag.map(m => m.n).sort()];
+const semAnimar = p => p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.describe('visual ' + visual, () => {
+  const abre = async (browser, j, aba) => { const p = await entra(com(browser), j); await semAnimar(p); await abreFicha(p, j.ficha.v.nome, aba); return p; };
+  const fichaMago = async () => { const j = await conta('ana'); const m = await mesa(j); mago(j.ficha); await admin.poe(j.caminho, j.ficha); return { j, m }; };
+  const noBanco = j => admin.le(j.caminho);
+
+  test('fichas de formatos antigos, na conta e neste navegador: abrem sem perder nem duplicar nada', async ({ browser }) => {
+    const j = await conta('ana'), at = Date.now() - 1e6, corpo = { eq: [{ id: '', n: 'Corda de teste', q: '2' }, { id: '', n: 'Tocha de teste', q: '1' }, { id: '', n: 'Tocha de teste', q: '1' }], atk: [['Soco', '+2', '1d4', ''], ['Soco', '+2', '1d4', '']], mag: [{ id: '', n: 'Magia de teste' }, { id: 'bola-de-fogo', n: 'Bola de Fogo', l: 1 }] };
+    const velha = (n, extra) => ({ id: 'velha' + n + j.uid.slice(0, 6), at, ...JSON.parse(JSON.stringify(corpo)), v: { nivel: '3', nome: 'Velha ' + n, classe: 'Mago', at3: '15', mpo: '1.000', pv: '7', equip: 'texto antigo', notas: 'linha 1\nlinha 2', ca: '12', mod3: '2' }, ...extra });
+    const conta1 = velha(1), semConta = velha(2), gaveta = velha(3), nosDois = velha(4), semItens = velha(5); delete semItens.eq;
+    const onde = f => `data/users/${j.uid}/${f.id}`;
+    await admin.poe(onde(conta1), conta1); await admin.poe(onde(semItens), semItens); await admin.poe(onde(nosDois), nosDois);
+    const daqui = { ...JSON.parse(JSON.stringify(nosDois)), at: at + 5000 }; daqui.v.mpo = '900';
+    const semeado = { newContext: async () => { const c = await com(browser).newContext(); await c.addInitScript(([u, a, b]) => { if (localStorage.semeado) return; localStorage.semeado = 1; localStorage.setItem('central-fichas', a); localStorage.setItem('central-fichas:' + u, b); }, [j.uid, JSON.stringify({ [semConta.id]: semConta }), JSON.stringify({ [gaveta.id]: gaveta, [nosDois.id]: daqui })]); return c; } };
+    const p = await entra(semeado, j), l = erros(p), todas = [conta1, semConta, gaveta, { ...nosDois, v: daqui.v }, { ...semItens, eq: [] }];
+    const igual = async () => { for (const f of todas) { const x = await admin.le(onde(f)); expect(confere(x), f.v.nome).toEqual(confere(f)); expect(x.v, f.v.nome).toEqual(f.v); } };
+    await expect.poll(async () => { for (const f of todas) if (!await admin.le(onde(f))) return f.v.nome; return (await admin.le(onde(nosDois))).v.mpo; }, { timeout: 20000 }).toBe('900');
+    for (let i = 0; i < 2; i++) {
+      await p.click('#nav [data-tab=ficha]');
+      for (const f of todas) await expect(p.locator('main button', { hasText: f.v.nome }), 'uma só na lista').toHaveCount(1);
+      for (const f of todas) for (const aba of ['comb', 'mag', 'eq', 'car', 'pers', 'ed']) { if (aba == 'comb') await abreFicha(p, f.v.nome, aba); else await clica(p, '#fa-' + aba); }
+      await p.waitForTimeout(1500); await igual();
+      await p.reload();
+    }
+    // e uma mudança leva só ela
+    await abreFicha(p, 'Velha 1', 'eq'); await p.fill('#f-mpp', '4'); await p.locator('#f-mpp').blur();
+    await expect.poll(async () => (await admin.le(onde(conta1))).v.mpp).toBe('4');
+    conta1.v.mpp = '4'; await igual();
+    expect((await admin.lista(`data/users/${j.uid}`)).filter(x => x.v).length).toBe(5);
+    expect(l).toEqual([]);
+  });
+
+  test('"Excluir" com dois aparelhos abertos apaga só a ficha certa', async ({ browser }) => {
+    const j = await conta('ana'), fs = ['Some', 'Fica', 'Outra', 'Longe'].map(n => fichaTeste(n)), onde = f => `data/users/${j.uid}/${f.id}`, vivas = async () => { const r = []; for (const f of fs) { const x = await admin.le(onde(f)); if (!x.del) r.push(x.v.nome); } return r; };
+    for (const f of fs) await admin.poe(onde(f), f);
+    const [a, b] = await Promise.all([entra(com(browser), j), entra(com(browser), j)]);
+    // B está com o botão já armado na ficha que A apaga: o segundo clique não pode cair em outra
+    await abreFicha(a, 'Some', 'pers'); await abreFicha(b, 'Some', 'pers');
+    await clica(b, '#apaga');
+    await clica(a, '#apaga'); await clica(a, '#apaga');
+    await expect.poll(vivas).toEqual(['Fica', 'Outra', 'Longe']);
+    await expect(b.locator('#apaga')).toHaveCount(0);
+    await abreFicha(b, 'Fica', 'pers'); await clica(b, '#apaga');
+    await expect(b.locator('#apaga')).toHaveText(/Confirmar/);
+    // os dois apagam ao mesmo tempo, cada um a sua
+    await abreFicha(a, 'Outra', 'pers'); await clica(a, '#apaga');
+    await Promise.all([clica(a, '#apaga'), clica(b, '#apaga')]);
+    await expect.poll(vivas).toEqual(['Longe']);
+    // B mexe, sem internet, na ficha que A apaga: ela não volta, e a outra continua inteira
+    await b.waitForTimeout(1000);
+    for (const p of [a, b]) { await p.reload(); await p.click('#nav [data-tab=ficha]'); await expect(p.locator('main button', { hasText: 'Longe' })).toHaveCount(1); for (const n of ['Some', 'Fica', 'Outra']) await expect(p.locator('main button', { hasText: n })).toHaveCount(0); }
+    const x = await admin.le(onde(fs[3])); expect([x.v, itens(x)]).toEqual([fs[3].v, itens(fs[3])]);
+  });
+
+  test('"Excluir" uma ficha da campanha não mexe na outra nem na campanha', async ({ browser }) => {
+    const { j, m } = await fichaMago(), outra = { ...fichaTeste('Segunda', { dono: j.uid, camp: m.camp, cv: '3:b', cva: '' }) }, o = noCaminho(m.camp, outra);
+    await admin.poe(o, outra);
+    const [a, b] = await Promise.all([abre(browser, j, 'pers'), entra(com(browser), j)]);
+    await abreFicha(b, 'Segunda', 'eq');
+    await clica(a, '#apaga'); await clica(a, '#apaga');
+    await expect.poll(() => noBanco(j)).toBe(null);
+    await b.fill('#f-mpo', '20'); await b.locator('#f-mpo').blur();
+    await expect.poll(async () => (await admin.le(o)).v.mpo).toBe('20');
+    await b.waitForTimeout(2000);
+    expect(await noBanco(j)).toBe(null);
+    expect((await admin.le('campanhas/' + m.camp)).mem[j.uid]).toBe(true);
+  });
+
+  test('ficha: PV, ouro, item, ataque, magia, espaço e descanso chegam ao banco; o desfazer volta só o descanso', async ({ browser }) => {
+    const { j } = await fichaMago(), p = await abre(browser, j, 'comb'), l = erros(p);
+    const v = campos => expect.poll(async () => { const f = await noBanco(j); return Object.fromEntries(Object.keys(campos).map(k => [k, f.v[k] ?? ''])); }).toEqual(campos); // em campanha, apagar um campo grava ''
+    await p.fill('#f-pv', '25'); await p.locator('#f-pv').blur(); await v({ pv: '25' });
+    await clica(p, '#fa-eq');
+    await p.fill('#f-mpo', '77'); await p.locator('#f-mpo').blur(); await v({ mpo: '77' });
+    await p.fill('#eqn', 'Lanterna de teste'); await clica(p, '#maise');
+    await p.locator('details:has(#eq-1-q) > summary').click(); await p.fill('#eq-1-q', '3'); await p.locator('#eq-1-q').blur();
+    await expect.poll(async () => itens(await noBanco(j))).toEqual([['Corda de teste', '2'], ['Lanterna de teste', '3']]);
+    await p.locator('details:has(#eq-1-q) [data-rme]').click();
+    await expect.poll(async () => itens(await noBanco(j))).toEqual([['Corda de teste', '2']]);
+    await clica(p, '#fa-comb'); await clica(p, '#maisa'); await p.fill('#a-0-0', 'Garra de teste'); await p.fill('#a-0-2', '1d6'); await p.locator('#a-0-2').blur();
+    await expect.poll(async () => ataques(await noBanco(j))).toEqual([['Garra de teste', '', '1d6', '']]);
+    await clica(p, '#fa-mag'); await p.fill('#magn', 'Bola de Fogo'); await clica(p, '#maism');
+    await expect.poll(async () => (await noBanco(j)).mag.map(m => m.n)).toEqual(['Bola de Fogo']);
+    await p.locator('[data-ml]').first().click();
+    await expect.poll(async () => 'l' in (await noBanco(j)).mag[0]).toBe(true);
+    await p.locator('[data-cx=eg1]').first().click(); await v({ eg1: '1' });
+    await clica(p, '#fa-comb'); await clica(p, '[data-desc=L]'); await v({ eg1: '', pv: '', mpo: '77' });
+    await clica(p, '#desfaz'); await v({ eg1: '1', pv: '25', mpo: '77' });
+    const f = await noBanco(j); expect([itens(f), ataques(f), f.mag.length]).toEqual([[['Corda de teste', '2']], [['Garra de teste', '', '1d6', '']], 1]);
+    await p.reload(); await abreFicha(p, j.ficha.v.nome, 'comb'); await expect(p.locator('#f-pv')).toHaveValue('25');
+    expect(l).toEqual([]);
+  });
+
+  test('ouro 13, o mestre gasta 3 e o jogador digita 20 devagar: fica 17', async ({ browser }) => {
+    const { j } = await fichaMago(), p = await abre(browser, j, 'eq');
+    await p.locator('#f-mpo').click();
+    const x = await noBanco(j); await admin.poe(j.caminho, { ...x, v: { ...x.v, mpo: '10' }, at: Date.now(), cv: '3:gasto', cva: x.cv, cvh: [...(x.cvh || []), x.cv, '3:gasto'] });
+    await expect.poll(() => p.evaluate(i => { const k = Object.keys(localStorage).find(k => k.startsWith('central-fichas2:')); return JSON.parse(localStorage[k])[i].v.mpo; }, j.ficha.id)).toBe('10');
+    await p.keyboard.press('ControlOrMeta+a'); await p.keyboard.type('20', { delay: 700 });
+    await expect(p.locator('#f-mpo')).toHaveValue('20');
+    await p.locator('#f-mpo').blur();
+    await expect.poll(async () => (await noBanco(j)).v.mpo, { timeout: 15000 }).toBe('17');
+    await expect(p.locator('#f-mpo')).toHaveValue('17');
+  });
+
+  test('mapa: arrastar o token grava o lugar novo, só dele', async ({ browser }) => {
+    const { m } = await fichaMago(), c = 'campanhas/' + m.camp;
+    await admin.poe(c + '/mapas/m', { n: 'Mapa de teste', w: 400, h: 300, cols: 20, ox: 0, oy: 0, gr: true, on: 1, at: 1 });
+    await admin.poe(c + '/tokens/a', { m: 'm', x: 7, y: 7, n: 'a', f: '', dono: '', cb: '', cor: '#444', t: 1, at: 1 });
+    await admin.poe(c + '/tokens/b', { m: 'm', x: 2, y: 2, n: 'b', f: '', dono: '', cb: '', cor: '#444', t: 1, at: 1 });
+    const p = await entra(com(browser), m.mestre), l = erros(p);
+    await clica(p, '#nav [data-tab=campanhas]'); await clica(p, 'main [data-m=camp]'); await clica(p, '[data-m=aba][data-a=mapa]');
+    await expect(p.locator('#mapa-box canvas').first()).toBeVisible();
+    await p.waitForTimeout(1500);
+    // o lugar do token na tela, contado como o próprio mapa conta
+    const antes = await admin.le(c + '/tokens/a');
+    await expect(async () => {
+      const [x, y, q] = await p.evaluate(() => { const b = document.querySelector('#mapa-box canvas').getBoundingClientRect(), M = window.CENTRAL?.MV, s = M ? M.s : Math.min(b.width / 400, b.height / 300), tx = M ? M.tx : (b.width - 400 * s) / 2, ty = M ? M.ty : (b.height - 300 * s) / 2; return [b.x + tx + 150 * s, b.y + ty + 150 * s, 20 * s]; });
+      await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + q, y, { steps: 4 }); await p.mouse.move(x + 3 * q, y, { steps: 4 }); await p.mouse.up();
+      await expect.poll(async () => (await admin.le(c + '/tokens/a')).x, { timeout: 2500 }).toBe(antes.x + 3);
+    }).toPass({ timeout: 20000 });
+    expect((await admin.le(c + '/tokens/a')).y).toBe(7);
+    expect(await admin.le(c + '/tokens/b')).toMatchObject({ x: 2, y: 2 });
+    expect(l).toEqual([]);
+  });
 });

@@ -1,6 +1,8 @@
 // Combate, mapa e avisos: o que cada pessoa vê e faz na mesa.
 const { test, expect } = require('@playwright/test');
 const { admin, assentada, conta, fichaTeste, mesa, entra, abreFicha, abreCampanha, digita, confirma } = require('./apoio');
+// aba aberta continua sincronizando e pesa nos testes seguintes
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 // mesa com uma jogadora, um mapa mostrado e um combate com uma criatura
 async function comMapa() {

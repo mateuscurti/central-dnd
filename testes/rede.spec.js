@@ -1,6 +1,8 @@
 // Sem internet, resposta perdida e reconexão: o que o mestre faz fica guardado e vale uma vez só.
 const { test, expect } = require('@playwright/test');
 const { admin, assentada, conta, mesa, fichaTeste, entra, abreFicha, abreCampanha, digita, confirma, combate, golpe, boneco } = require('./apoio');
+// aba aberta continua sincronizando e pesa nos testes seguintes
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 const SITE = 'http://localhost:5000/', SDK = 'https://www.gstatic.com/firebasejs/13.1.0/firebase-';
 const fila = p => p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('central-fila:')).length);
