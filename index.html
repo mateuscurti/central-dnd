@@ -47,7 +47,10 @@ body.tembar main{padding-bottom:calc(var(--acb,60px) + 16px)}body.tembar #rol:no
 .acdt .cu{position:static;width:auto;height:auto;padding:2px 8px;border-radius:10px;font-size:12px}
 .pps{display:flex;gap:3px;margin-top:2px}.pps i{width:8px;height:8px}
 .acd{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 8px;max-height:24dvh;overflow-y:auto;background:var(--bg)}.acdt{display:flex;align-items:center;gap:8px}.acdt .x{margin-left:auto}.acd .cnt{margin:6px 0}.acd .bar{margin:6px 0 0}
-</style></head><body>
+</style>
+<script>// visual novo: só no aparelho de quem ligou (rodapé, ou ?visual=novo no endereço). Sem a pasta novo/ no ar, fica o de sempre
+try{const v=new URLSearchParams(location.search).get('visual');if(v=='novo')localStorage.setItem('central-visual','novo');else if(v)localStorage.removeItem('central-visual');if(localStorage.getItem('central-visual')=='novo'){const h=document.documentElement;h.className='nv';setTimeout(()=>{if(!h.classList.contains('pronto'))h.classList.remove('nv')},6000)}}catch{}</script>
+<link rel="stylesheet" href="novo/pele.css" media="not all" id="nv-pele"><style id="nv-base">html.nv:not(.pronto){background:#2c0b3a}html.nv:not(.pronto) body{opacity:0}</style></head><body>
 <style>
 header{background:var(--plum);color:#fbeff8;overflow:hidden;position:relative}
 header .w{position:relative;padding-block:30px 0}
@@ -5192,6 +5195,13 @@ $('#out').addEventListener('submit',async e=>{if(e.target.id!='cf-f')return;e.pr
  try{await abreCofre(p)}catch(e){if(m.isConnected){m.textContent=e&&e.message=='rede'||e instanceof TypeError?'Não consegui baixar o menu. Confira a internet e tente de novo.':'Senha errada.';i.select()}return}if(S.tab=='cofre'&&!S.q){draw();scrollTo(0,0)}},true);
 $('#flt').addEventListener('input',e=>{if(e.target.id=='cq'){CV.cq=e.target.value;$('#out').innerHTML=cofre()}});
 const boot=d=>{if(d&&d.tab){S={...S0,...d};$('#q').value=S.q;draw()}else{if(!location.hash){const o=lsj('central-onde',{});S.tab='inicio';if(EU.nome&&o.tab&&Date.now()-o.at<432e5&&(o.tab=='campanhas'?o.camp:FS[o.ficha])){if(o.fa){FA=o.fa;FAi=o.ficha}Object.assign(S,{tab:o.tab,ficha:o.ficha||'',camp:o.camp||'',cv:o.cv||'',ult:FS[o.ficha]?o.ficha:''})}}ir()}};
+// ---------- visual novo (pasta novo/) ----------
+// Só desenho: troca o HTML que lista() e a barra devolvem. Conta, gravação, sincronia e desfazer são os de cima, sem mudança.
+{const f=$('body>footer .w')||$('body>footer'),nv=document.documentElement.classList.contains('nv');f.insertAdjacentHTML('beforeend',`<p><button class="lk" id="visual">${nv?'Voltar ao visual antigo':'Experimentar o visual novo'}</button></p>`);
+ $('#visual').onclick=()=>{try{if(nv)localStorage.removeItem('central-visual');else localStorage.setItem('central-visual','novo')}catch{}location.href=location.pathname+location.hash;location.reload()};
+ if(nv){window.CENTRAL={usa(n){const l0=lista,b0=barraH,d0=draw;lista=()=>n.lista(l0);barraH=()=>n.barra(b0);draw=function(){const r=d0.apply(this,arguments);n.depois();return r};draw()},
+  /*PONTE*/get CB(){return CB},get CF(){return CF},get CL(){return CL},get CLASSES(){return CLASSES},get CP(){return CP},get CP_(){return CP_},get CR(){return CR},get CS_(){return CS_},get CT(){return CT},get CV(){return CV},get EU(){return EU},get F(){return F},get FA(){return FA},get FS(){return FS},get IMGOK(){return IMGOK},get NV(){return NV},get R(){return R},get S(){return S},get SEC(){return SEC},get SUBS(){return SUBS},get V(){return V},get W(){return W},get bt(){return bt},get cRar(){return cRar},get cTx(){return cTx},get circ(){return circ},get classe(){return classe},get corCp(){return corCp},get darCamps(){return darCamps},get desc1(){return desc1},get draw(){return draw},get ehComp(){return ehComp},get ehM(){return ehM},get esc(){return esc},get fav(){return fav},get ft(){return ft},get hit(){return hit},get iris(){return iris},get limpo(){return limpo},get logado(){return logado},get menu(){return menu},get naCamp(){return naCamp},get nomeF(){return nomeF},get nomePub(){return nomePub},get norm(){return norm},get ordem(){return ordem},get salva(){return salva},get slug(){return slug},get t5(){return t5},get titF(){return titF},get vaiT(){return vaiT},get vidaF(){return vidaF},get vivas(){return vivas},get wAbre(){return wAbre},get wiz(){return wiz}/*FIM DA PONTE*/};
+  const l=$('#nv-pele');l.media='all';import('./novo/novo.js').catch(e=>{console.error(e);l.media='not all';document.documentElement.className=''})}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
