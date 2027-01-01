@@ -145,7 +145,7 @@ test('mestre: mapa desenhado do zero grava as paredes em campos novos e abre igu
   expect(l).toEqual([]);
   const velho = await entra(browser, m.mestre), l2 = erros(velho);
   await abreCampanha(velho, 'mapa');
-  await velho.getByRole('button', { name: 'Abrir aqui' }).click();
+  await velho.locator('.mpgc', { hasText: 'Sala de teste' }).click();
   await expect(velho.locator('#mapa-box')).toBeVisible();
   expect(l2).toEqual([]);
 });
@@ -375,6 +375,27 @@ for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.descri
     expect(l).toEqual([]);
   });
 
+  test('mapa: o mestre acha o mapa pela imagem; o que é de antes ganha a miniatura sozinho', async ({ browser }) => {
+    const ana = await conta('ana'), m = await mesa(ana), c = 'campanhas/' + m.camp, d = 'data:image/png;base64,' + require('fs').readFileSync(require('path').join(__dirname, '../icon-180.png'), 'base64');
+    const mapa = { w: 180, h: 180, cols: 20, ox: 0, oy: 0, gr: true, at: 1 };
+    await Promise.all([admin.poe(c + '/mapas/m', { ...mapa, n: 'Taverna', on: 1 }), admin.poe(c + '/mapas/n', { ...mapa, n: 'Cripta', on: 0 }), admin.poe(c + '/mapas/q', { ...mapa, n: 'Sem imagem', on: 0 }), admin.poe(c + '/mapimg/m', { d }), admin.poe(c + '/mapimg/n', { d })]);
+    const p = await entra(com(browser), m.mestre), l = erros(p);
+    await clica(p, '#nav [data-tab=campanhas]'); await clica(p, 'main [data-m=camp]'); await clica(p, '[data-m=aba][data-a=mapa]'); await clica(p, '[data-m=mpdr][data-a=mesa]');
+    const cartao = n => p.locator('.mpgc', { hasText: n });
+    await expect(cartao('Taverna').locator('img')).toBeVisible(); await expect(cartao('Cripta').locator('img')).toBeVisible();
+    await expect(cartao('Sem imagem')).toContainText('sem prévia');
+    await expect.poll(async () => (await admin.le(c + '/mapas/n')).mini || '').toMatch(/^data:image\/jpeg;base64,/);
+    expect(await admin.le(c + '/mapas/n')).toMatchObject({ ...mapa, n: 'Cripta', on: 0 });
+    // tocar na imagem abre só para o mestre; mostrar é outro toque
+    await expect(cartao('Taverna')).toContainText('Na mesa');
+    await cartao('Cripta').dispatchEvent('click');
+    await expect(cartao('Cripta')).toHaveAttribute('aria-pressed', 'true');
+    expect((await admin.le(c + '/mapas/n')).on).toBe(0);
+    await clica(p, '.mpab [data-m=mpon]');
+    await expect.poll(async () => [(await admin.le(c + '/mapas/m')).on, (await admin.le(c + '/mapas/n')).on > 0]).toEqual([0, true]);
+    expect(l).toEqual([]);
+  });
+
   test('mapa: o mestre troca o olho da criatura por uma imagem, repete nas iguais e cria PdM já com imagem', async ({ browser }) => {
     const ana = await conta('ana'), m = await mesa(ana), c = 'campanhas/' + m.camp, tk = { m: 'm', f: '', dono: '', cor: '#b3261e', t: 2, at: 1 };
     const goblin = (k, n) => ({ k, t: 'm', n: 'Goblin ' + n, pub: 'Criatura ' + n, pv: 7, pvm: 7, ca: '15', ini: '9', cond: [] });
@@ -406,7 +427,9 @@ for (const [visual, com] of [['antigo', b => b], ['novo', comNovo]]) test.descri
     await expect.poll(() => centro(pj)).not.toBe(comImg);
     // PdM criado na hora
     await clica(p, '[data-m=mpdr][data-a=mesa]');
-    await p.locator('#u-mpn').evaluate(e => { e.closest('details').open = true; });
+    await clica(p, '[data-m=mpms][data-a=por]');
+    await p.locator('[data-it=mpcria] summary').click();
+    await expect(p.locator('#u-mpn')).toBeVisible();
     await p.fill('#u-mpn', 'Taverneiro');
     await escolhe('');
     await expect(p.locator('[data-m=mpimg][data-a=""]')).toHaveText('Trocar imagem');
